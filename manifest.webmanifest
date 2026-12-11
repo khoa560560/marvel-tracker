@@ -1,0 +1,31 @@
+{
+  "name": "Marvel Tracker",
+  "short_name": "Marvel Tracker",
+  "description": "Theo dõi, đánh dấu và chấm điểm phim điện ảnh & series Vũ trụ Điện ảnh Marvel (MCU)",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1014",
+  "theme_color": "#0f1014",
+  "lang": "en",
+  "scope": "./",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
