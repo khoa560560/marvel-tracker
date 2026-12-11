@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.11-beta.2";
+const _APP_VERSION="2026.12.11-beta.3";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -2359,6 +2359,7 @@ const handleHostTogglePause=()=>{
       children:shareAudioOk?"🔊 Có audio track":"🔇 Không có âm thanh (bật Share tab audio)"
     }),
     shareSurface==="monitor"&&streaming&&C.jsx("span",{className:"rounded-md border border-amber-400/50 bg-amber-500/15 px-2 py-0.5 font-bold text-amber-200",children:"⚠️ Đang chia sẻ Toàn màn hình"}),
+    streaming&&C.jsx("span",{className:"rounded-md border border-zinc-500/40 bg-white/5 px-2 py-0.5 font-medium text-zinc-300",title:"Nếu khung phim bị trắng/đen khi Live Tab: vào chrome://settings/system (hoặc coccoc://settings/system) → tắt 'Sử dụng tăng tốc đồ họa khi khả dụng' → khởi động lại trình duyệt.",children:"💡 Bị màn trắng/đen? Tắt 'Tăng tốc đồ họa' trong Cài đặt Chrome/Cốc Cốc"}),
     (streaming||remoteLive)&&rtcState!=="idle"&&C.jsxs("span",{className:"rounded-md border border-white/15 bg-white/5 px-2 py-0.5 font-bold text-zinc-300",children:[
       "WebRTC: ",rtcState,
       rtcStats&&rtcStats.w>0?` · ${rtcStats.w}×${rtcStats.h}${rtcStats.fps?` @${rtcStats.fps}fps`:""} · ${rtcStats.kbps}kbps${rtcStats.rttMs!=null?` · ${rtcStats.rttMs}ms`:""}${rtcStats.lost>0?` · loss:${rtcStats.lost}`:""}`:""
@@ -3068,6 +3069,14 @@ const handleHostTogglePause=()=>{
                             ]}),
                             C.jsx("button",{
                               type:"button",
+                              onClick:toggleTrueFullscreen,
+                              style:{border:"1px solid rgba(56,189,248,0.35)",background:"rgba(56,189,248,0.12)"},
+                              className:"rounded-md px-2.5 py-0.5 text-[10px] font-bold text-sky-200 hover:bg-sky-500/25 hover:text-white",
+                              title:"Phóng to toàn màn chiếu (Phím tắt: F)",
+                              children:viewMode==="cinema3d"?"⛶ Phóng to":"🎭 Rạp 3D"
+                            }),
+                            C.jsx("button",{
+                              type:"button",
                               onClick:()=>setMvPanelOpen(v=>!v),
                               style:{border:"1px solid rgba(56,189,248,0.28)",background:"rgba(56,189,248,0.08)"},
                               className:"rounded-md px-2 py-0.5 text-[10px] font-bold text-sky-300 hover:bg-sky-500/20",
@@ -3177,6 +3186,14 @@ const handleHostTogglePause=()=>{
                               style:{border:"1px solid rgba(255,255,255,0.15)",background:"rgba(255,255,255,0.05)"},
                               className:"rounded-md px-2 py-1 text-[10px] font-bold text-zinc-300 hover:bg-white/15 hover:text-white",
                               children:t1SidebarOpen?"💬 Ẩn chat":"💬 Hiện chat"
+                            }),
+                            C.jsx("button",{
+                              type:"button",
+                              onClick:toggleTrueFullscreen,
+                              style:{border:"1px solid rgba(255,255,255,0.2)",background:"rgba(255,255,255,0.08)"},
+                              className:"rounded-md px-2 py-1 text-[10px] font-bold text-white hover:bg-white/20",
+                              title:"Phóng to toàn màn chiếu (Phím tắt: F)",
+                              children:viewMode==="cinema3d"?"⛶ Phóng to":"🏟️ Rạp 3D"
                             }),
                             C.jsx("button",{
                               type:"button",

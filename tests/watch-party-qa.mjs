@@ -152,6 +152,7 @@ async function runBrowserSuite(browserChoice) {
     assert(before && before.w > 0, 'WebM video must render real frames');
 
     assert.equal(await host.locator('button', { hasText: /^RẠP CHIẾU$/i }).count(), 0, 'Theater tab must be removed in T1');
+    assert.equal(await host.locator('button', { hasText: /Phóng to/i }).count(), 1, 'Fullscreen button must be visible in T1');
     await host.locator('button', { hasText: /^KHÁN GIẢ$/i }).click();
     await host.locator('button', { hasText: /^HIỆU ỨNG T1$/i }).click();
     await host.locator('button', { hasText: /^PHÁT PHIM$/i }).click();
@@ -214,6 +215,12 @@ async function runBrowserSuite(browserChoice) {
     await host.waitForTimeout(600);
     const mvOk = await host.evaluate(() => Boolean(document.querySelector('.mv-stark-panel') && document.querySelectorAll('.mv-seat-leather').length === 50 && document.querySelectorAll('.t1-vip-seat').length === 0));
     assert.equal(await host.locator('button', { hasText: /^RẠP CHIẾU$/i }).count(), 0, 'Theater tab must be removed in Marvel');
+    assert.equal(await host.locator('button', { hasText: /Phóng to/i }).count(), 1, 'Fullscreen button must be visible in Marvel');
+    await host.locator('button', { hasText: /Phóng to/i }).click();
+    await host.waitForTimeout(300);
+    assert(await host.locator('button', { hasText: /Thoát toàn màn hình/i }).isVisible(), 'Exit fullscreen button must appear in focus mode');
+    await host.locator('button', { hasText: /Thoát toàn màn hình/i }).click();
+    await host.waitForTimeout(200);
     assert(mvOk, 'Marvel Cinema regression failed');
     assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors.join('; ')}`);
     console.log(`[PASS] Marvel Regression & 0 Page Errors (${browserChoice} ${browser.version()})`);
