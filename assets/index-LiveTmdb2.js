@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.11-beta.3";
+const _APP_VERSION="2026.12.11-beta.4";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1613,7 +1613,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(t.kind==="video"&&sender&&sender.getParameters){
         try{
           const pr=sender.getParameters();
-          pr.degradationPreference="balanced";
+          pr.degradationPreference="maintain-framerate";
           if(pr.encodings&&pr.encodings.length>0)pr.encodings[0].maxBitrate=preset.bitrate;
           sender.setParameters(pr).catch(()=>{});
         }catch{}
@@ -2013,6 +2013,13 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(vTrack){
         try{vTrack.contentHint="motion"}catch{}
         vTrack.onended=()=>stopScreenShare();
+        vTrack.onmute=()=>{
+          setStatusTxt("⚠️ Hình đang bị tạm dừng do cửa sổ/tab phim bị che khuất hoặc thu nhỏ. Hãy chọn mục 'Thẻ Chrome' hoặc giữ cửa sổ phim hiển thị!");
+        };
+        vTrack.onunmute=()=>{
+          if(localVideoRef.current)localVideoRef.current.play().catch(()=>{});
+          setStatusTxt("✅ Hình ảnh Live Tab đã chạy lại bình thường!");
+        };
       }
       aTracks.forEach(at=>{
         at.onended=()=>{
@@ -2037,12 +2044,12 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         setStatusTxt(`✅ Đang chiếu Thẻ Chrome (${preset.label}) có âm thanh lên rạp 3D!`);
       }
       setTimeout(()=>{
-        if(localVideoRef.current){
+        if(localVideoRef.current&&localVideoRef.current.srcObject!==stream){
           localVideoRef.current.srcObject=stream;
           localVideoRef.current.muted=!0;
-          localVideoRef.current.play().catch(()=>{});
         }
-      },60);
+        if(localVideoRef.current)localVideoRef.current.play().catch(()=>{});
+      },80);
       if(chRef.current){
         await chRef.current.track({name:nickRef.current||"Chủ rạp",host:!0,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current});
         chRef.current.send({type:"broadcast",event:"wp-yt",payload:{ytId:null,extMedia:null}});
