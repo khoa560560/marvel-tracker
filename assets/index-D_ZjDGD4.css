@@ -432,8 +432,415 @@ input, textarea, select {
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .mv-portal-wrap, .mv-spin-cw, .mv-spin-ccw, .mv-lightning-flash,
-  .mv-snap-flash, .mv-title-reveal, .mv-hud-scan, .mv-glitch, .mv-countdown-pop {
+  .mv-snap-flash, .mv-title-reveal, .mv-hud-scan, .mv-glitch, .mv-countdown-pop,
+  .t1-led-beam, .t1-energy-wave, .t1-trophy-glow, .t1-confetti-piece,
+  .t1-spotlight-sweep, .t1-holo-scan, .t1-firework-ring, .t1-screen-boot {
     animation: none !important;
+    transition: none !important;
   }
 }
 /* === END MARVEL 3D CINEMA ULTIMATE === */
+
+/* === T1 LEGACY ARENA — HYBRID CHAMPIONSHIP VIP CINEMA === */
+:root {
+  --t1-red: #E4002B;
+  --t1-obsidian: #080809;
+  --t1-carbon: #222328;
+  --t1-gold: #D4AF37;
+  --t1-platinum: #F4F4F5;
+}
+
+.t1-auditorium {
+  background-color: #080809 !important;
+  transition: background 0.55s ease, box-shadow 0.55s ease;
+}
+
+/* 1. CEILING ARCHITECTURE (Carbon ribs + perspective red LED rails + stage spotlights) */
+.t1-ceiling-arch {
+  pointer-events: none;
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 54px;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(90deg, transparent 0px, transparent 88px, rgba(244,244,245,0.06) 89px, rgba(244,244,245,0.06) 91px),
+    linear-gradient(180deg, #111216 0%, #0a0a0d 65%, transparent 100%);
+  border-bottom: 1px solid rgba(228,0,43,0.16);
+}
+.t1-ceiling-rail-l, .t1-ceiling-rail-r {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 34%;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(228,0,43,0.85), rgba(228,0,43,0.18));
+  box-shadow: 0 0 10px rgba(228,0,43,0.45);
+  z-index: 2;
+}
+.t1-ceiling-rail-l { left: 2%; transform-origin: left center; transform: rotate(4.2deg); }
+.t1-ceiling-rail-r { right: 2%; background: linear-gradient(270deg, rgba(228,0,43,0.85), rgba(228,0,43,0.18)); transform-origin: right center; transform: rotate(-4.2deg); }
+
+.t1-stage-spot {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 120px;
+  height: 185px;
+  background: conic-gradient(from 164deg at 50% 0%, transparent 0deg, var(--t1-spot-color, rgba(228,0,43,0.18)) 16deg, transparent 36deg);
+  filter: blur(6px);
+  z-index: 1;
+  transition: opacity 0.45s ease;
+}
+
+/* 2. ACOUSTIC METALLIC SIDE WALLS (Integrated with recessed Hall of Fame) */
+.t1-wall-panel-l, .t1-wall-panel-r {
+  pointer-events: none;
+  position: absolute;
+  top: 52px; bottom: 0;
+  width: 196px;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(180deg, rgba(34,35,40,0.42) 0px, rgba(34,35,40,0.42) 1px, transparent 1px, transparent 22px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 28px),
+    linear-gradient(90deg, #0d0d10 0%, #14151a 52%, transparent 100%);
+  transition: opacity 0.45s ease;
+}
+.t1-wall-panel-l {
+  left: 0;
+  border-right: 1px solid rgba(228,0,43,0.14);
+}
+.t1-wall-panel-r {
+  right: 0;
+  background:
+    repeating-linear-gradient(180deg, rgba(34,35,40,0.42) 0px, rgba(34,35,40,0.42) 1px, transparent 1px, transparent 22px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 28px),
+    linear-gradient(270deg, #0d0d10 0%, #14151a 52%, transparent 100%);
+  border-left: 1px solid rgba(228,0,43,0.14);
+}
+.t1-wall-led-l, .t1-wall-led-r {
+  pointer-events: none;
+  position: absolute;
+  top: 56px; bottom: 26%;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(228,0,43,0.75), rgba(228,0,43,0.22) 70%, transparent);
+  box-shadow: 0 0 8px rgba(228,0,43,0.45);
+  z-index: 2;
+}
+.t1-wall-led-l { left: 10px; }
+.t1-wall-led-r { right: 10px; }
+
+/* Recessed Wall Poster Frames (Integrated into side walls, not floating) */
+.t1-hof-wall-box {
+  background: linear-gradient(180deg, rgba(16,17,22,0.92), rgba(10,10,13,0.96));
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 0 24px rgba(0,0,0,0.9), 0 12px 28px rgba(0,0,0,0.75);
+  border-radius: 10px;
+  padding: 8px;
+}
+.t1-hof-recess {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(212,175,55,0.38);
+  background: #0a0a0c;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.85), 0 4px 14px rgba(0,0,0,0.78);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  cursor: pointer;
+}
+.t1-hof-recess::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0; left: 15%; right: 15%; height: 18px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.35), transparent 75%);
+  z-index: 3;
+}
+.t1-hof-recess:hover {
+  transform: scale(1.04);
+  border-color: #D4AF37;
+  box-shadow: 0 0 18px rgba(212,175,55,0.42), 0 8px 20px rgba(0,0,0,0.9);
+}
+
+/* 3. CHAMPIONSHIP SCREEN & STAGE DECK */
+.t1-screen-frame {
+  position: relative;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1.5px rgba(212,175,55,0.48),
+    0 0 0 5px #111216,
+    0 0 0 6px rgba(255,255,255,0.12),
+    0 24px 60px rgba(0,0,0,0.95),
+    0 0 44px var(--t1-glow, rgba(228,0,43,0.28));
+  transition: box-shadow 0.45s ease, max-width 0.35s ease, max-height 0.35s ease;
+}
+.t1-screen-playing {
+  box-shadow:
+    0 0 0 1.5px rgba(212,175,55,0.38),
+    0 0 0 5px #0c0d10,
+    0 24px 66px rgba(0,0,0,0.98),
+    0 0 54px var(--t1-glow, rgba(228,0,43,0.34));
+}
+.t1-stage-deck {
+  pointer-events: none;
+  width: 88%;
+  max-width: 840px;
+  height: 12px;
+  margin: 4px auto 0;
+  border-radius: 2px 2px 8px 8px;
+  background: linear-gradient(180deg, #222328 0%, #121318 60%, #080809 100%);
+  border-top: 1px solid rgba(212,175,55,0.42);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.85), 0 2px 14px var(--t1-glow, rgba(228,0,43,0.22));
+}
+.t1-floor-reflect {
+  pointer-events: none;
+  position: absolute;
+  bottom: 0; left: 8%; right: 8%;
+  height: 44%;
+  background: radial-gradient(ellipse at 50% 0%, var(--t1-glow, rgba(228,0,43,0.2)), transparent 70%);
+  filter: blur(18px);
+  z-index: 0;
+  transition: opacity 0.45s ease;
+}
+.t1-carbon-floor {
+  pointer-events: none;
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 46%;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 6px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px),
+    linear-gradient(180deg, transparent 0%, #0b0b0e 42%, #060608 100%);
+  z-index: 0;
+}
+
+/* 4. TIERED SEATING FLOOR & ARCHITECTURAL CENTER AISLE STAIRS */
+.t1-tiered-wrap {
+  position: relative;
+  transform: perspective(760px) rotateX(24deg);
+  transform-origin: bottom center;
+  transition: transform 0.35s ease;
+}
+.t1-tier-row {
+  position: relative;
+  padding: 5px 12px 4px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(24,25,30,0.72) 0%, rgba(12,13,16,0.9) 100%);
+  border-top: 1px solid rgba(255,255,255,0.07);
+  box-shadow: 0 5px 10px rgba(0,0,0,0.75);
+}
+.t1-aisle-stairs {
+  pointer-events: none;
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(180deg, rgba(228,0,43,0.68) 0px, rgba(228,0,43,0.68) 2px, rgba(16,17,22,0.85) 2px, rgba(10,10,13,0.92) 28px);
+  border-left: 1.5px solid rgba(228,0,43,0.72);
+  border-right: 1.5px solid rgba(228,0,43,0.72);
+  box-shadow: 0 0 14px rgba(228,0,43,0.32);
+  z-index: 1;
+}
+
+/* 5. T1 VIP CINEMA SEAT SYSTEM (Headrest, Backrest, Cushion, Armrests, Base, Red Stitching) */
+.t1-vip-seat {
+  position: relative;
+  width: 48px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.t1-vip-seat:hover {
+  transform: translateY(-4px) scale(1.08);
+  z-index: 10;
+}
+.t1-seat-head {
+  position: absolute;
+  top: 0; left: 10px; right: 10px;
+  height: 9px;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, #2d2f36 0%, #191a1f 100%);
+  border: 1px solid rgba(228,0,43,0.48);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.16);
+}
+.t1-seat-back {
+  position: absolute;
+  top: 7px; left: 5px; right: 5px;
+  height: 17px;
+  border-radius: 5px 5px 3px 3px;
+  background: linear-gradient(180deg, #23242a 0%, #14151a 100%);
+  border: 1px solid rgba(228,0,43,0.42);
+  box-shadow: inset 2px 0 0 rgba(228,0,43,0.45), inset -2px 0 0 rgba(228,0,43,0.45), inset 0 2px 4px rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.t1-seat-cushion {
+  position: absolute;
+  bottom: 4px; left: 4px; right: 4px;
+  height: 9px;
+  border-radius: 3px 3px 5px 5px;
+  background: linear-gradient(180deg, #1b1c22 0%, #0e0f13 100%);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 4px 7px rgba(0,0,0,0.85);
+}
+.t1-seat-arm-l, .t1-seat-arm-r {
+  position: absolute;
+  bottom: 5px;
+  width: 5px;
+  height: 15px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2b2c33 0%, #141519 100%);
+  border: 1px solid rgba(228,0,43,0.38);
+  pointer-events: none;
+}
+.t1-seat-arm-l { left: 0; }
+.t1-seat-arm-r { right: 0; }
+.t1-seat-base {
+  position: absolute;
+  bottom: 0; left: 12px; right: 12px;
+  height: 4px;
+  border-radius: 0 0 3px 3px;
+  background: #08080a;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.9);
+  pointer-events: none;
+}
+
+/* VIP Seat Hover / My Seat / Occupied / Faker Throne */
+.t1-vip-seat:hover .t1-seat-back,
+.t1-vip-seat:hover .t1-seat-head {
+  border-color: #E4002B;
+  box-shadow: 0 0 12px rgba(228,0,43,0.55), inset 2px 0 0 #E4002B, inset -2px 0 0 #E4002B;
+}
+.t1-vip-seat.t1-seat-me .t1-seat-head,
+.t1-vip-seat.t1-seat-me .t1-seat-back {
+  background: linear-gradient(180deg, #E4002B 0%, #8f001b 100%);
+  border-color: #D4AF37;
+  box-shadow: 0 0 16px rgba(228,0,43,0.75);
+}
+.t1-vip-seat.t1-seat-occ .t1-seat-head,
+.t1-vip-seat.t1-seat-occ .t1-seat-back {
+  background: linear-gradient(180deg, #32161d 0%, #1b0c10 100%);
+  border-color: #F4F4F5;
+  box-shadow: 0 0 10px rgba(244,244,245,0.28);
+}
+.t1-vip-seat.t1-seat-oxy .t1-seat-back {
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  border-color: #7dd3fc;
+}
+.t1-vip-seat.t1-throne .t1-seat-head {
+  border-color: #D4AF37;
+}
+
+/* 6. CAMERA VIEWS (No player remount!) */
+.t1-cam-screen .t1-tiered-wrap {
+  transform: perspective(760px) rotateX(34deg) scale(0.86);
+  opacity: 0.72;
+}
+.t1-cam-seat .t1-tiered-wrap {
+  transform: perspective(600px) rotateX(14deg) scale(1.06);
+}
+.t1-cam-seat .t1-ceiling-arch { opacity: 0.55; }
+
+/* 7. PLAYING MODE & LOW-SPEC MODE */
+.t1-is-playing .t1-wall-panel-l,
+.t1-is-playing .t1-wall-panel-r,
+.t1-is-playing .t1-stage-spot {
+  opacity: 0.28;
+}
+.t1-low-spec *,
+.t1-low-spec *::before,
+.t1-low-spec *::after {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+}
+.t1-low-spec .t1-stage-spot,
+.t1-low-spec .t1-floor-reflect {
+  display: none !important;
+}
+
+/* 8. T1 COMMAND CENTER */
+.t1-cmd-panel {
+  background: linear-gradient(180deg, #121318 0%, #080809 100%);
+  border-top: 1px solid rgba(228,0,43,0.34);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 -8px 26px rgba(0,0,0,0.75);
+}
+.t1-cmd-tab {
+  position: relative;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 11px;
+  border-radius: 8px;
+  color: #a1a1aa;
+  border: 1px solid transparent;
+  transition: all 0.16s ease;
+}
+.t1-cmd-tab:hover { color: #F4F4F5; background: rgba(255,255,255,0.06); }
+.t1-cmd-tab.active {
+  color: #ffffff;
+  background: rgba(228,0,43,0.22);
+  border-color: rgba(228,0,43,0.68);
+}
+
+/* Signature Effects Keyframes */
+@keyframes t1ScreenBoot {
+  0% { opacity: 0.85; transform: scaleY(0.05); }
+  50% { opacity: 0.5; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(1); }
+}
+.t1-screen-boot {
+  pointer-events: none;
+  position: absolute; inset: 0; z-index: 18;
+  background: linear-gradient(180deg, transparent, rgba(228,0,43,0.3), transparent);
+  animation: t1ScreenBoot 0.8s ease-out forwards;
+}
+@keyframes t1EnergyWave { 0% { transform: translateY(110%); opacity: 0; } 25% { opacity: 0.9; } 80% { opacity: 0.8; } 100% { transform: translateY(-110%); opacity: 0; } }
+@keyframes t1SpotlightSweep { 0%, 100% { transform: rotate(-16deg); opacity: 0.6; } 50% { transform: rotate(16deg); opacity: 0.9; } }
+@keyframes t1TrophyGlow { 0%, 100% { transform: scale(0.97); } 50% { transform: scale(1.04); } }
+@keyframes t1FireworkRing { 0% { transform: scale(0.15); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes t1HoloScan { 0% { transform: translateY(-100%); } 100% { transform: translateY(340%); } }
+@keyframes t1ConfettiDrop { 0% { transform: translateY(-24px) rotate(0deg); opacity: 1; } 100% { transform: translateY(380px) rotate(520deg); opacity: 0; } }
+@keyframes t1RedBeamIn { 0% { transform: scaleX(0); opacity: 0; } 50% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1.03); opacity: 0.85; } }
+
+.t1-energy-wave { animation: t1EnergyWave 1.65s cubic-bezier(0.22,1,0.36,1) infinite; }
+.t1-spotlight-sweep { animation: t1SpotlightSweep 3.2s ease-in-out infinite; transform-origin: top center; }
+.t1-trophy-glow { animation: t1TrophyGlow 2.1s ease-in-out infinite; }
+.t1-firework-ring { animation: t1FireworkRing 1.9s ease-out infinite; }
+.t1-holo-scan { animation: t1HoloScan 2.4s linear infinite; }
+.t1-confetti-piece { animation: t1ConfettiDrop 2.6s linear infinite; }
+.t1-led-beam { animation: t1RedBeamIn 0.75s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+@media (max-width: 1120px) {
+  .t1-wall-panel-l, .t1-wall-panel-r, .t1-wall-led-l, .t1-wall-led-r, .t1-hof-wall-box { display: none !important; }
+}
+@media (max-height: 820px) {
+  .t1-vip-seat { width: 42px; height: 29px; }
+  .t1-seat-head { height: 7px; }
+  .t1-seat-back { top: 6px; height: 14px; }
+  .t1-seat-cushion { bottom: 3px; height: 7px; }
+  .t1-seat-arm-l, .t1-seat-arm-r { height: 12px; bottom: 4px; }
+  .t1-tier-row { padding: 3px 10px 2px; }
+  .t1-stage-deck { height: 8px; margin-top: 2px; }
+}
+@media (max-width: 640px) {
+  .t1-vip-seat { width: 28px; height: 24px; }
+  .t1-seat-head { left: 6px; right: 6px; height: 6px; }
+  .t1-seat-back { top: 5px; left: 3px; right: 3px; height: 12px; }
+  .t1-seat-cushion { bottom: 3px; left: 3px; right: 3px; height: 6px; }
+  .t1-seat-arm-l, .t1-seat-arm-r { width: 3px; height: 10px; bottom: 3px; }
+  .t1-stage-spot, .t1-ceiling-rail-l, .t1-ceiling-rail-r { display: none; }
+  .t1-tier-row { padding: 3px 4px; }
+}
+/* === END T1 LEGACY ARENA === */
