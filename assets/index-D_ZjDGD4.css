@@ -740,33 +740,11 @@ input, textarea, select {
   border-color: #D4AF37;
 }
 
-/* 6. CAMERA VIEWS (No player remount!) */
-.t1-cam-screen .t1-tiered-wrap {
-  transform: perspective(760px) rotateX(34deg) scale(0.86);
-  opacity: 0.72;
-}
-.t1-cam-seat .t1-tiered-wrap {
-  transform: perspective(600px) rotateX(14deg) scale(1.06);
-}
-.t1-cam-seat .t1-ceiling-arch { opacity: 0.55; }
-
-/* 7. PLAYING MODE & LOW-SPEC MODE */
+/* 6. PLAYING MODE */
 .t1-is-playing .t1-wall-panel-l,
 .t1-is-playing .t1-wall-panel-r,
 .t1-is-playing .t1-stage-spot {
   opacity: 0.28;
-}
-.t1-low-spec *,
-.t1-low-spec *::before,
-.t1-low-spec *::after {
-  animation: none !important;
-  transition: none !important;
-  filter: none !important;
-  backdrop-filter: none !important;
-}
-.t1-low-spec .t1-stage-spot,
-.t1-low-spec .t1-floor-reflect {
-  display: none !important;
 }
 
 /* 8. T1 COMMAND CENTER */

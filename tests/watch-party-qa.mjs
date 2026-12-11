@@ -151,9 +151,10 @@ async function runBrowserSuite(browserChoice) {
     });
     assert(before && before.w > 0, 'WebM video must render real frames');
 
-    await host.locator('button', { hasText: /^RẠP CHIẾU$/i }).click();
-    await host.locator('button', { hasText: /^Championship$/i }).click();
-    await host.locator('button', { hasText: /^Tập trung màn chiếu$/i }).click();
+    assert.equal(await host.locator('button', { hasText: /^RẠP CHIẾU$/i }).count(), 0, 'Theater tab must be removed in T1');
+    await host.locator('button', { hasText: /^KHÁN GIẢ$/i }).click();
+    await host.locator('button', { hasText: /^HIỆU ỨNG T1$/i }).click();
+    await host.locator('button', { hasText: /^PHÁT PHIM$/i }).click();
     await host.locator('button', { hasText: /Ẩn chat/i }).click();
     await host.locator('button', { hasText: /Hiện chat/i }).click();
     await host.waitForTimeout(1200);
@@ -212,6 +213,7 @@ async function runBrowserSuite(browserChoice) {
     await host.locator('button img[alt="Marvel"]').first().click();
     await host.waitForTimeout(600);
     const mvOk = await host.evaluate(() => Boolean(document.querySelector('.mv-stark-panel') && document.querySelectorAll('.mv-seat-leather').length === 50 && document.querySelectorAll('.t1-vip-seat').length === 0));
+    assert.equal(await host.locator('button', { hasText: /^RẠP CHIẾU$/i }).count(), 0, 'Theater tab must be removed in Marvel');
     assert(mvOk, 'Marvel Cinema regression failed');
     assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors.join('; ')}`);
     console.log(`[PASS] Marvel Regression & 0 Page Errors (${browserChoice} ${browser.version()})`);

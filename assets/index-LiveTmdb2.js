@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.11-beta.1";
+const _APP_VERSION="2026.12.11-beta.2";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1389,11 +1389,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   const [activeFx,setActiveFx]=ve.useState(null);
   const [ambientDim,setAmbientDim]=ve.useState(70);const [lightsOff,setLightsOff]=ve.useState(!1);
   const [mvLight,setMvLight]=ve.useState("normal");
-  const [mvSfxOn,setMvSfxOn]=ve.useState(!1);
-  const [mvSfxVol,setMvSfxVol]=ve.useState(50);
-  const mvSfxRef=ve.useRef({on:!1,vol:50});
-  ve.useEffect(()=>{mvSfxRef.current={on:mvSfxOn,vol:mvSfxVol}},[mvSfxOn,mvSfxVol]);
-  const [mvTab,setMvTab]=ve.useState("theater");
+  const [mvTab,setMvTab]=ve.useState("playback");
   const [mvPanelOpen,setMvPanelOpen]=ve.useState(!0);
   const [mvIntroOpen,setMvIntroOpen]=ve.useState(!1);
   const [mvCountdown,setMvCountdown]=ve.useState(null);
@@ -1401,50 +1397,29 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   const runMvCountdown=()=>{
     if(mvCdTimerRef.current)clearInterval(mvCdTimerRef.current);
     let n=3;setMvCountdown(3);
-    if(mvSfxRef.current.on)_mvPlaySfx("countdown",mvSfxRef.current.vol/100);
     mvCdTimerRef.current=setInterval(()=>{
       n-=1;
-      if(n>0){setMvCountdown(n);if(mvSfxRef.current.on)_mvPlaySfx("countdown",mvSfxRef.current.vol/100);}
-      else if(n===0){setMvCountdown("ACTION");if(mvSfxRef.current.on)_mvPlaySfx("action",mvSfxRef.current.vol/100);}
+      if(n>0){setMvCountdown(n);}
+      else if(n===0){setMvCountdown("ACTION");}
       else{clearInterval(mvCdTimerRef.current);mvCdTimerRef.current=null;setMvCountdown(null);}
     },950);
-  };
-  const handleMvSetLight=(mode,sync)=>{
-    setMvLight(mode);
-    setLightsOff(mode==="off");
-    if(sync&&chRef.current)chRef.current.send({type:"broadcast",event:"wp-mv-light",payload:{mode}});
   };
   const handleTriggerCountdown=()=>{
     runMvCountdown();
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-countdown",payload:{}});
   };
   const handleMvStoneReact=st=>{
-    if(mvSfxRef.current.on)_mvPlaySfx("stone",mvSfxRef.current.vol/100);
     handleReact("💎 "+st.name+" ("+st.vi+")");
   };
   // T1 Legacy Arena state
   const [t1Light,setT1Light]=ve.useState("standby");
-  const [t1Cam,setT1Cam]=ve.useState("wide"); // "wide" | "screen" | "seat"
-  const [t1LowSpec,setT1LowSpec]=ve.useState(!1);
   const [t1SidebarOpen,setT1SidebarOpen]=ve.useState(!0);
-  const [t1SfxOn,setT1SfxOn]=ve.useState(!1);
-  const [t1SfxVol,setT1SfxVol]=ve.useState(50);
-  const t1SfxRef=ve.useRef({on:!1,vol:50});
-  ve.useEffect(()=>{t1SfxRef.current={on:t1SfxOn,vol:t1SfxVol}},[t1SfxOn,t1SfxVol]);
   const [t1Tab,setT1Tab]=ve.useState("playback");
   const [t1PanelOpen,setT1PanelOpen]=ve.useState(!0);
   const [t1IntroOpen,setT1IntroOpen]=ve.useState(!1);
   const [t1Showcase,setT1Showcase]=ve.useState({open:!1,tab:"hof",year:2025});
   const [t1BootUid,setT1BootUid]=ve.useState(0);
   ve.useEffect(()=>{if(themeId==="t1"&&step==="room")setT1BootUid(Date.now())},[streaming,remoteLive,ytId,extMedia,themeId,step]);
-  const handleT1SetLight=(mode,sync)=>{
-    setT1Light(mode);
-    setLightsOff(mode==="focus"||mode==="lowspec");
-    if(mode==="lowspec")setT1LowSpec(!0);
-    else if(t1LowSpec&&mode!=="lowspec")setT1LowSpec(!1);
-    if(t1SfxRef.current.on)_t1PlaySfx("ui",t1SfxRef.current.vol/100);
-    if(sync&&chRef.current)chRef.current.send({type:"broadcast",event:"wp-t1-light",payload:{mode}});
-  };
   const focusT1LinkInput=()=>{
     setT1Tab("playback");setT1PanelOpen(!0);
     setTimeout(()=>{const el=document.querySelector('input[placeholder*="Dán link YouTube"]');if(el)el.focus();},80);
@@ -1542,8 +1517,6 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   const triggerFxDisplay=payload=>{
     if(fxTimerRef.current)clearTimeout(fxTimerRef.current);
     setActiveFx({...payload,uid:Date.now()});
-    if(themeRef.current==="marvel"&&mvSfxRef.current.on&&payload?.fx?.id)_mvPlaySfx(payload.fx.id,mvSfxRef.current.vol/100);
-    if(themeRef.current==="t1"&&t1SfxRef.current.on&&payload?.fx?.id)_t1PlaySfx(payload.fx.id,t1SfxRef.current.vol/100);
     if(payload?.fx?.id==="assemble"||payload?.fx?.id==="worlds_victory"||payload?.fx?.id==="championship_red"){triggerSeatAction(peerIdRef.current,"cheer");membersRef.current.forEach(m=>triggerSeatAction(m.id,"cheer"));}
     fxTimerRef.current=setTimeout(()=>setActiveFx(null),6500);
   };
@@ -1696,11 +1669,9 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(effTheme==="marvel"&&!rm&&!sessionStorage.getItem("mv_intro_seen_v1")){
         sessionStorage.setItem("mv_intro_seen_v1","1");
         setMvIntroOpen(!0);
-        if(mvSfxRef.current.on)_mvPlaySfx("entrance",mvSfxRef.current.vol/100);
       }else if(effTheme==="t1"&&!rm&&!sessionStorage.getItem("t1_intro_seen_v1")){
         sessionStorage.setItem("t1_intro_seen_v1","1");
         setT1IntroOpen(!0);
-        if(t1SfxRef.current.on)_t1PlaySfx("entrance",t1SfxRef.current.vol/100);
       }
     }catch{}
 
@@ -2624,7 +2595,7 @@ const handleHostTogglePause=()=>{
                   children:[
                     // 3D AUDITORIUM STAGE
                     C.jsxs("div",{
-                      className:themeId==="marvel"?"mv-auditorium":themeId==="t1"?`t1-auditorium t1-cam-${t1Cam}${(streaming||remoteLive||ytId||extMedia)&&!isPaused?" t1-is-playing":""}${t1LowSpec||t1Light==="lowspec"?" t1-low-spec":""}`:"",
+                      className:themeId==="marvel"?"mv-auditorium":themeId==="t1"?`t1-auditorium${(streaming||remoteLive||ytId||extMedia)&&!isPaused?" t1-is-playing":""}`:"",
                       style:{
                         position:"relative",flex:1,minHeight:0,overflow:"hidden",
                         "--mv-glow":themeId==="marvel"?(_MV_LIGHT_MODES[lightsOff?"off":mvLight]?.glow||"rgba(230,36,41,0.3)"):undefined,
@@ -2659,12 +2630,12 @@ const handleHostTogglePause=()=>{
                         themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&C.jsx("div",{className:"t1-ceiling-arch"}),
                         themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&C.jsx("div",{className:"t1-ceiling-rail-l"}),
                         themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&C.jsx("div",{className:"t1-ceiling-rail-r"}),
-                        themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&!t1LowSpec&&[22,50,78].map(pos=>C.jsx("div",{className:"t1-stage-spot",style:{left:`calc(${pos}% - 60px)`}},pos)),
+                        themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&[22,50,78].map(pos=>C.jsx("div",{className:"t1-stage-spot",style:{left:`calc(${pos}% - 60px)`}},pos)),
                         themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&C.jsx("div",{className:"t1-wall-panel-l"}),
                         themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&C.jsx("div",{className:"t1-wall-panel-r"}),
                         themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&C.jsx("div",{className:"t1-wall-led-l"}),
                         themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&C.jsx("div",{className:"t1-wall-led-r"}),
-                        themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&!t1LowSpec&&C.jsx("div",{className:"t1-floor-reflect"}),
+                        themeId==="t1"&&viewMode==="cinema3d"&&!lightsOff&&C.jsx("div",{className:"t1-floor-reflect"}),
 // Marquee Neon Title above screen
                         viewMode==="cinema3d"&&themeId!=="t1"&&C.jsx("div",{style:{pointerEvents:"none",position:"absolute",top:0,left:0,right:0,height:"36px",display:"flex",justifyContent:"space-around",opacity:0.45},children:[0,1,2,3,4].map(i=>C.jsx("div",{style:{width:"70px",height:"18px",borderRadius:"0 0 999px 999px",background:`radial-gradient(ellipse at top, ${th.gold}66, transparent 75%)`}},i))}),viewMode==="cinema3d"&&themeId!=="t1"&&C.jsx("div",{style:{pointerEvents:"none",position:"absolute",top:"44%",left:"50%",transform:"translateX(-50%)",width:"84%",height:"38%",background:`radial-gradient(ellipse at 50% 0%, ${th.accent}38, transparent 74%)`,filter:"blur(14px)"}}),viewMode==="cinema3d"&&C.jsxs("div",{
                           style:{position:"relative",zIndex:4},
@@ -2717,8 +2688,8 @@ const handleHostTogglePause=()=>{
                             C.jsxs("div",{
                               style:{
                                 position:"relative",width:"100%",height:viewMode==="focus"?"100%":"auto",
-                                maxWidth:viewMode==="focus"?"100%":(themeId==="t1"&&t1Cam==="screen"?"960px":"820px"),
-                                maxHeight:viewMode==="focus"?"100vh":(themeId==="t1"&&t1Cam==="screen"?"56vh":"46vh"),
+                                maxWidth:viewMode==="focus"?"100%":"820px",
+                                maxHeight:viewMode==="focus"?"100vh":"46vh",
                                 aspectRatio:viewMode==="focus"?"auto":"16/9",background:"#000",borderRadius:viewMode==="focus"?"0":"0.55rem",overflow:"hidden",
                                 boxShadow:viewMode==="focus"?"none":(themeId==="t1"?undefined:`0 0 60px ${th.accent}44, 0 18px 40px rgba(0,0,0,0.85)`),
                                 border:viewMode==="focus"?"none":(themeId==="marvel"?"1.5px solid rgba(203,213,225,0.35)":themeId==="t1"?"1.5px solid rgba(212,175,55,0.45)":"2px solid rgba(245,197,24,0.52)")
@@ -3081,10 +3052,9 @@ const handleHostTogglePause=()=>{
                         C.jsxs("div",{className:"flex flex-wrap items-center justify-between gap-2",children:[
                           C.jsxs("div",{className:"flex flex-wrap items-center gap-1",children:[
                             [
-                              {id:"theater",label:"RẠP CHIẾU"},
-                              {id:"effects",label:"HIỆU ỨNG MARVEL"},
+                              {id:"playback",label:"PHÁT PHIM"},
                               {id:"audience",label:"KHÁN GIẢ"},
-                              {id:"playback",label:"PHÁT PHIM"}
+                              {id:"effects",label:"HIỆU ỨNG MARVEL"}
                             ].map(t=>C.jsx("button",{
                               type:"button",
                               onClick:()=>{setMvTab(t.id);setMvPanelOpen(!0)},
@@ -3108,31 +3078,7 @@ const handleHostTogglePause=()=>{
 
                         // Panel Body
                         mvPanelOpen&&C.jsx("div",{className:"mt-2 pt-2 border-t border-white/10",children:
-                          mvTab==="theater"
-                            ? C.jsxs("div",{className:"flex flex-wrap items-center gap-2",children:[
-                                C.jsxs("div",{className:"flex flex-wrap items-center gap-1",children:Object.values(_MV_LIGHT_MODES).map(lm=>C.jsx("button",{
-                                  type:"button",
-                                  onClick:()=>handleMvSetLight(lm.id,!0),
-                                  style:{
-                                    border:"1px solid "+(mvLight===lm.id?lm.accent:"rgba(255,255,255,0.14)"),
-                                    background:mvLight===lm.id?lm.accent+"2a":"rgba(255,255,255,0.04)",
-                                    color:mvLight===lm.id?"#fff":"#cbd5e1"
-                                  },
-                                  className:"rounded-lg px-2.5 py-1 text-[11px] font-bold transition hover:bg-white/10",
-                                  children:lm.label
-                                },lm.id))}),
-                                C.jsxs("label",{className:"inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-zinc-300",children:[
-                                  "Độ sáng",
-                                  C.jsx("input",{type:"range",min:10,max:100,value:ambientDim,onChange:e=>setAmbientDim(Number(e.target.value)),style:{width:"62px",accentColor:"#38bdf8"}})
-                                ]}),
-                                C.jsx("button",{type:"button",onClick:toggleTrueFullscreen,className:"rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-zinc-200 hover:bg-white/15",children:viewMode==="cinema3d"?"⛶ Full màn chiếu":"🎭 Rạp 3D"}),
-                                C.jsx("button",{type:"button",onClick:()=>setMvIntroOpen(!0),className:"rounded-lg border border-sky-400/25 bg-sky-500/10 px-2.5 py-1 text-[11px] font-bold text-sky-300 hover:bg-sky-500/20",children:"✦ Mở màn"}),
-                                C.jsxs("div",{className:"inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2 py-1",children:[
-                                  C.jsx("button",{type:"button",onClick:()=>setMvSfxOn(v=>!v),style:{color:mvSfxOn?"#38bdf8":"#94a3b8"},className:"text-[11px] font-bold",title:"Bật / Tắt âm thanh hiệu ứng rạp (mặc định tắt)",children:mvSfxOn?"🔊 Âm thanh Bật":"🔇 Âm thanh Tắt"}),
-                                  mvSfxOn&&C.jsx("input",{type:"range",min:10,max:100,value:mvSfxVol,onChange:e=>setMvSfxVol(Number(e.target.value)),style:{width:"54px",accentColor:"#38bdf8"}})
-                                ]})
-                              ]})
-                          : mvTab==="effects"
+                          mvTab==="effects"
                             ? C.jsxs("div",{className:"space-y-2",children:[
                                 C.jsxs("div",{className:"flex flex-wrap items-center gap-1.5",children:[
                                   th.effects.map(fx=>C.jsxs("button",{
@@ -3204,12 +3150,11 @@ const handleHostTogglePause=()=>{
                           C.jsxs("div",{className:"flex flex-wrap items-center gap-1",children:[
                             [
                               {id:"playback",label:"PHÁT PHIM"},
-                              {id:"theater",label:"RẠP CHIẾU"},
                               {id:"audience",label:"KHÁN GIẢ"},
                               {id:"effects",label:"HIỆU ỨNG T1"}
                             ].map(t=>C.jsx("button",{
                               type:"button",
-                              onClick:()=>{setT1Tab(t.id);setT1PanelOpen(!0);if(t1SfxRef.current.on)_t1PlaySfx("ui",t1SfxRef.current.vol/100)},
+                              onClick:()=>{setT1Tab(t.id);setT1PanelOpen(!0)},
                               className:`t1-cmd-tab ${t1PanelOpen&&t1Tab===t.id?"active":""}`,
                               children:t.label
                             },t.id))
@@ -3245,39 +3190,7 @@ const handleHostTogglePause=()=>{
 
                         // Command Center Body
                         t1PanelOpen&&C.jsx("div",{className:"mt-2 border-t border-white/10 pt-2",children:
-                          t1Tab==="theater"
-                            ? C.jsxs("div",{className:"flex flex-wrap items-center gap-2",children:[
-                                C.jsxs("div",{className:"flex flex-wrap items-center gap-1",children:[
-                                  C.jsx("span",{className:"text-[10px] font-bold text-zinc-400 mr-0.5",children:"Ánh sáng:"}),
-                                  Object.values(_T1_LIGHT_MODES).map(lm=>C.jsx("button",{
-                                    type:"button",
-                                    onClick:()=>handleT1SetLight(lm.id,!0),
-                                    style:{
-                                      border:"1px solid "+(t1Light===lm.id?(lm.id==="playing"?"#E4002B":lm.accent):"rgba(255,255,255,0.14)"),
-                                      background:t1Light===lm.id?"rgba(228,0,43,0.22)":"rgba(255,255,255,0.04)",
-                                      color:t1Light===lm.id?"#fff":"#cbd5e1"
-                                    },
-                                    className:"rounded-lg px-2.5 py-1 text-[11px] font-bold transition hover:bg-white/10",
-                                    children:lm.label
-                                  },lm.id))
-                                ]}),
-                                C.jsxs("div",{className:"flex flex-wrap items-center gap-1",children:[
-                                  C.jsx("span",{className:"text-[10px] font-bold text-zinc-400 mr-0.5",children:"Góc nhìn:"}),
-                                  [{id:"wide",l:"Toàn cảnh rạp"},{id:"screen",l:"Tập trung màn chiếu"},{id:"seat",l:"Từ ghế"}].map(cm=>C.jsx("button",{
-                                    type:"button",onClick:()=>setT1Cam(cm.id),
-                                    style:{border:"1px solid "+(t1Cam===cm.id?"#D4AF37":"rgba(255,255,255,0.14)"),background:t1Cam===cm.id?"rgba(212,175,55,0.16)":"rgba(255,255,255,0.04)",color:t1Cam===cm.id?"#fff":"#cbd5e1"},
-                                    className:"rounded-lg px-2 py-1 text-[11px] font-bold transition hover:bg-white/10",
-                                    children:cm.l
-                                  },cm.id))
-                                ]}),
-                                C.jsx("button",{type:"button",onClick:toggleTrueFullscreen,className:"rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-zinc-200 hover:bg-white/15",children:viewMode==="cinema3d"?"⛶ Toàn màn hình":"🏟️ Rạp 3D"}),
-                                C.jsx("button",{type:"button",onClick:()=>setT1LowSpec(v=>!v),style:{border:"1px solid "+(t1LowSpec?"#10b981":"rgba(255,255,255,0.14)"),background:t1LowSpec?"rgba(16,185,129,0.16)":"rgba(255,255,255,0.04)"},className:"rounded-lg px-2.5 py-1 text-[11px] font-bold text-zinc-200",children:t1LowSpec?"⚡ Máy yếu: BẬT":"⚡ Máy yếu"}),
-                                C.jsxs("div",{className:"inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2 py-1",children:[
-                                  C.jsx("button",{type:"button",onClick:()=>setT1SfxOn(v=>!v),style:{color:t1SfxOn?"#D4AF37":"#94a3b8"},className:"text-[11px] font-bold",title:"Bật / Tắt âm thanh T1 Arena (tắt mặc định)",children:t1SfxOn?"🔊 SFX Bật":"🔇 SFX Tắt"}),
-                                  t1SfxOn&&C.jsx("input",{type:"range",min:10,max:100,value:t1SfxVol,onChange:e=>setT1SfxVol(Number(e.target.value)),style:{width:"50px",accentColor:"#D4AF37"}})
-                                ]})
-                              ]})
-                          : t1Tab==="effects"
+                          t1Tab==="effects"
                             ? C.jsxs("div",{className:"flex flex-wrap items-center gap-1.5",children:[
                                 th.effects.slice(0,6).map(fx=>C.jsxs("button",{
                                   type:"button",
@@ -3309,7 +3222,7 @@ const handleHostTogglePause=()=>{
                                 C.jsxs("div",{className:"flex flex-wrap items-center gap-1.5",children:[
                                   C.jsx("span",{className:"text-[10px] font-black uppercase tracking-wider text-zinc-400 mr-1",children:"Reaction:"}),
                                   _T1_REACTIONS.map(rc=>C.jsx("button",{
-                                    type:"button",onClick:()=>{if(t1SfxRef.current.on)_t1PlaySfx("ui",t1SfxRef.current.vol/100);handleReact(rc)},
+                                    type:"button",onClick:()=>handleReact(rc),
                                     style:{border:"1px solid rgba(228,0,43,0.45)",background:"rgba(228,0,43,0.14)"},
                                     className:"rounded-full px-2.5 py-0.5 text-[10px] font-black text-white transition hover:bg-[#E4002B] active:scale-95",
                                     children:rc
