@@ -26,40 +26,6 @@ const _MV_LIGHT_MODES={
   assemble:{id:"assemble",label:"Assemble",accent:"#f5c518",glow:"rgba(245,197,24,0.36)",bg:d=>`radial-gradient(ellipse at 30% 18%, rgba(230,36,41,${(d*0.0042).toFixed(2)}), transparent 55%), radial-gradient(ellipse at 70% 18%, rgba(245,197,24,${(d*0.0032).toFixed(2)}), #080406 62%)`}
 };
 
-let _mvAudioCtx=null;
-function _mvPlaySfx(kind,vol){
-  if(!vol||vol<=0)return;
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)return;
-    if(!_mvAudioCtx)_mvAudioCtx=new AC();
-    if(_mvAudioCtx.state==="suspended")_mvAudioCtx.resume().catch(()=>{});
-    const ctx=_mvAudioCtx,now=ctx.currentTime,g=ctx.createGain();
-    g.gain.setValueAtTime(Math.min(0.4,vol*0.35),now);
-    g.connect(ctx.destination);
-    const tone=(freq,dur,type,delay,endFreq)=>{
-      const o=ctx.createOscillator(),og=ctx.createGain();
-      o.type=type||"sine";
-      o.frequency.setValueAtTime(freq,now+(delay||0));
-      if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,now+(delay||0)+dur);
-      og.gain.setValueAtTime(0.001,now+(delay||0));
-      og.gain.linearRampToValueAtTime(0.5,now+(delay||0)+0.04);
-      og.gain.exponentialRampToValueAtTime(0.001,now+(delay||0)+dur);
-      o.connect(og);og.connect(g);
-      o.start(now+(delay||0));o.stop(now+(delay||0)+dur+0.02);
-    };
-    if(kind==="portal"){tone(180,1.2,"sawtooth",0,520);tone(360,1.1,"triangle",0.15,780);tone(90,1.3,"sine",0,140);}
-    else if(kind==="mjolnir"){tone(820,0.14,"sawtooth",0,110);tone(65,0.9,"triangle",0.05,34);tone(540,0.12,"square",0.18,90);}
-    else if(kind==="gauntlet"){[261,329,392,493,587,784].forEach((f,i)=>tone(f,0.45,"sine",i*0.11,f*1.04));tone(110,0.7,"triangle",0.72,42);}
-    else if(kind==="assemble"){tone(220,1.1,"sawtooth",0,220);tone(277,1.1,"triangle",0.08,277);tone(330,1.2,"triangle",0.16,330);tone(440,1.2,"sine",0.24,440);}
-    else if(kind==="stark"||kind==="entrance"){tone(160,0.9,"sine",0,640);tone(880,0.22,"sine",0.35,1320);}
-    else if(kind==="multiverse"){tone(140,1.3,"sine",0,95);tone(285,1.2,"triangle",0.1,420);tone(510,0.9,"sine",0.25,240);}
-    else if(kind==="countdown"){tone(660,0.16,"sine",0,660);}
-    else if(kind==="action"){tone(523,0.45,"triangle",0,523);tone(784,0.55,"sine",0.06,784);}
-    else{tone(520,0.28,"sine",0,780);}
-  }catch{}
-}
-
 function _MarvelFxOverlay({activeFx,onClear}){
   if(!activeFx||!activeFx.fx)return null;
   const id=activeFx.fx.id;
@@ -233,44 +199,6 @@ const _T1_CURRENT_ROSTER=[
 ];
 
 const _T1_REACTIONS=["T1 FIGHTING!","Faker!","ACE!","PENTAKILL!","WORLD CHAMPIONS!","LET'S GO T1!"];
-
-let _t1AudioCtx=null;
-function _t1PlaySfx(kind,vol){
-  if(!vol||vol<=0)return;
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)return;
-    if(!_t1AudioCtx)_t1AudioCtx=new AC();
-    if(_t1AudioCtx.state==="suspended")_t1AudioCtx.resume().catch(()=>{});
-    const ctx=_t1AudioCtx,now=ctx.currentTime,master=ctx.createGain();
-    master.gain.setValueAtTime(Math.min(0.36,vol*0.32),now);
-    master.connect(ctx.destination);
-    const tone=(freq,dur,type,delay,endFreq,peak)=>{
-      const o=ctx.createOscillator(),g=ctx.createGain();
-      o.type=type||"sine";
-      o.frequency.setValueAtTime(freq,now+(delay||0));
-      if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,now+(delay||0)+dur);
-      g.gain.setValueAtTime(0.001,now+(delay||0));
-      g.gain.linearRampToValueAtTime(peak||0.45,now+(delay||0)+0.03);
-      g.gain.exponentialRampToValueAtTime(0.001,now+(delay||0)+dur);
-      o.connect(g);g.connect(master);
-      o.start(now+(delay||0));o.stop(now+(delay||0)+dur+0.02);
-    };
-    if(kind==="entrance"||kind==="arena_entrance"){
-      tone(65,1.25,"triangle",0,98,0.6);
-      tone(130,1.0,"sawtooth",0.18,260,0.28);
-      tone(392,0.55,"sine",0.48,523,0.36);
-    }else if(kind==="victory"||kind==="worlds_victory"||kind==="golden_aura"){
-      [261.6,329.6,392,523.2,659.2].forEach((f,i)=>tone(f,0.62,"triangle",i*0.09,f*1.01,0.38));
-      tone(130.8,1.1,"sine",0.1,130.8,0.45);
-    }else if(kind==="energy"||kind==="energy_surge"||kind==="championship_red"||kind==="faker_moment"){
-      tone(110,0.85,"sawtooth",0,440,0.32);
-      tone(220,0.65,"sine",0.15,880,0.35);
-    }else{
-      tone(580,0.11,"sine",0,760,0.24);
-    }
-  }catch{}
-}
 
 function _T1FxOverlay({activeFx,onClear}){
   if(!activeFx||!activeFx.fx)return null;
@@ -1405,8 +1333,9 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     },950);
   };
   const handleTriggerCountdown=()=>{
+    if(!isHostRef.current)return;
     runMvCountdown();
-    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-countdown",payload:{}});
+    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-countdown",payload:{from:peerIdRef.current}});
   };
   const handleMvStoneReact=st=>{
     handleReact("💎 "+st.name+" ("+st.vi+")");
@@ -1549,7 +1478,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     const iv=setInterval(()=>{
       if(!chRef.current||!isHostRef.current)return;
       const curSec=extVideoRef.current?Number((extVideoRef.current.currentTime||0).toFixed(2)):ytPosRef.current;
-      chRef.current.send({type:"broadcast",event:"wp-sync",payload:{sec:curSec,paused:isPausedRef.current,ts:Date.now()}});
+      chRef.current.send({type:"broadcast",event:"wp-sync",payload:{from:peerIdRef.current,sec:curSec,paused:isPausedRef.current,ts:Date.now()}});
     },5000);
     return()=>clearInterval(iv);
   },[o,step,isHost,ytId,extMedia]);
@@ -1731,18 +1660,26 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(p&&p.fx)triggerFxDisplay(p);
     });
 
+    const isFromHost=p=>{
+      if(!p||!p.from)return !1;
+      try{
+        const st=ch.presenceState();
+        if(Object.entries(st).some(([pid,arr])=>pid===p.from&&Array.isArray(arr)&&arr.some(x=>x&&x.host)))return !0;
+      }catch{}
+      return membersRef.current.some(m=>m.id===p.from&&m.host);
+    };
+
     ch.on("broadcast",{event:"wp-theme"},({payload:p})=>{
+      if(!isFromHost(p))return;
       if(p&&p.theme&&_WP_THEMES[p.theme])setThemeId(p.theme);
     });
-    ch.on("broadcast",{event:"wp-mv-light"},({payload:p})=>{
-      if(p&&p.mode&&_MV_LIGHT_MODES[p.mode]){setMvLight(p.mode);setLightsOff(p.mode==="off");}
+    ch.on("broadcast",{event:"wp-countdown"},({payload:p})=>{
+      if(!isFromHost(p))return;
+      runMvCountdown();
     });
-    ch.on("broadcast",{event:"wp-t1-light"},({payload:p})=>{
-      if(p&&p.mode&&_T1_LIGHT_MODES[p.mode]){setT1Light(p.mode);setLightsOff(p.mode==="off");}
-    });
-    ch.on("broadcast",{event:"wp-countdown"},()=>{runMvCountdown();});
 
     ch.on("broadcast",{event:"wp-yt"},({payload:p})=>{
+      if(!isFromHost(p))return;
       setYtId(p?.ytId||null);
       setExtMedia(p?.extMedia||null);
       setMediaErr("");
@@ -1751,13 +1688,15 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(!p?.ytId&&!p?.extMedia)setStatusTxt("Chủ rạp đã dừng phát video.");
     });
     ch.on("broadcast",{event:"wp-pause"},({payload:p})=>{
+      if(!isFromHost(p))return;
       if(typeof p?.paused==="boolean")applyLocalPauseState(p.paused);
     });
     ch.on("broadcast",{event:"wp-seek"},({payload:p})=>{
+      if(!isFromHost(p))return;
       if(typeof p?.sec==="number")applyLocalSeek(p.sec);
     });
     ch.on("broadcast",{event:"wp-sync"},({payload:p})=>{
-      if(isHostRef.current||!p||typeof p.sec!=="number")return;
+      if(isHostRef.current||!isFromHost(p)||typeof p.sec!=="number")return;
       if(typeof p.paused==="boolean"&&p.paused!==isPausedRef.current)applyLocalPauseState(p.paused);
       if(extVideoRef.current&&!isNaN(extVideoRef.current.currentTime)){
         const diff=Math.abs(extVideoRef.current.currentTime-p.sec);
@@ -1777,7 +1716,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       setMembers(prev=>[...prev.filter(x=>x.id!==p.id),p]);
     });
     ch.on("broadcast",{event:"wp-transfer-host"},({payload:p})=>{
-      if(!p||!p.to)return;
+      if(!isFromHost(p)||!p||!p.to)return;
       const amNewHost=p.to===peerIdRef.current;
       setIsHost(amNewHost);isHostRef.current=amNewHost;
       setMembers(prev=>prev.map(m=>({...m,host:m.id===p.to})));
@@ -1804,13 +1743,13 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(!p||!p.from)return;
       ch.send({type:"broadcast",event:"wp-iam",payload:{id:peerIdRef.current,name:nickRef.current||"Fan",host:isHostRef.current,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current}});
       if(isHostRef.current){
-        ch.send({type:"broadcast",event:"wp-theme",payload:{theme:themeRef.current}});
+        ch.send({type:"broadcast",event:"wp-theme",payload:{from:peerIdRef.current,theme:themeRef.current}});
         if(ytIdRef.current||extMediaRef.current){
-          ch.send({type:"broadcast",event:"wp-yt",payload:{ytId:ytIdRef.current,extMedia:extMediaRef.current,paused:isPausedRef.current}});
+          ch.send({type:"broadcast",event:"wp-yt",payload:{from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current,paused:isPausedRef.current}});
           setTimeout(()=>{
             const curSec=extVideoRef.current?Math.floor(extVideoRef.current.currentTime||0):ytPosRef.current;
-            ch.send({type:"broadcast",event:"wp-seek",payload:{sec:curSec}});
-            if(isPausedRef.current)ch.send({type:"broadcast",event:"wp-pause",payload:{paused:!0}});
+            ch.send({type:"broadcast",event:"wp-seek",payload:{from:peerIdRef.current,sec:curSec}});
+            if(isPausedRef.current)ch.send({type:"broadcast",event:"wp-pause",payload:{from:peerIdRef.current,paused:!0}});
           },1400);
         }
         if(msgsRef.current.length>0)ch.send({type:"broadcast",event:"wp-chat-hist",payload:{msgs:msgsRef.current.slice(-25)}});
@@ -2052,7 +1991,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       },80);
       if(chRef.current){
         await chRef.current.track({name:nickRef.current||"Chủ rạp",host:!0,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current});
-        chRef.current.send({type:"broadcast",event:"wp-yt",payload:{ytId:null,extMedia:null}});
+        chRef.current.send({type:"broadcast",event:"wp-yt",payload:{from:peerIdRef.current,ytId:null,extMedia:null}});
         const st=chRef.current.presenceState();
         const allPids=new Set([...Object.keys(st),...membersRef.current.map(m=>m.id)]);
         const pidList=[...allPids].filter(pid=>pid&&pid!==peerIdRef.current&&!pid.startsWith("preview_"));
@@ -2183,9 +2122,10 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     return()=>window.removeEventListener("keydown",onKey);
   },[o,step]);
 const handleHostTogglePause=()=>{
+    if(!isHostRef.current)return;
     const next=!isPaused;
     applyLocalPauseState(next);
-    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-pause",payload:{paused:next}});
+    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-pause",payload:{from:peerIdRef.current,paused:next}});
   };
   const applyLocalSeek=sec=>{
     const s=Math.max(0,Math.floor(sec||0));
@@ -2198,18 +2138,21 @@ const handleHostTogglePause=()=>{
     }
   };
   const handleHostSeek=(val,isAbs)=>{
+    if(!isHostRef.current)return;
     const target=isAbs?Math.max(0,val):Math.max(0,ytPosRef.current+val);
     applyLocalSeek(target);
-    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-seek",payload:{sec:target}});
+    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-seek",payload:{from:peerIdRef.current,sec:target}});
   };
   const handleStopMedia=()=>{
+    if(!isHostRef.current)return;
     if(extVideoRef.current){try{extVideoRef.current.pause();extVideoRef.current.removeAttribute("src");extVideoRef.current.load();}catch{}}
     setYtId(null);setExtMedia(null);setIsPaused(!1);setMediaErr("");setMediaLoading(!1);ytPosRef.current=0;
     setStatusTxt("Đã dừng phát video.");
-    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:{ytId:null,extMedia:null}});
+    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:{from:peerIdRef.current,ytId:null,extMedia:null}});
   };
   const handlePlayYt=(e,directUrl)=>{
     e&&e.preventDefault();
+    if(!isHostRef.current)return;
     const raw=typeof directUrl==="string"?directUrl:ytInput;
     setLinkStatus({state:"checking",msg:"Đang kiểm tra link...",suggestLiveTab:!1});
     const chk=_validateMediaUrl(raw);
@@ -2228,11 +2171,11 @@ const handleHostTogglePause=()=>{
     if(parsed.kind==="youtube"){
       setYtId(parsed.id);setExtMedia(null);
       setStatusTxt("Đang phát YouTube đồng bộ cho cả rạp!");
-      if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:{ytId:parsed.id,extMedia:null}});
+      if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:{from:peerIdRef.current,ytId:parsed.id,extMedia:null}});
     }else{
       setYtId(null);setExtMedia(parsed);
       setStatusTxt(parsed.kind==="iframe"?("Đang mở "+parsed.label+" trên màn chiếu! (Nếu web chặn nhúng, bấm 📺 Live Tab)"):("Đang phát "+parsed.label+" đồng bộ cho cả rạp!"));
-      if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:{ytId:null,extMedia:parsed}});
+      if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:{from:peerIdRef.current,ytId:null,extMedia:parsed}});
     }
   };
   const handleViewerReconnect=()=>{
@@ -2260,7 +2203,7 @@ const handleHostTogglePause=()=>{
     setIsHost(!1);isHostRef.current=!1;
     setMembers(prev=>prev.map(m=>({...m,host:m.id===target.id})));
     if(chRef.current){
-      chRef.current.send({type:"broadcast",event:"wp-transfer-host",payload:{to:target.id,toName:target.name}});
+      chRef.current.send({type:"broadcast",event:"wp-transfer-host",payload:{from:peerIdRef.current,to:target.id,toName:target.name}});
       try{await chRef.current.track({name:nickRef.current||"Fan",host:!1,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})}catch{}
       const now=new Date(),tm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
       const msg={id:Date.now()+"_host",name:nickRef.current||"Chủ rạp",seat:seatRef.current,text:`👑 đã nhường quyền Chủ rạp cho ${target.name}!`,time:tm,host:!1,isFx:!0};
@@ -2287,7 +2230,7 @@ const handleHostTogglePause=()=>{
   };
   const handleSwitchTheme=tid=>{
     setThemeId(tid);
-    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-theme",payload:{theme:tid}});
+    if(chRef.current&&isHostRef.current)chRef.current.send({type:"broadcast",event:"wp-theme",payload:{from:peerIdRef.current,theme:tid}});
   };
 
   const handleToggleOxygen=async()=>{
@@ -3531,85 +3474,7 @@ const handleHostTogglePause=()=>{
   });
 }
 
-function _readAccounts(){try{return JSON.parse(localStorage.getItem("mt_accounts_v1")||"{}")}catch{return{}}}
 function _readCurrentAcc(){try{return JSON.parse(localStorage.getItem("mt_current_acc_v1")||"null")}catch{return null}}
-function _SimpleAuthModal({open:o,onClose:cl,account:acc,onAuthChange:onCh}){
-  const [mode,setMode]=ve.useState("login");
-  const [uname,setUname]=ve.useState("");
-  const [pwd,setPwd]=ve.useState("");
-  const [err,setErr]=ve.useState("");
-  if(!o)return null;
-  const submit=e=>{
-    e&&e.preventDefault();
-    const u=uname.trim();
-    if(u.length<2){setErr("Tên đăng nhập tối thiểu 2 ký tự.");return}
-    if(pwd.length<4){setErr("Mật khẩu tối thiểu 4 ký tự.");return}
-    const db=_readAccounts();
-    const key=u.toLowerCase();
-    if(mode==="register"){
-      if(db[key]){setErr("Tên đăng nhập này đã tồn tại, hãy chuyển sang Đăng nhập.");return}
-      db[key]={name:u,pwd};
-      try{localStorage.setItem("mt_accounts_v1",JSON.stringify(db))}catch{}
-      const cur={name:u};
-      try{localStorage.setItem("mt_current_acc_v1",JSON.stringify(cur));localStorage.setItem("wp_nick_v1",u)}catch{}
-      onCh(cur);setErr("");cl();
-    }else{
-      if(!db[key]){setErr("Chưa có tài khoản này — hãy bấm Đăng ký mới!");return}
-      if(db[key].pwd!==pwd){setErr("Sai mật khẩu, vui lòng thử lại.");return}
-      const cur={name:db[key].name};
-      try{localStorage.setItem("mt_current_acc_v1",JSON.stringify(cur));localStorage.setItem("wp_nick_v1",db[key].name)}catch{}
-      onCh(cur);setErr("");cl();
-    }
-  };
-  const logout=()=>{
-    try{localStorage.removeItem("mt_current_acc_v1")}catch{}
-    onCh(null);cl();
-  };
-  return C.jsx("div",{
-    style:{position:"fixed",inset:0,zIndex:80,background:"rgba(0,0,0,0.82)",display:"flex",alignItems:"center",justifyContent:"center",padding:"1rem"},
-    onClick:cl,
-    children:C.jsxs("div",{
-      onClick:e=>e.stopPropagation(),
-      style:{width:"100%",maxWidth:"24rem",background:"#14171f",border:"1px solid rgba(255,255,255,0.12)"},
-      className:"rounded-2xl p-5 shadow-2xl",
-      children:[
-        C.jsxs("div",{className:"flex items-center justify-between",children:[
-          C.jsx("h3",{className:"text-lg font-black text-white",children:acc?"Tài khoản của bạn":mode==="login"?"Đăng nhập":"Đăng ký tài khoản"}),
-          C.jsx("button",{type:"button",onClick:cl,className:"rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-white",children:C.jsx(dy,{className:"h-5 w-5"})})
-        ]}),
-        acc
-          ? C.jsxs("div",{className:"mt-4 space-y-4",children:[
-              C.jsxs("div",{className:"flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5",children:[
-                C.jsx("div",{className:"flex h-10 w-10 items-center justify-center rounded-full bg-[#e62429] text-sm font-black text-white",children:acc.name.slice(0,2).toUpperCase()}),
-                C.jsxs("div",{children:[
-                  C.jsx("p",{className:"text-sm font-bold text-white",children:acc.name}),
-                  C.jsx("p",{className:"text-[11px] text-emerald-300",children:"Đang đăng nhập · Tự điền tên khi vào Rạp 3D"})
-                ]})
-              ]}),
-              C.jsx("button",{type:"button",onClick:logout,className:"w-full rounded-xl border border-red-500/35 bg-red-500/15 py-2.5 text-xs font-bold text-red-300 hover:bg-red-500 hover:text-white",children:"Đăng xuất"})
-            ]})
-          : C.jsxs("div",{className:"mt-4",children:[
-              C.jsxs("div",{className:"grid grid-cols-2 gap-1.5 rounded-xl bg-[#0b0c10] p-1",children:[
-                C.jsx("button",{type:"button",onClick:()=>{setMode("login");setErr("")},className:`rounded-lg py-2 text-xs font-bold ${mode==="login"?"bg-[#e62429] text-white":"text-zinc-400"}`,children:"Đăng nhập"}),
-                C.jsx("button",{type:"button",onClick:()=>{setMode("register");setErr("")},className:`rounded-lg py-2 text-xs font-bold ${mode==="register"?"bg-[#e62429] text-white":"text-zinc-400"}`,children:"Đăng ký mới"})
-              ]}),
-              C.jsxs("form",{onSubmit:submit,className:"mt-4 space-y-3",children:[
-                C.jsxs("div",{children:[
-                  C.jsx("label",{className:"mb-1 block text-xs font-semibold text-zinc-400",children:"Tên đăng nhập / Biệt danh"}),
-                  C.jsx("input",{type:"text",autoFocus:!0,value:uname,onChange:e=>setUname(e.target.value),placeholder:"VD: Khoa, Minh, Faker...",className:"w-full rounded-xl border border-white/15 bg-[#0b0c10] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#e62429]"})
-                ]}),
-                C.jsxs("div",{children:[
-                  C.jsx("label",{className:"mb-1 block text-xs font-semibold text-zinc-400",children:"Mật khẩu"}),
-                  C.jsx("input",{type:"password",value:pwd,onChange:e=>setPwd(e.target.value),placeholder:"Ít nhất 4 ký tự",className:"w-full rounded-xl border border-white/15 bg-[#0b0c10] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#e62429]"})
-                ]}),
-                err&&C.jsx("p",{className:"rounded-lg bg-red-500/15 px-3 py-2 text-xs text-red-300",children:err}),
-                C.jsx("button",{type:"submit",className:"w-full rounded-xl bg-[#e62429] py-2.5 text-sm font-black text-white hover:bg-[#ff2f35]",children:mode==="login"?"Đăng nhập":"Tạo tài khoản & Vào ngay"})
-              ]})
-            ]})
-      ]
-    })
-  });
-}
 
 
 
@@ -3787,23 +3652,19 @@ function _BackupModal({open:o,onClose:cl}){
     })
   });
 }
-function m1(){const [_acc,_setAcc]=ve.useState(()=>_readCurrentAcc()),[_authOpen,_setAuthOpen]=ve.useState(!1),[_bkOpen,_setBkOpen]=ve.useState(!1),[_gUser,_setGUser]=ve.useState(()=>{
+function m1(){const [_acc]=ve.useState(()=>_readCurrentAcc()),[_authOpen,_setAuthOpen]=ve.useState(!1),[_bkOpen,_setBkOpen]=ve.useState(!1),[_gUser,_setGUser]=ve.useState(()=>{
     try{
-      const raw=localStorage.getItem("marvel_tracker_sb_auth_v1")||localStorage.getItem("marvel_tracker_gbackup_v1");
+      const raw=localStorage.getItem("marvel_tracker_sb_auth_v1");
       if(raw){const p=JSON.parse(raw);return p?.user||p?.currentSession?.user||null}
     }catch{}
     return null;
   }),[_gAuthErr,_setGAuthErr]=ve.useState("");
   ve.useEffect(()=>{
+    // One-time safe cleanup of legacy plaintext account store (never reads/logs passwords)
+    try{localStorage.removeItem("mt_accounts_v1")}catch{}
     if(!_authSb)return;
     let ok=!0;
-    const saveBk=sess=>{
-      try{
-        if(sess&&sess.access_token&&sess.refresh_token){
-          localStorage.setItem("marvel_tracker_gbackup_v1",JSON.stringify({access_token:sess.access_token,refresh_token:sess.refresh_token,user:sess.user}));
-        }
-      }catch{}
-    };
+    const clearLegacyBk=()=>{try{localStorage.removeItem("marvel_tracker_gbackup_v1")}catch{}};
     const initAuth=async()=>{
       try{
         const hashStr=window.location.hash?window.location.hash.slice(1):"";
@@ -3822,11 +3683,12 @@ function m1(){const [_acc,_setAcc]=ve.useState(()=>_readCurrentAcc()),[_authOpen
         if(at&&rt){
           const {data,error}=await _authSb.auth.setSession({access_token:at,refresh_token:rt});
           try{window.history.replaceState(null,"",window.location.pathname+window.location.search)}catch{}
+          clearLegacyBk();
           if(error){
             if(ok){_setGAuthErr("Lỗi lưu phiên Google: "+(error.message||String(error)));_setAuthOpen(!0)}
             return;
           }
-          if(data?.session){saveBk(data.session);if(ok){_setGUser(data.session.user);_setGAuthErr("")}}
+          if(data?.session&&ok){_setGUser(data.session.user);_setGAuthErr("")}
           return;
         }
         // 1b. PKCE flow (?code=...) just in case
@@ -3834,27 +3696,32 @@ function m1(){const [_acc,_setAcc]=ve.useState(()=>_readCurrentAcc()),[_authOpen
         if(code){
           const {data,error}=await _authSb.auth.exchangeCodeForSession(code);
           try{window.history.replaceState(null,"",window.location.pathname)}catch{}
+          clearLegacyBk();
           if(error){
             if(ok){_setGAuthErr("Lỗi xác thực Google: "+(error.message||String(error)));_setAuthOpen(!0)}
             return;
           }
-          if(data?.session){saveBk(data.session);if(ok){_setGUser(data.session.user);_setGAuthErr("")}}
+          if(data?.session&&ok){_setGUser(data.session.user);_setGAuthErr("")}
           return;
         }
-        // 2. Active Supabase session
+        // 2. Active Supabase session (persisted by Supabase Auth persistSession)
         const {data}=await _authSb.auth.getSession();
         if(data?.session){
-          saveBk(data.session);
+          clearLegacyBk();
           if(ok)_setGUser(data.session.user);
           return;
         }
-        // 3. Fallback: restore from explicit localStorage backup
+        // 3. One-time safe migration from legacy marvel_tracker_gbackup_v1 -> Supabase Auth, then delete backup key
         const bkRaw=localStorage.getItem("marvel_tracker_gbackup_v1");
         if(bkRaw){
-          const bk=JSON.parse(bkRaw);
-          if(bk?.access_token&&bk?.refresh_token){
-            const {data:rd}=await _authSb.auth.setSession({access_token:bk.access_token,refresh_token:bk.refresh_token});
-            if(rd?.session){saveBk(rd.session);if(ok)_setGUser(rd.session.user);return}
+          try{
+            const bk=JSON.parse(bkRaw);
+            if(bk?.access_token&&bk?.refresh_token){
+              const {data:rd}=await _authSb.auth.setSession({access_token:bk.access_token,refresh_token:bk.refresh_token});
+              if(rd?.session&&ok){_setGUser(rd.session.user);return}
+            }
+          }finally{
+            clearLegacyBk();
           }
         }
         if(ok)_setGUser(null);
@@ -3865,10 +3732,10 @@ function m1(){const [_acc,_setAcc]=ve.useState(()=>_readCurrentAcc()),[_authOpen
     initAuth();
     const {data:{subscription}}=_authSb.auth.onAuthStateChange((ev,sess)=>{
       if(ev==="SIGNED_OUT"){
-        try{localStorage.removeItem("marvel_tracker_gbackup_v1")}catch{}
+        clearLegacyBk();
         if(ok)_setGUser(null);
       }else if(sess){
-        saveBk(sess);
+        clearLegacyBk();
         if(ok){_setGUser(sess.user);_setGAuthErr("")}
       }
     });
