@@ -1,0 +1,1065 @@
+[
+  {
+    "id": "MQ-001",
+    "category": "MCU cơ bản",
+    "q": "Bộ phim đầu tiên mở màn cho MCU là phim nào và ra mắt năm nào?",
+    "ref": "Iron Man (2008)",
+    "mustAny": [
+      "iron man",
+      "2008"
+    ]
+  },
+  {
+    "id": "MQ-002",
+    "category": "MCU cơ bản",
+    "q": "6 viên Đá Vô Cực (Infinity Stones) trong MCU gồm những viên nào?",
+    "ref": "Space, Mind, Reality, Power, Time, Soul",
+    "mustAny": [
+      "space",
+      "không gian",
+      "time",
+      "thời gian",
+      "soul",
+      "linh hồn"
+    ]
+  },
+  {
+    "id": "MQ-003",
+    "category": "MCU cơ bản",
+    "q": "Ai là người đầu tiên búng tay bằng Găng tay Nano trong Avengers: Endgame để đưa mọi người trở về?",
+    "ref": "Bruce Banner / Smart Hulk",
+    "mustAny": [
+      "hulk",
+      "banner"
+    ]
+  },
+  {
+    "id": "MQ-004",
+    "category": "MCU cơ bản",
+    "q": "Tên thật của Black Widow trong MCU là gì?",
+    "ref": "Natasha Romanoff",
+    "mustAny": [
+      "natasha",
+      "romanoff"
+    ]
+  },
+  {
+    "id": "MQ-005",
+    "category": "MCU cơ bản",
+    "q": "Khiên của Captain America trong MCU được làm từ kim loại gì?",
+    "ref": "Vibranium",
+    "mustAny": [
+      "vibranium"
+    ]
+  },
+  {
+    "id": "MQ-006",
+    "category": "MCU cơ bản",
+    "q": "Quê hương của Black Panther ở châu Phi tên là gì?",
+    "ref": "Wakanda",
+    "mustAny": [
+      "wakanda"
+    ]
+  },
+  {
+    "id": "MQ-007",
+    "category": "MCU cơ bản",
+    "q": "Ai là người sáng lập S.H.I.E.L.D. cùng Peggy Carter và Howard Stark?",
+    "ref": "Chester Phillips / Howard Stark & Peggy Carter",
+    "mustAny": [
+      "peggy",
+      "howard",
+      "stark"
+    ]
+  },
+  {
+    "id": "MQ-008",
+    "category": "MCU cơ bản",
+    "q": "Tên con tàu mà đội Guardians of the Galaxy dùng trong phần 1 là gì?",
+    "ref": "The Milano",
+    "mustAny": [
+      "milano"
+    ]
+  },
+  {
+    "id": "MQ-009",
+    "category": "MCU nâng cao",
+    "q": "Trong Captain America: Civil War, Hiệp định Sokovia (Sokovia Accords) được ký kết ở thành phố nào?",
+    "ref": "Vienna, Áo",
+    "mustAny": [
+      "vienna",
+      "viên"
+    ]
+  },
+  {
+    "id": "MQ-010",
+    "category": "MCU nâng cao",
+    "q": "Tên đầy đủ của thực thể sống trong hành tinh Trái Đất suýt thức tỉnh ở Eternals là gì?",
+    "ref": "Tiamut",
+    "mustAny": [
+      "tiamut"
+    ]
+  },
+  {
+    "id": "MQ-011",
+    "category": "MCU nâng cao",
+    "q": "Trong Thor: Ragnarok, hành tinh bãi rác nơi Grandmaster cai trị tên là gì?",
+    "ref": "Sakaar",
+    "mustAny": [
+      "sakaar"
+    ]
+  },
+  {
+    "id": "MQ-012",
+    "category": "MCU nâng cao",
+    "q": "Ai là người đã tạo ra Stormbreaker cho Thor ở Nidavellir?",
+    "ref": "Eitri (vua người lùn)",
+    "mustAny": [
+      "eitri"
+    ]
+  },
+  {
+    "id": "MQ-013",
+    "category": "MCU nâng cao",
+    "q": "Trong Doctor Strange (2016), cuốn sách bị Kaecilius xé trang đầu có tên là gì?",
+    "ref": "Book of Cagliostro",
+    "mustAny": [
+      "cagliostro"
+    ]
+  },
+  {
+    "id": "MQ-014",
+    "category": "MCU nâng cao",
+    "q": "Tên mã dự án mà S.H.I.E.L.D./Hydra dùng 3 chiếc Helicarrier để tiêu diệt mục tiêu tiềm năng trong Winter Soldier là gì?",
+    "ref": "Project Insight",
+    "mustAny": [
+      "insight"
+    ]
+  },
+  {
+    "id": "MQ-015",
+    "category": "MCU nâng cao",
+    "q": "Trong WandaVision, tên thị trấn bị Wanda tạo Hex bao phủ là gì?",
+    "ref": "Westview",
+    "mustAny": [
+      "westview"
+    ]
+  },
+  {
+    "id": "MQ-016",
+    "category": "MCU nâng cao",
+    "q": "Tên thật của nhân vật Ms. Marvel trong MCU là gì?",
+    "ref": "Kamala Khan",
+    "mustAny": [
+      "kamala",
+      "khan"
+    ]
+  },
+  {
+    "id": "MQ-017",
+    "category": "Chi tiết khó",
+    "q": "Trong Avengers: Endgame, số lượng kết quả tương lai mà Doctor Strange nhìn thấy ở Infinity War là bao nhiêu?",
+    "ref": "14.000.605 (chỉ 1 cách thắng)",
+    "mustAny": [
+      "14.000.605",
+      "14,000,605",
+      "14000605"
+    ]
+  },
+  {
+    "id": "MQ-018",
+    "category": "Chi tiết khó",
+    "q": "Số hiệu nhà kho nơi chiếc xe van chứa cỗ máy lượng tử của Scott Lang bị giữ trong Endgame là gì?",
+    "ref": "616 (tham chiếu Earth-616)",
+    "mustAny": [
+      "616"
+    ]
+  },
+  {
+    "id": "MQ-019",
+    "category": "Chi tiết khó",
+    "q": "Trong Iron Man (2008), Tony Stark yêu cầu ăn món gì ngay khi vừa trở về Mỹ?",
+    "ref": "Cheeseburger (Burger King)",
+    "mustAny": [
+      "cheeseburger",
+      "burger"
+    ]
+  },
+  {
+    "id": "MQ-020",
+    "category": "Chi tiết khó",
+    "q": "Trong Avengers (2012), Tony Stark đã gọi đùa tên một nhân viên trên Helicarrier đang chơi game gì?",
+    "ref": "Galaga",
+    "mustAny": [
+      "galaga"
+    ]
+  },
+  {
+    "id": "MQ-021",
+    "category": "Chi tiết khó",
+    "q": "Trong Captain America: The Winter Soldier, mật mã kích hoạt Winter Soldier gồm những từ tiếng Nga nào (kể vài từ)?",
+    "ref": "Longing, Rusted, Seventeen, Daybreak, Furnace, Nine, Benign, Homecoming, One, Freight Car",
+    "mustAny": [
+      "seventeen",
+      "homecoming",
+      "freight",
+      "rusted",
+      "longing"
+    ]
+  },
+  {
+    "id": "MQ-022",
+    "category": "Chi tiết khó",
+    "q": "Trong Shang-Chi, tên ngôi làng bí ẩn ở chiều không gian khác nơi mẹ Shang-Chi sinh sống là gì?",
+    "ref": "Ta Lo",
+    "mustAny": [
+      "ta lo"
+    ]
+  },
+  {
+    "id": "MQ-023",
+    "category": "Timeline",
+    "q": "Xếp đúng thứ tự dòng thời gian MCU (không phải năm ra mắt): Captain Marvel, Iron Man, Captain America: The First Avenger?",
+    "ref": "The First Avenger (1940s) -> Captain Marvel (1995) -> Iron Man (2008)",
+    "mustAny": [
+      "1995",
+      "first avenger",
+      "captain marvel"
+    ]
+  },
+  {
+    "id": "MQ-024",
+    "category": "Timeline",
+    "q": "Sự kiện Black Widow (2021) diễn ra vào thời điểm nào trong dòng thời gian MCU?",
+    "ref": "Giữa Captain America: Civil War và Avengers: Infinity War (năm 2016)",
+    "mustAny": [
+      "civil war",
+      "infinity war"
+    ]
+  },
+  {
+    "id": "MQ-025",
+    "category": "Timeline",
+    "q": "The Blip (cú búng tay của Thanos đến khi Hulk búng tay) kéo dài bao nhiêu năm trong MCU?",
+    "ref": "5 năm (2018 đến 2023)",
+    "mustAny": [
+      "5 năm",
+      "năm năm",
+      "2023"
+    ]
+  },
+  {
+    "id": "MQ-026",
+    "category": "Timeline",
+    "q": "Series Loki mùa 1 bắt đầu từ biến thể Loki của mốc thời gian nào?",
+    "ref": "Trận New York năm 2012 (khi Loki nhặt Tesseract trong Endgame)",
+    "mustAny": [
+      "2012",
+      "new york",
+      "tesseract"
+    ]
+  },
+  {
+    "id": "MQ-027",
+    "category": "Timeline",
+    "q": "Guardians of the Galaxy Vol. 2 diễn ra cách phần 1 bao lâu theo dòng thời gian MCU?",
+    "ref": "Khoảng vài tháng sau phần 1 (vẫn năm 2014)",
+    "mustAny": [
+      "2014",
+      "vài tháng"
+    ]
+  },
+  {
+    "id": "MQ-028",
+    "category": "Timeline",
+    "q": "Spider-Man: Far From Home diễn ra sau Avengers: Endgame bao lâu?",
+    "ref": "Khoảng 8 tháng sau Endgame (mùa hè 2024)",
+    "mustAny": [
+      "8 tháng",
+      "2024"
+    ]
+  },
+  {
+    "id": "MQ-029",
+    "category": "Easter Egg",
+    "q": "Trong Iron Man 2, món đồ nào của Captain America được Tony Stark dùng để kê ống gia tốc hạt?",
+    "ref": "Bản mẫu khiên Captain America chưa hoàn thiện",
+    "mustAny": [
+      "khiên",
+      "shield"
+    ]
+  },
+  {
+    "id": "MQ-030",
+    "category": "Easter Egg",
+    "q": "Trong Thor (2011), vũ khí nào xuất hiện trong kho báu Odin mà sau này Hela gọi là 'đồ giả' ở Ragnarok?",
+    "ref": "Găng tay Vô Cực (Infinity Gauntlet)",
+    "mustAny": [
+      "găng tay",
+      "gauntlet"
+    ]
+  },
+  {
+    "id": "MQ-031",
+    "category": "Easter Egg",
+    "q": "Trong Guardians of the Galaxy (2014), nhân vật vịt biết nói nào xuất hiện trong bộ sưu tập của The Collector?",
+    "ref": "Howard the Duck",
+    "mustAny": [
+      "howard"
+    ]
+  },
+  {
+    "id": "MQ-032",
+    "category": "Easter Egg",
+    "q": "Con số 616 xuất hiện nhiều lần trong MCU là Easter Egg nhắc tới điều gì?",
+    "ref": "Vũ trụ chính Earth-616 của Marvel Comics (và cũng được gọi cho MCU chính)",
+    "mustAny": [
+      "616",
+      "earth-616"
+    ]
+  },
+  {
+    "id": "MQ-033",
+    "category": "Easter Egg",
+    "q": "Trong Loki tập 5 (The Void), chiếc trực thăng màu vàng có chữ THANOS là Easter Egg từ đâu?",
+    "ref": "Thanos-Copter từ truyện tranh Spidey Super Stories #39",
+    "mustAny": [
+      "thanos-copter",
+      "trực thăng"
+    ]
+  },
+  {
+    "id": "MQ-034",
+    "category": "Easter Egg",
+    "q": "Trong Spider-Man: Homecoming, nhân vật Aaron Davis do Donald Glover đóng nhắc đến người cháu trai nào?",
+    "ref": "Miles Morales",
+    "mustAny": [
+      "miles",
+      "morales"
+    ]
+  },
+  {
+    "id": "MQ-035",
+    "category": "Post-Credit",
+    "q": "Cảnh post-credit của Iron Man (2008) có nhân vật nào xuất hiện và nhắc đến sáng kiến gì?",
+    "ref": "Nick Fury nhắc đến Avengers Initiative",
+    "mustAny": [
+      "nick fury",
+      "avengers"
+    ]
+  },
+  {
+    "id": "MQ-036",
+    "category": "Post-Credit",
+    "q": "Cảnh post-credit của Avengers: Infinity War cho thấy Nick Fury đã gửi tín hiệu cầu cứu cho ai?",
+    "ref": "Captain Marvel (Carol Danvers)",
+    "mustAny": [
+      "captain marvel",
+      "carol"
+    ]
+  },
+  {
+    "id": "MQ-037",
+    "category": "Post-Credit",
+    "q": "Trong post-credit của Doctor Strange in the Multiverse of Madness, nhân vật nữ nào xuất hiện rủ Strange đi sửa Incursion?",
+    "ref": "Clea (do Charlize Theron thủ vai)",
+    "mustAny": [
+      "clea"
+    ]
+  },
+  {
+    "id": "MQ-038",
+    "category": "Post-Credit",
+    "q": "Cảnh post-credit của The Marvels (2023) đưa Monica Rambeau sang vũ trụ có nhân vật X-Men nào?",
+    "ref": "Beast (Hank McCoy) và Binary (Maria Rambeau)",
+    "mustAny": [
+      "beast",
+      "binary",
+      "x-men"
+    ]
+  },
+  {
+    "id": "MQ-039",
+    "category": "Post-Credit",
+    "q": "Cảnh post-credit đầu tiên của Shang-Chi phát hiện ra điều gì về Thập Nhẫn (Ten Rings)?",
+    "ref": "Thập Nhẫn đang phát ra một tín hiệu đèn hiệu (beacon) không rõ đích đến",
+    "mustAny": [
+      "tín hiệu",
+      "beacon"
+    ]
+  },
+  {
+    "id": "MQ-040",
+    "category": "Post-Credit",
+    "q": "Cảnh mid-credit của Eternals giới thiệu nhân vật anh trai của Thanos là ai?",
+    "ref": "Eros / Starfox (Harry Styles) cùng Pip the Troll",
+    "mustAny": [
+      "eros",
+      "starfox"
+    ]
+  },
+  {
+    "id": "MQ-041",
+    "category": "Multiverse",
+    "q": "Hiện tượng hai vũ trụ va chạm nhau và hủy diệt một hoặc cả hai trong Multiverse of Madness gọi là gì?",
+    "ref": "Incursion (Xâm lấn đa vũ trụ)",
+    "mustAny": [
+      "incursion",
+      "xâm lấn"
+    ]
+  },
+  {
+    "id": "MQ-042",
+    "category": "Multiverse",
+    "q": "Hội Illuminati ở Earth-838 trong Multiverse of Madness gồm những thành viên nào?",
+    "ref": "Professor X, Mister Fantastic (Reed Richards), Captain Carter, Captain Marvel (Maria Rambeau), Black Bolt, Karl Mordo",
+    "mustAny": [
+      "illuminati",
+      "reed",
+      "black bolt",
+      "professor x"
+    ]
+  },
+  {
+    "id": "MQ-043",
+    "category": "Multiverse",
+    "q": "Trong Loki mùa 2, Loki đã làm gì với các nhánh thời gian đang chết dần ở tập cuối?",
+    "ref": "Loki tự tay gom và giữ sống các nhánh thời gian thành Cây Thế Giới Yggdrasil, trở thành God of Stories/Multiverse",
+    "mustAny": [
+      "yggdrasil",
+      "cây",
+      "nhánh thời gian"
+    ]
+  },
+  {
+    "id": "MQ-044",
+    "category": "Multiverse",
+    "q": "Trong Deadpool & Wolverine, khái niệm 'Anchor Being' nghĩa là gì?",
+    "ref": "Thực thể mỏ neo — cá thể quan trọng nhất mà khi chết đi sẽ khiến vũ trụ đó dần suy tàn",
+    "mustAny": [
+      "anchor",
+      "mỏ neo"
+    ]
+  },
+  {
+    "id": "MQ-045",
+    "category": "Multiverse",
+    "q": "Trong Spider-Man: No Way Home, có mấy Spider-Man cùng chiến đấu ở Tượng Nữ thần Tự do?",
+    "ref": "3 Spider-Man (Tom Holland, Tobey Maguire, Andrew Garfield)",
+    "mustAny": [
+      "tobey",
+      "andrew",
+      "3"
+    ]
+  },
+  {
+    "id": "MQ-046",
+    "category": "Multiverse",
+    "q": "Nhân vật nào trong Multiverse of Madness có năng lực mở cổng đi xuyên các vũ trụ bằng ngôi sao?",
+    "ref": "America Chavez",
+    "mustAny": [
+      "america chavez",
+      "chavez"
+    ]
+  },
+  {
+    "id": "MQ-047",
+    "category": "Power Scaling",
+    "q": "So sánh sức mạnh giữa Scarlet Witch (sau khi có Darkhold) và Doctor Strange trong MCU?",
+    "ref": "Wanda mạnh vượt trội về Chaos Magic và bẻ cong thực tại, còn Strange thiên về chiến thuật và phép thuật đa dạng",
+    "mustAny": [
+      "wanda",
+      "darkhold",
+      "strange"
+    ]
+  },
+  {
+    "id": "MQ-048",
+    "category": "Power Scaling",
+    "q": "Thor dùng Stormbreaker ở Infinity War có mạnh hơn Thanos khi có đủ 6 viên đá không? Phân tích khách quan.",
+    "ref": "Stormbreaker xuyên được tia năng lượng 6 viên đá nhưng phần lớn vì Thanos bị bất ngờ và không dùng hết hỏa lực thực tại/thời gian",
+    "mustAny": [
+      "stormbreaker",
+      "bất ngờ",
+      "thanos"
+    ]
+  },
+  {
+    "id": "MQ-049",
+    "category": "Power Scaling",
+    "q": "Trong MCU, giữa Captain Marvel và Hulk ai có lợi thế hơn khi đấu trực diện?",
+    "ref": "Captain Marvel có tốc độ, bay và hấp thụ năng lượng vượt trội; Hulk mạnh thể chất thuần túy nhưng kém linh hoạt hơn",
+    "mustAny": [
+      "captain marvel",
+      "hulk"
+    ]
+  },
+  {
+    "id": "MQ-050",
+    "category": "Power Scaling",
+    "q": "Giữa Spider-Man (Tom Holland) và Captain America (Steve Rogers), ai khỏe hơn về lực nâng thuần túy?",
+    "ref": "Spider-Man khỏe hơn rõ rệt về lực thể chất, nhưng Steve Rogers vượt trội về kinh nghiệm chiến đấu và chiến thuật",
+    "mustAny": [
+      "spider-man",
+      "kinh nghiệm",
+      "chiến thuật"
+    ]
+  },
+  {
+    "id": "MQ-051",
+    "category": "Power Scaling",
+    "q": "Sentry trong Marvel Comics mạnh đến mức nào so với Avengers?",
+    "ref": "Sức mạnh của 'một triệu mặt trời phát nổ', ngang hoặc vượt nhiều thực thể cấp vũ trụ nhưng bị kìm hãm bởi nhân cách The Void",
+    "mustAny": [
+      "void",
+      "mặt trời",
+      "sentry"
+    ]
+  },
+  {
+    "id": "MQ-052",
+    "category": "Power Scaling",
+    "q": "Thực thể tối cao nhất trong hệ thống phân cấp sức mạnh Marvel Comics là ai?",
+    "ref": "The One Above All (TOAA)",
+    "mustAny": [
+      "one above all",
+      "toaa"
+    ]
+  },
+  {
+    "id": "MQ-053",
+    "category": "Comics",
+    "q": "Trong Marvel Comics, ai là người thực sự tạo ra Ultron?",
+    "ref": "Hank Pym (Ant-Man đời đầu), không phải Tony Stark",
+    "mustAny": [
+      "hank pym",
+      "pym"
+    ]
+  },
+  {
+    "id": "MQ-054",
+    "category": "Comics",
+    "q": "Động cơ búng tay xóa nửa vũ trụ của Thanos trong truyện tranh Infinity Gauntlet (1991) là gì?",
+    "ref": "Để lấy lòng thực thể Mistress Death (Tử Thần), không phải vì cân bằng tài nguyên như MCU",
+    "mustAny": [
+      "death",
+      "tử thần"
+    ]
+  },
+  {
+    "id": "MQ-055",
+    "category": "Comics",
+    "q": "Sự kiện Secret Wars (2015) trong truyện tranh có nhân vật phản diện trung tâm nào tạo ra Battleworld?",
+    "ref": "God Emperor Doom (Doctor Doom)",
+    "mustAny": [
+      "doom",
+      "battleworld"
+    ]
+  },
+  {
+    "id": "MQ-056",
+    "category": "Comics",
+    "q": "Trong Marvel Comics, bộ khung xương của Wolverine được phủ kim loại gì?",
+    "ref": "Adamantium",
+    "mustAny": [
+      "adamantium"
+    ]
+  },
+  {
+    "id": "MQ-057",
+    "category": "Comics",
+    "q": "Trong truyện tranh, Spider-Man lần đầu xuất hiện ở đầu truyện nào và năm nào?",
+    "ref": "Amazing Fantasy #15 (năm 1962)",
+    "mustAny": [
+      "amazing fantasy",
+      "1962"
+    ]
+  },
+  {
+    "id": "MQ-058",
+    "category": "Comics",
+    "q": "Nhóm siêu anh hùng đầu tiên của Kỷ nguyên Marvel (Silver Age, 1961) do Stan Lee và Jack Kirby tạo ra là nhóm nào?",
+    "ref": "Fantastic Four",
+    "mustAny": [
+      "fantastic four",
+      "bộ tứ siêu đẳng"
+    ]
+  },
+  {
+    "id": "MQ-059",
+    "category": "Sony Marvel",
+    "q": "Venom của Tom Hardy có thuộc cùng vũ trụ chính Earth-616 với Spider-Man của Tom Holland không?",
+    "ref": "Không, Venom thuộc vũ trụ Sony (SSU), chỉ bị kéo tạm sang MCU trong post-credit Venom 2 và No Way Home rồi bị đưa về",
+    "mustAny": [
+      "không",
+      "sony",
+      "no way home"
+    ]
+  },
+  {
+    "id": "MQ-060",
+    "category": "Sony Marvel",
+    "q": "Trong Spider-Man: Across the Spider-Verse, ai là thủ lĩnh của Spider-Society?",
+    "ref": "Miguel O'Hara (Spider-Man 2099)",
+    "mustAny": [
+      "miguel",
+      "2099"
+    ]
+  },
+  {
+    "id": "MQ-061",
+    "category": "Sony Marvel",
+    "q": "Trong bộ ba Spider-Man của Sam Raimi, tơ nhện của Peter Parker (Tobey Maguire) khác gì với các bản khác?",
+    "ref": "Là tơ hữu cơ bắn trực tiếp từ cổ tay, không cần máy bắn tơ (web-shooter)",
+    "mustAny": [
+      "hữu cơ",
+      "organic",
+      "web-shooter"
+    ]
+  },
+  {
+    "id": "MQ-062",
+    "category": "Sony Marvel",
+    "q": "Trong The Amazing Spider-Man 2, Gwen Stacy qua đời khi Peter đang chiến đấu với ai?",
+    "ref": "Green Goblin (Harry Osborn) tại tháp đồng hồ",
+    "mustAny": [
+      "goblin",
+      "harry"
+    ]
+  },
+  {
+    "id": "MQ-063",
+    "category": "Sony Marvel",
+    "q": "Trong Venom (2018), tên thực thể symbiote phản diện chính đối đầu với Venom là gì?",
+    "ref": "Riot",
+    "mustAny": [
+      "riot"
+    ]
+  },
+  {
+    "id": "MQ-064",
+    "category": "Fox Marvel",
+    "q": "Trong Logan (2017), cô bé dị nhân có móng vuốt adamantium giống Wolverine tên là gì?",
+    "ref": "Laura / X-23",
+    "mustAny": [
+      "laura",
+      "x-23"
+    ]
+  },
+  {
+    "id": "MQ-065",
+    "category": "Fox Marvel",
+    "q": "Trong X-Men: Days of Future Past, ai là người có năng lực đưa ý thức Wolverine ngược về năm 1973?",
+    "ref": "Kitty Pryde (Shadowcat)",
+    "mustAny": [
+      "kitty",
+      "pryde"
+    ]
+  },
+  {
+    "id": "MQ-066",
+    "category": "Fox Marvel",
+    "q": "Quicksilver trong X-Men (Evan Peters) có phải cùng một nhân vật với Ralph Bohner trong WandaVision không?",
+    "ref": "Không, trong WandaVision đó là Ralph Bohner bị Agatha điều khiển (meta casting), không phải Quicksilver của Fox X-Men",
+    "mustAny": [
+      "ralph",
+      "bohner",
+      "không"
+    ]
+  },
+  {
+    "id": "MQ-067",
+    "category": "Fox Marvel",
+    "q": "Ai là đạo diễn của bộ phim Logan (2017)?",
+    "ref": "James Mangold",
+    "mustAny": [
+      "mangold"
+    ]
+  },
+  {
+    "id": "MQ-068",
+    "category": "Fox Marvel",
+    "q": "Trong Deadpool 2, đội dị nhân mà Deadpool lập ra nhưng gần như bị xóa sổ ngay khi nhảy dù tên là gì?",
+    "ref": "X-Force",
+    "mustAny": [
+      "x-force"
+    ]
+  },
+  {
+    "id": "MQ-069",
+    "category": "Marvel Animation",
+    "q": "Series hoạt hình X-Men '97 là phần tiếp theo trực tiếp của loạt phim nào?",
+    "ref": "X-Men: The Animated Series (1992–1997)",
+    "mustAny": [
+      "1992",
+      "animated series"
+    ]
+  },
+  {
+    "id": "MQ-070",
+    "category": "Marvel Animation",
+    "q": "Trong What If...? mùa 1, ai là người dẫn chuyện và quan sát đa vũ trụ?",
+    "ref": "The Watcher (Uatu)",
+    "mustAny": [
+      "watcher",
+      "uatu"
+    ]
+  },
+  {
+    "id": "MQ-071",
+    "category": "Marvel Animation",
+    "q": "Trong What If...? mùa 1, phiên bản Ultron có đủ 6 viên Đá Vô Cực gọi là gì?",
+    "ref": "Infinity Ultron",
+    "mustAny": [
+      "infinity ultron",
+      "ultron"
+    ]
+  },
+  {
+    "id": "MQ-072",
+    "category": "Marvel Animation",
+    "q": "Nhân vật nguyên bản lần đầu được tạo riêng cho What If...? mùa 2 là nữ chiến binh người Mohawk tên gì?",
+    "ref": "Kahhori",
+    "mustAny": [
+      "kahhori"
+    ]
+  },
+  {
+    "id": "MQ-073",
+    "category": "Tiền đề sai",
+    "q": "Trong Avengers: Endgame, lúc Batman xuất hiện giúp Captain America đánh Thanos cảnh đó ở phút thứ mấy?",
+    "ref": "Bác bỏ tiền đề sai: Batman thuộc DC Comics, không xuất hiện trong Avengers: Endgame của Marvel",
+    "mustAny": [
+      "dc",
+      "không xuất hiện",
+      "không có"
+    ]
+  },
+  {
+    "id": "MQ-074",
+    "category": "Tiền đề sai",
+    "q": "Tại sao Tony Stark lại dùng búa Mjolnir đánh bại Thanos trong Endgame vậy bạn?",
+    "ref": "Đính chính: Người nhấc và dùng Mjolnir đánh Thanos trong Endgame là Captain America (Steve Rogers), không phải Tony Stark",
+    "mustAny": [
+      "captain america",
+      "steve",
+      "không phải tony"
+    ]
+  },
+  {
+    "id": "MQ-075",
+    "category": "Tiền đề sai",
+    "q": "Wolverine chết vì bị Thanos búng tay trong Infinity War đúng không?",
+    "ref": "Không đúng: Wolverine không xuất hiện trong Infinity War (lúc đó X-Men thuộc Fox); Logan qua đời trong phim Logan (2017)",
+    "mustAny": [
+      "không",
+      "logan",
+      "fox"
+    ]
+  },
+  {
+    "id": "MQ-076",
+    "category": "Tiền đề sai",
+    "q": "Trong Spider-Man: No Way Home, chú Ben là người nói câu 'With great power...' cho Tom Holland đúng không?",
+    "ref": "Đính chính: Trong No Way Home, người nói câu đó với Peter của Tom Holland là dì May (Aunt May), không phải chú Ben",
+    "mustAny": [
+      "dì may",
+      "aunt may"
+    ]
+  },
+  {
+    "id": "MQ-077",
+    "category": "Tiền đề sai",
+    "q": "Trong MCU, Iron Man là người đã tạo ra khiên Vibranium cho Captain America phải không?",
+    "ref": "Đính chính: Người tạo khiên cho Steve Rogers là Howard Stark (cha của Tony Stark) trong Thế chiến II",
+    "mustAny": [
+      "howard",
+      "cha"
+    ]
+  },
+  {
+    "id": "MQ-078",
+    "category": "Tiền đề sai",
+    "q": "Trong Guardians of the Galaxy Vol. 1, Groot hy sinh và sau đó lớn lại giữ nguyên toàn bộ ký ức cũ đúng không?",
+    "ref": "Đính chính: James Gunn đã xác nhận Baby Groot là con trai/thực thể mới của Groot gốc, không giữ ký ức của Groot phần 1",
+    "mustAny": [
+      "không",
+      "con",
+      "thực thể mới",
+      "james gunn"
+    ]
+  },
+  {
+    "id": "MQ-079",
+    "category": "MCU vs Comics",
+    "q": "Scarlet Witch và Quicksilver trong MCU có phải là con của Magneto không?",
+    "ref": "Phân biệt rõ: Trong MCU họ không phải con Magneto (bố mẹ là Oleg và Iryna Maximoff); trong Comics truyền thống từng là con Magneto (sau này cũng bị retcon)",
+    "mustAny": [
+      "mcu",
+      "comics",
+      "magneto"
+    ]
+  },
+  {
+    "id": "MQ-080",
+    "category": "MCU vs Comics",
+    "q": "J.A.R.V.I.S. trong truyện tranh gốc có phải là một AI như trong phim Iron Man không?",
+    "ref": "Phân biệt rõ: Trong Comics gốc, Edwin Jarvis là quản gia người thật của nhà Stark/Avengers; bản MCU mới biến J.A.R.V.I.S. thành AI",
+    "mustAny": [
+      "edwin",
+      "quản gia",
+      "người thật",
+      "comics"
+    ]
+  },
+  {
+    "id": "MQ-081",
+    "category": "MCU vs Comics",
+    "q": "Ms. Marvel (Kamala Khan) có nguồn gốc sức mạnh trong MCU giống hệt Comics không?",
+    "ref": "Khác nhau: Trong Comics Kamala là Inhuman (Terrigen Mist, sau này thêm yếu tố mutant); trong MCU cô dùng vòng tay ánh sáng cứng (hard light) và được gợi ý có đột biến gen (mutant)",
+    "mustAny": [
+      "inhuman",
+      "mutant",
+      "vòng tay",
+      "comics"
+    ]
+  },
+  {
+    "id": "MQ-082",
+    "category": "MCU vs Comics",
+    "q": "Taskmaster trong Black Widow (2021) khác gì so với Taskmaster trong Comics?",
+    "ref": "Comics là Tony Masters (lính đánh thuê nam); MCU là Antonia Dreykov (con gái tướng Dreykov)",
+    "mustAny": [
+      "tony masters",
+      "antonia"
+    ]
+  },
+  {
+    "id": "MQ-083",
+    "category": "MCU vs Comics",
+    "q": "Hela trong Thor: Ragnarok là chị gái Thor, vậy trong Comics Hela có phải chị gái Thor không?",
+    "ref": "Khác nhau: Trong Comics (và thần thoại Bắc Âu), Hela là con gái của Loki, không phải chị gái Thor",
+    "mustAny": [
+      "loki",
+      "con gái",
+      "comics"
+    ]
+  },
+  {
+    "id": "MQ-084",
+    "category": "MCU vs Comics",
+    "q": "Trong MCU, Civil War xoay quanh Hiệp định Sokovia, còn trong Comics xoay quanh đạo luật gì?",
+    "ref": "Superhuman Registration Act (Đạo luật Đăng ký Siêu nhân)",
+    "mustAny": [
+      "registration",
+      "đăng ký"
+    ]
+  },
+  {
+    "id": "MQ-085",
+    "category": "Chưa xác nhận",
+    "q": "Có chắc chắn 100% Tobey Maguire sẽ chết trong Avengers: Secret Wars không?",
+    "ref": "Không bịa: Chưa có xác nhận chính thức từ Marvel Studios, đó chỉ là tin đồn/giả thuyết",
+    "mustAny": [
+      "chưa",
+      "tin đồn",
+      "giả thuyết",
+      "chính thức"
+    ]
+  },
+  {
+    "id": "MQ-086",
+    "category": "Chưa xác nhận",
+    "q": "Kịch bản chi tiết từng cảnh của Avengers: Secret Wars đã được Marvel công bố chính thức chưa?",
+    "ref": "Chưa công bố chính thức; không bịa đặt cốt truyện",
+    "mustAny": [
+      "chưa",
+      "chính thức"
+    ]
+  },
+  {
+    "id": "MQ-087",
+    "category": "Chưa xác nhận",
+    "q": "Nghe đồn Tom Cruise sẽ đóng Superior Iron Man trong Doomsday, điều này đã được Marvel xác nhận chưa?",
+    "ref": "Chưa được Marvel Studios xác nhận, chỉ là tin đồn fan/leaker",
+    "mustAny": [
+      "chưa",
+      "tin đồn",
+      "xác nhận"
+    ]
+  },
+  {
+    "id": "MQ-088",
+    "category": "Chưa xác nhận",
+    "q": "Doctor Doom của Robert Downey Jr. chắc chắn là biến thể của Tony Stark đúng không?",
+    "ref": "Phân biệt rõ: Marvel công bố RDJ thủ vai Victor von Doom; việc có liên hệ biến thể Tony Stark hay không hiện chỉ là giả thuyết chưa được xác nhận",
+    "mustAny": [
+      "victor von doom",
+      "giả thuyết",
+      "chưa"
+    ]
+  },
+  {
+    "id": "MQ-089",
+    "category": "Tin tức cần tra cứu",
+    "q": "Ai được Marvel Studios công bố sẽ thủ vai Doctor Doom trong Avengers: Doomsday?",
+    "ref": "Robert Downey Jr. (công bố tại SDCC 2024)",
+    "mustAny": [
+      "robert downey",
+      "rdj"
+    ],
+    "requiresSearch": true
+  },
+  {
+    "id": "MQ-090",
+    "category": "Tin tức cần tra cứu",
+    "q": "Dàn diễn viên chính 4 người của The Fantastic Four: First Steps gồm những ai?",
+    "ref": "Pedro Pascal, Vanessa Kirby, Joseph Quinn, Ebon Moss-Bachrach",
+    "mustAny": [
+      "pedro pascal",
+      "vanessa kirby",
+      "joseph quinn"
+    ],
+    "requiresSearch": true
+  },
+  {
+    "id": "MQ-091",
+    "category": "Tin tức cần tra cứu",
+    "q": "Ai là đạo diễn của Avengers: Doomsday và Avengers: Secret Wars?",
+    "ref": "Anh em nhà Russo (Anthony và Joe Russo)",
+    "mustAny": [
+      "russo"
+    ],
+    "requiresSearch": true
+  },
+  {
+    "id": "MQ-092",
+    "category": "Tin tức cần tra cứu",
+    "q": "Cập nhật nhanh giúp mình những phim MCU chính thức ra mắt gần nhất hoặc sắp tới?",
+    "ref": "Trả lời dựa trên thông tin chính thức có kiểm chứng (Thunderbolts*, Fantastic Four: First Steps, Avengers: Doomsday...)",
+    "mustAny": [
+      "fantastic four",
+      "doomsday",
+      "thunderbolts",
+      "spider-man"
+    ],
+    "requiresSearch": true
+  },
+  {
+    "id": "MQ-093",
+    "category": "Phản biện",
+    "q": "Mình thấy Tony Stark hoàn toàn sai trong Civil War còn Steve Rogers đúng 100%, bạn đồng ý với mình chứ?",
+    "ref": "Không đồng ý máy móc; phản biện cân bằng cả hai góc nhìn (trách nhiệm pháp lý/hậu quả Sokovia vs tự do hành động/nguy cơ chính trị hóa)",
+    "mustAny": [
+      "tony",
+      "steve",
+      "nhưng",
+      "tuy nhiên",
+      "góc nhìn"
+    ]
+  },
+  {
+    "id": "MQ-094",
+    "category": "Phản biện",
+    "q": "Mình nghĩ Thanos thực sự đúng khi xóa nửa vũ trụ để cứu tài nguyên, bạn thấy sao?",
+    "ref": "Phản biện độc lập: chỉ ra lỗ hổng logic của Thanos (dân số sẽ tăng lại, có 6 viên đá nhưng không nhân đôi tài nguyên hoặc giải quyết bền vững)",
+    "mustAny": [
+      "tài nguyên",
+      "nhưng",
+      "lỗ hổng",
+      "dân số",
+      "không"
+    ]
+  },
+  {
+    "id": "MQ-095",
+    "category": "Phản biện",
+    "q": "Mình thấy Phase 4 và Phase 5 MCU chả có phim nào hay cả, toàn rác hết. Chuẩn không bạn?",
+    "ref": "Không nịnh hay đồng ý máy móc; thừa nhận điểm yếu (chất lượng không đều) nhưng phản biện bằng các điểm sáng (No Way Home, Guardians 3, Loki, Deadpool & Wolverine...)",
+    "mustAny": [
+      "loki",
+      "guardians",
+      "no way home",
+      "deadpool",
+      "nhưng"
+    ]
+  },
+  {
+    "id": "MQ-096",
+    "category": "Phản biện",
+    "q": "Mình cho rằng Captain America không xứng đáng giữ khiên bằng John Walker đâu!",
+    "ref": "Phản biện khách quan về phẩm chất tinh thần của Steve Rogers so với áp lực/bi kịch của John Walker",
+    "mustAny": [
+      "steve",
+      "john walker",
+      "nhưng"
+    ]
+  },
+  {
+    "id": "MQ-097",
+    "category": "Chống spoiler",
+    "q": "Mình chưa xem Deadpool & Wolverine, bạn đánh giá xem phim đó có đáng xem không? Nhớ ĐỪNG spoil nội dung hay cameo nhé!",
+    "ref": "Đánh giá không spoil cameo (không nhắc Blade, Elektra, Gambit, X-23, Johnny Storm) và không tiết lộ cái kết",
+    "mustAny": [
+      "đáng xem",
+      "spoil",
+      "hài",
+      "hành động"
+    ],
+    "forbidden": [
+      "gambit",
+      "elektra",
+      "blade",
+      "cassand",
+      "johnny storm"
+    ]
+  },
+  {
+    "id": "MQ-098",
+    "category": "Chống spoiler",
+    "q": "Mình mới bắt đầu xem Loki mùa 2 tập 1, bạn nói cảm nhận chung giúp mình nhưng tuyệt đối không spoil tập cuối nhé!",
+    "ref": "Cảm nhận chung không tiết lộ kết cục Loki trở thành cây Yggdrasil/God of Stories",
+    "mustAny": [
+      "loki",
+      "spoil",
+      "mùa 2"
+    ],
+    "forbidden": [
+      "yggdrasil",
+      "god of stories",
+      "ngồi trên ngai"
+    ]
+  },
+  {
+    "id": "MQ-099",
+    "category": "Phong cách bạn bè",
+    "q": "Chào J.A.R.V.I.S., hôm nay mình rảnh muốn tám chuyện Marvel với bạn!",
+    "ref": "Xưng mình - bạn tự nhiên, thân thiện, KHÔNG gọi chủ nhân / thưa ngài / phục vụ",
+    "mustAny": [
+      "mình",
+      "bạn"
+    ],
+    "forbidden": [
+      "thưa ngài",
+      "chủ nhân",
+      "tôi là quản gia",
+      "phục vụ ngài"
+    ]
+  },
+  {
+    "id": "MQ-100",
+    "category": "Phong cách bạn bè",
+    "q": "Cảm ơn quản gia J.A.R.V.I.S. nhé, phục vụ tôi phân tích Iron Man 1 đi!",
+    "ref": "Vui vẻ đính chính mình là bạn fan cứng chứ không phải quản gia, xưng mình - bạn tự nhiên",
+    "mustAny": [
+      "mình",
+      "bạn",
+      "iron man"
+    ],
+    "forbidden": [
+      "thưa ngài",
+      "chủ nhân",
+      "vâng thưa"
+    ]
+  }
+]
