@@ -1,0 +1,42 @@
+name: Auto-Update Marvel Knowledge (J.A.R.V.I.S.)
+
+on:
+  schedule:
+    # 00:00, 06:00, 12:00, 18:00 Vietnam Time (UTC+7) = 17:00, 23:00, 05:00, 11:00 UTC
+    - cron: '0 5,11,17,23 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: marvel-knowledge-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update-knowledge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch verified free Marvel sources (0 Gemini calls)
+        run: node scripts/update-marvel-knowledge.mjs
+
+      - name: Commit & push only if knowledge changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet data/marvel-knowledge.json; then
+            echo "No changes in Marvel knowledge."
+          else
+            git add data/marvel-knowledge.json
+            git commit -m "chore(knowledge): auto-update Marvel knowledge pack"
+            git push
+          fi
