@@ -880,8 +880,8 @@ input, textarea, select {
   right: 20px;
   bottom: 20px;
   z-index: 78;
-  width: min(408px, calc(100vw - 24px));
-  height: min(610px, calc(100dvh - 32px));
+  width: min(540px, calc(100vw - 32px));
+  height: min(740px, calc(100dvh - 32px));
   display: flex;
   flex-direction: column;
   background: var(--jv-bg);
@@ -920,10 +920,10 @@ input, textarea, select {
 }
 @media (max-width: 640px) {
   .jarvis-panel {
-    right: 12px;
-    bottom: 12px;
-    width: calc(100vw - 24px);
-    height: min(82dvh, 620px);
+    right: 10px;
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    height: min(88dvh, 720px);
   }
   .jarvis-fab {
     right: 14px;
