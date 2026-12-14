@@ -1,0 +1,23 @@
+# Dependencies & build/test artifacts
+node_modules/
+dist/
+build/
+.cache/
+playwright-report/
+test-results/
+qa-*/
+
+# Secrets & environment files
+.env
+.env.*
+*.pem
+*.key
+
+# Temporary files, logs & media recordings
+*.log
+*.tmp
+*.bak
+*.mp4
+*.webm
+.DS_Store
+Thumbs.db
