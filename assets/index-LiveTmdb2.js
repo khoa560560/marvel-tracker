@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.15-earth.1";
+const _APP_VERSION="2026.12.15-stopfix.1";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -2350,6 +2350,7 @@ const handleHostTogglePause=()=>{
   };
   const handleStopMedia=()=>{
     if(!isHostRef.current)return;
+    if(localStreamRef.current||streaming)stopScreenShare();
     if(extVideoRef.current){try{extVideoRef.current.pause();extVideoRef.current.removeAttribute("src");extVideoRef.current.load();}catch{}}
     setYtId(null);setExtMedia(null);setIsPaused(!1);setMediaErr("");setMediaLoading(!1);ytPosRef.current=0;
     setStatusTxt("Đã dừng phát video.");
@@ -3311,7 +3312,6 @@ const handleHostTogglePause=()=>{
                                     C.jsx("button",{type:"button",onClick:()=>handleHostSeek(10,!1),className:"rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-bold text-zinc-200 hover:bg-white/15",children:"+10s"})
                                   ]}),
                                   isHost&&(ytId||extMedia)&&C.jsx("button",{type:"button",onClick:handleStopMedia,className:"rounded-lg border border-red-500/45 bg-red-500/15 px-2.5 py-1.5 text-[11px] font-bold text-red-300 hover:bg-[#E4002B] hover:text-white",children:"⏹ Dừng phát"}),
-                                  isHost&&(ytId||extMedia)&&C.jsx("button",{type:"button",onClick:handleStopMedia,className:"rounded-lg border border-red-500/40 bg-red-500/15 px-2.5 py-1.5 text-[11px] font-bold text-red-300 hover:bg-red-500 hover:text-white",children:"⏹ Dừng phát"}),
                                   isHost&&C.jsx("button",{type:"button",onClick:handleTriggerCountdown,style:{border:"1px solid rgba(245,197,24,0.4)",background:"rgba(245,197,24,0.12)"},className:"rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-amber-300 hover:bg-amber-500/25",children:"⏱ Đếm ngược"})
                                 ]}),
                                 isHost&&C.jsxs("form",{onSubmit:handlePlayYt,className:"flex flex-1 items-center gap-1.5",style:{minWidth:"210px",maxWidth:"340px"},children:[
