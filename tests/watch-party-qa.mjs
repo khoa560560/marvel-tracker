@@ -210,9 +210,13 @@ async function runBrowserSuite(browserChoice) {
     assert(await viewer.evaluate(() => !document.querySelector('iframe')), 'Viewer must stop cleanly');
     console.log('[PASS] Switch Tab -> YouTube -> Stop');
 
-    // 4. Marvel Regression
-    await host.locator('button img[alt="Marvel"]').first().click();
-    await host.waitForTimeout(600);
+    // 4. Marvel Regression (must leave T1 room to lobby, then create Marvel room — no in-room theme switch)
+    assert.equal(await host.locator('button img[alt="Marvel"]').count(), 0, 'In-room Marvel theme switcher must be removed');
+    await host.locator('button', { hasText: /Rời phòng/i }).first().click();
+    await host.waitForTimeout(400);
+    await host.locator('button', { hasText: 'Marvel' }).first().click();
+    await host.locator('button', { hasText: /Tạo phòng MCU-/i }).first().click();
+    await host.waitForTimeout(800);
     const mvOk = await host.evaluate(() => Boolean(document.querySelector('.mv-stark-panel') && document.querySelectorAll('.mv-seat-leather').length === 50 && document.querySelectorAll('.t1-vip-seat').length === 0));
     assert.equal(await host.locator('button', { hasText: /^RẠP CHIẾU$/i }).count(), 0, 'Theater tab must be removed in Marvel');
     assert.equal(await host.locator('button', { hasText: /Phóng to/i }).count(), 1, 'Fullscreen button must be visible in Marvel');
