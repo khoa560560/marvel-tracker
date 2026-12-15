@@ -347,30 +347,378 @@ input, textarea, select {
   transition: background 0.6s ease;
 }
 
-/* Sculpted Red Leather Marvel Cinema Seats */
-.mv-seat-leather {
+/* ============================================================================
+   STARK INDUSTRIES — AVENGERS VIP SEATING (Marvel Cinema Exclusive)
+   50% Stark Tech | 35% Luxury VIP Cinema | 15% Avengers Identity
+   ============================================================================ */
+.mv-tiered-wrap {
   position: relative;
-  border-radius: 9px 9px 4px 4px !important;
-  box-shadow:
-    inset 0 5px 7px rgba(255,255,255,0.16),
-    inset 0 -4px 6px rgba(0,0,0,0.55),
-    0 5px 10px rgba(0,0,0,0.65);
-  transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.2s ease !important;
+  margin-top: 0.2rem;
+  padding: 0.35rem 0.25rem 0.45rem;
+  flex-shrink: 0;
 }
-.mv-seat-leather::after {
+.mv-tiered-stage {
+  position: relative;
+  transform: perspective(860px) rotateX(20deg);
+  transform-origin: bottom center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+}
+/* Stark Industries Center Aisle — Dark Metallic Floor + Gold Trim + Recessed Marvel Red Step Guides */
+.mv-stark-aisle {
+  position: absolute;
+  top: -4px;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(237, 29, 36, 0.45) 0px,
+      rgba(237, 29, 36, 0.45) 1.5px,
+      rgba(212, 175, 55, 0.22) 1.5px,
+      rgba(212, 175, 55, 0.22) 3px,
+      transparent 3px,
+      transparent 38px
+    ),
+    linear-gradient(180deg, rgba(16, 20, 29, 0.96) 0%, #080B12 52%, rgba(14, 18, 27, 0.98) 100%);
+  border-left: 1px solid rgba(212, 175, 55, 0.42);
+  border-right: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 14px rgba(8, 11, 18, 0.95),
+    inset 0 1px 0 rgba(56, 189, 248, 0.2),
+    0 8px 22px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.35s ease;
+}
+.mv-stark-aisle::before {
   content: "";
   position: absolute;
-  left: 3px; right: 3px; bottom: 2px; height: 4px;
-  border-radius: 2px;
-  background: rgba(0,0,0,0.35);
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  right: 3px;
+  border-left: 1px solid rgba(237, 29, 36, 0.26);
+  border-right: 1px solid rgba(237, 29, 36, 0.26);
   pointer-events: none;
 }
-.mv-seat-leather:hover {
-  transform: translateY(-3px) scale(1.06);
+.mv-seating-dim .mv-stark-aisle {
+  opacity: 0.42;
+}
+/* Tiered Step Elevation & Contact Shadow per Row */
+.mv-tier-row {
+  position: relative;
+  z-index: 2;
+  padding: 2px 6px 5px;
+  border-radius: 8px;
+}
+.mv-tier-row::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, rgba(8, 11, 18, 0.92) 12%, rgba(37, 44, 56, 0.55) 50%, rgba(8, 11, 18, 0.92) 88%, transparent);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+}
+.mv-row-tag {
+  width: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(212, 175, 55, 0.78);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  user-select: none;
+}
+/* Individual 3D Stark Industries VIP Cinema Seat (preserves .mv-seat-leather selector) */
+.mv-seat-leather {
+  position: relative;
+  width: 42px;
+  height: 35px;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease, filter 0.18s ease !important;
+}
+.mv-seat-leather::after {
+  display: none;
+}
+/* Ground contact shadow beneath seat */
+.mv-sk-shadow {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -4px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(8, 11, 18, 0.55) 58%, transparent 82%);
+  pointer-events: none;
+  z-index: 0;
+}
+/* Stark Alloy Outer Chassis Frame */
+.mv-sk-chassis {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 0;
+  bottom: 3px;
+  border-radius: 9px 9px 5px 5px;
+  background: linear-gradient(180deg, #323b4b 0%, #252C38 45%, #121722 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
   box-shadow:
-    inset 0 5px 8px rgba(255,255,255,0.24),
-    0 0 14px rgba(230,36,41,0.55),
-    0 8px 14px rgba(0,0,0,0.75);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.75),
+    0 4px 8px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+  z-index: 1;
+}
+/* Wine-Red Leather Backrest with Subtle Double-Stitching & Screen Top Reflection */
+.mv-sk-back {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 2px;
+  height: 20px;
+  border-radius: 6px 6px 3px 3px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 28%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(180deg, #6d202d 0%, #591923 58%, #3c0f16 100%);
+  border-top: 1px solid rgba(237, 29, 36, 0.38);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.12),
+    inset 0 -3px 5px rgba(8, 11, 18, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+/* Subtle Vertical Leather Quilting Seam */
+.mv-sk-back::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 26%;
+  right: 26%;
+  border-left: 1px dashed rgba(212, 175, 55, 0.18);
+  border-right: 1px dashed rgba(212, 175, 55, 0.18);
+  pointer-events: none;
+}
+/* Micro Stark Tech Crest Bar on Headrest */
+.mv-sk-crest {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.7), transparent);
+  pointer-events: none;
+  z-index: 3;
+}
+/* Sculpted Thick Seat Cushion */
+.mv-sk-cushion {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 2px;
+  height: 11px;
+  border-radius: 4px 4px 5px 5px;
+  background:
+    linear-gradient(180deg, #6a1f2b 0%, #591923 48%, #2e0b11 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 2px solid #080B12;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.12),
+    0 2px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: 3;
+}
+/* Sculpted 3D Stark Alloy Armrests */
+.mv-sk-arm-l,
+.mv-sk-arm-r {
+  position: absolute;
+  bottom: 3px;
+  width: 5px;
+  height: 18px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, #3c4658 0%, #252C38 55%, #0e131c 100%);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    0 2px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: 4;
+}
+.mv-sk-arm-l { left: 0; }
+.mv-sk-arm-r { right: 0; }
+/* Stark HUD Seat Number */
+.mv-sk-num {
+  position: relative;
+  z-index: 3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(244, 244, 248, 0.72);
+  text-shadow: 0 1px 2px rgba(8, 11, 18, 0.95);
+  pointer-events: none;
+}
+/* Hover State (Available Seat Only — Crisp, No Layout Shift) */
+.mv-seat-leather:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+.mv-seat-leather:not(:disabled):hover .mv-sk-chassis {
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 10px rgba(56, 189, 248, 0.34),
+    0 5px 10px rgba(0, 0, 0, 0.8);
+}
+.mv-seat-leather:not(:disabled):hover .mv-sk-num {
+  color: #e0f2fe;
+}
+/* My Seat — Arc Reactor Energy Rim (#38BDF8) */
+.mv-seat-me .mv-sk-chassis {
+  border: 1.5px solid #38BDF8;
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.48),
+    inset 0 0 8px rgba(56, 189, 248, 0.24),
+    0 4px 10px rgba(0, 0, 0, 0.85);
+}
+.mv-seat-me .mv-sk-crest {
+  width: 16px;
+  background: linear-gradient(90deg, transparent, #38BDF8, transparent);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.85);
+}
+.mv-seat-me .mv-sk-arm-l,
+.mv-seat-me .mv-sk-arm-r {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+/* Host Seat — Gold Accent (#D4AF37) */
+.mv-seat-host .mv-sk-chassis {
+  border: 1.5px solid #D4AF37;
+  box-shadow:
+    0 0 12px rgba(212, 175, 55, 0.42),
+    inset 0 0 6px rgba(212, 175, 55, 0.22),
+    0 4px 10px rgba(0, 0, 0, 0.85);
+}
+.mv-seat-host.mv-seat-me .mv-sk-chassis {
+  border: 1.5px solid #38BDF8;
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.45),
+    0 0 0 1.5px rgba(212, 175, 55, 0.72),
+    0 4px 10px rgba(0, 0, 0, 0.85);
+}
+.mv-seat-host .mv-sk-crest {
+  width: 18px;
+  background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+}
+/* Occupied / Locked Seat (Unavailable to other viewers) */
+.mv-seat-occ {
+  cursor: not-allowed;
+}
+.mv-seat-occ .mv-sk-chassis {
+  border-color: rgba(237, 29, 36, 0.52);
+  background: linear-gradient(180deg, #272d3a 0%, #171b24 100%);
+}
+.mv-seat-occ .mv-sk-back {
+  background: linear-gradient(180deg, #4b151f 0%, #330d14 100%);
+}
+/* Seat Occupant & Host Badges (Compact, Non-Obscuring) */
+.mv-sk-name {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 11, 18, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 7px;
+  line-height: 11px;
+  font-weight: 800;
+  color: #f4f4f5;
+  white-space: nowrap;
+  max-width: 56px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 9;
+}
+.mv-seat-me .mv-sk-name {
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #7dd3fc;
+}
+.mv-seat-host .mv-sk-name {
+  border-color: rgba(212, 175, 55, 0.75);
+  color: #facc15;
+}
+.mv-sk-host-tag {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(20, 16, 8, 0.96), rgba(40, 31, 10, 0.96));
+  border: 1px solid rgba(212, 175, 55, 0.75);
+  border-radius: 999px;
+  padding: 0 4px;
+  font-size: 6.5px;
+  line-height: 10px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #D4AF37;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.mv-sk-lock {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #080B12;
+  border: 1px solid rgba(237, 29, 36, 0.65);
+  color: #fca5a5;
+  font-size: 6.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+@media (max-width: 640px) {
+  .mv-tiered-wrap { overflow-x: auto; padding: 0.25rem 0 0.35rem; }
+  .mv-tier-row { padding: 1px 2px 4px; gap: 3px !important; }
+  .mv-tier-row > div.flex { gap: 3px !important; }
+  .mv-row-tag { width: 10px; font-size: 7px; }
+  .mv-seat-leather { width: 25px; height: 24px; }
+  .mv-sk-chassis { left: 2px; right: 2px; }
+  .mv-sk-back { height: 14px; left: 4px; right: 4px; }
+  .mv-sk-cushion { height: 8px; left: 3px; right: 3px; }
+  .mv-sk-arm-l, .mv-sk-arm-r { width: 3.5px; height: 12px; }
+  .mv-sk-num { font-size: 5.5px; }
+  .mv-stark-aisle { width: 22px; }
 }
 
 /* Signature Marvel 3D Effects Keyframes */

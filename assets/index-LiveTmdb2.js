@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.15-stopfix.1";
+const _APP_VERSION="2026.12.15-seating.1";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -3062,77 +3062,61 @@ const handleHostTogglePause=()=>{
                             },row))})
                           ]
                         }),
-                        viewMode==="cinema3d"&&themeId!=="t1"&&C.jsxs("div",{
-                          style:{
-                            marginTop:"0.3rem",paddingTop:"0.2rem",flexShrink:0,
-                            transform:"perspective(700px) rotateX(28deg)",transformOrigin:"bottom center",
-                            position:"relative"
-                          },
-                          children:[
-                            // Glowing center aisle carpet / T1 Red LED aisle
-                            C.jsx("div",{
-                              className:themeId==="t1"?"t1-aisle-led":"",
-                              style:{position:"absolute",top:0,bottom:0,left:"50%",transform:"translateX(-50%)",width:"32px",background:themeId==="t1"?undefined:`repeating-linear-gradient(180deg, ${th.gold}55 0px, ${th.gold}55 2px, transparent 2px, transparent 34px), linear-gradient(180deg,${th.aisleGlow},rgba(0,0,0,0.4))`,borderLeft:themeId==="t1"?undefined:`1px solid ${th.accent}66`,borderRight:themeId==="t1"?undefined:`1px solid ${th.accent}66`,borderRadius:"6px",pointerEvents:"none",opacity:lightsOff?0.2:0.78}
-                            }),
-                            C.jsx("div",{className:"space-y-1.5",children:_SEAT_ROWS.slice(0,5).map((row,rIdx)=>C.jsxs("div",{
-                              style:{transform:`scale(${0.9+rIdx*0.055})`},
-                              className:"flex items-center justify-center gap-1.5",
-                              children:[(themeId==="marvel"||themeId==="t1")&&C.jsx("span",{style:{width:"14px",fontSize:"9px",fontWeight:900,color:themeId==="t1"?"#E4002B":"rgba(245,197,24,0.65)",textAlign:"right",marginRight:"2px"},children:row}),
-                                C.jsx("div",{className:"flex gap-1.5",children:_SEAT_COLS.slice(0,5).map(col=>{
-                                  const sid=_fmtSeat(row,col),occ=seatOccupants.get(sid),isMe=selectedSeat===sid,isT1=themeId==="t1";
-                                  const occName=isMe?(nick||"Bạn"):(occ?.name||"");
-                                  return C.jsx("button",{
-                                    type:"button",onClick:()=>handleChangeSeat(sid),
-                                    title:occ?`${occ.name} (${sid})`:"Chuyển sang ghế "+sid,
-                                    style:isT1?{
-                                      background:(occ?.oxy||(isMe&&onOxygen))?"linear-gradient(180deg,#38bdf8,#0284c7)":undefined
-                                    }:{
-                                      background:(occ?.oxy||(isMe&&onOxygen))?"linear-gradient(180deg,#38bdf8,#0284c7)":isMe?`linear-gradient(180deg,${th.accent2},${th.accent})`:occ?"linear-gradient(180deg,#8b5cf6,#6d28d9)":`linear-gradient(180deg,${th.seatHover},${th.seatBase})`,
-                                      border:isMe?"1.5px solid "+th.gold:occ?"1px solid #c4b5fd":"1px solid rgba(255,255,255,0.09)",
-                                      boxShadow:isMe?`0 0 18px ${th.accent}, inset 0 4px 6px rgba(255,255,255,0.28)`:occ?"0 0 14px rgba(139,92,246,0.6), inset 0 4px 6px rgba(255,255,255,0.2)":void 0
-                                    },
-                                    className:`fc-seat-3d ${themeId==="marvel"?"mv-seat-leather":isT1?`t1-seat-gaming ${isMe?"t1-seat-me":occ?"t1-seat-occ":""}`:""} flex items-center justify-center text-[10px] font-black text-white`,
-                                    children:[
-                                      seatBubbles[sid]&&C.jsx("div",{key:seatBubbles[sid].id,className:"seat-bubble",style:{background:"rgba(12,10,16,0.94)",border:"1px solid "+th.gold,borderRadius:"10px",padding:"3px 8px",whiteSpace:"nowrap",maxWidth:"150px",overflow:"hidden",textOverflow:"ellipsis",fontSize:"10px",fontWeight:800,color:"#fff",boxShadow:"0 4px 14px rgba(0,0,0,0.75)"},children:seatBubbles[sid].text}),
-                                      (isMe||occ)
-                                        ? C.jsxs(C.Fragment,{children:[
-                                            C.jsx(_ChibiSeatAvatar,{key:"ch",outfitId:isMe?outfitId:(occ?.of||"t1red"),action:seatActions[isMe?peerIdRef.current:occ?.id],oxy:Boolean(occ?.oxy||(isMe&&onOxygen)),lightstick:lightstickOn}),
-                                            isT1&&occName&&C.jsx("span",{style:{position:"absolute",bottom:"-9px",left:"50%",transform:"translateX(-50%)",background:"rgba(8,8,10,0.92)",border:"1px solid "+(isMe?"#D4AF37":"rgba(228,0,43,0.6)"),borderRadius:"4px",padding:"0 4px",fontSize:"7px",fontWeight:900,color:isMe?"#D4AF37":"#fff",whiteSpace:"nowrap",maxWidth:"52px",overflow:"hidden",textOverflow:"ellipsis",pointerEvents:"none",zIndex:6},children:occName})
-                                          ]})
-                                        : (isT1?C.jsx("span",{style:{fontSize:"8px",fontWeight:800,color:"rgba(192,192,192,0.42)",letterSpacing:"0.03em",pointerEvents:"none"},children:sid}):null)
-                                    ]
-                                  },sid);
-                                })}),
-                                C.jsx("div",{style:{width:"28px"}}),
-                                C.jsx("div",{className:"flex gap-1.5",children:_SEAT_COLS.slice(5,10).map(col=>{
-                                  const sid=_fmtSeat(row,col),occ=seatOccupants.get(sid),isMe=selectedSeat===sid,isT1=themeId==="t1";
-                                  const occName=isMe?(nick||"Bạn"):(occ?.name||"");
-                                  return C.jsx("button",{
-                                    type:"button",onClick:()=>handleChangeSeat(sid),
-                                    title:occ?`${occ.name} (${sid})`:"Chuyển sang ghế "+sid,
-                                    style:isT1?{
-                                      background:(occ?.oxy||(isMe&&onOxygen))?"linear-gradient(180deg,#38bdf8,#0284c7)":undefined
-                                    }:{
-                                      background:(occ?.oxy||(isMe&&onOxygen))?"linear-gradient(180deg,#38bdf8,#0284c7)":isMe?`linear-gradient(180deg,${th.accent2},${th.accent})`:occ?"linear-gradient(180deg,#8b5cf6,#6d28d9)":`linear-gradient(180deg,${th.seatHover},${th.seatBase})`,
-                                      border:isMe?"1.5px solid "+th.gold:occ?"1px solid #c4b5fd":"1px solid rgba(255,255,255,0.09)",
-                                      boxShadow:isMe?`0 0 18px ${th.accent}, inset 0 4px 6px rgba(255,255,255,0.28)`:occ?"0 0 14px rgba(139,92,246,0.6), inset 0 4px 6px rgba(255,255,255,0.2)":void 0
-                                    },
-                                    className:`fc-seat-3d ${themeId==="marvel"?"mv-seat-leather":isT1?`t1-seat-gaming ${isMe?"t1-seat-me":occ?"t1-seat-occ":""}`:""} flex items-center justify-center text-[10px] font-black text-white`,
-                                    children:[
-                                      seatBubbles[sid]&&C.jsx("div",{key:seatBubbles[sid].id,className:"seat-bubble",style:{background:"rgba(12,10,16,0.94)",border:"1px solid "+th.gold,borderRadius:"10px",padding:"3px 8px",whiteSpace:"nowrap",maxWidth:"150px",overflow:"hidden",textOverflow:"ellipsis",fontSize:"10px",fontWeight:800,color:"#fff",boxShadow:"0 4px 14px rgba(0,0,0,0.75)"},children:seatBubbles[sid].text}),
-                                      (isMe||occ)
-                                        ? C.jsxs(C.Fragment,{children:[
-                                            C.jsx(_ChibiSeatAvatar,{key:"ch",outfitId:isMe?outfitId:(occ?.of||"t1red"),action:seatActions[isMe?peerIdRef.current:occ?.id],oxy:Boolean(occ?.oxy||(isMe&&onOxygen)),lightstick:lightstickOn}),
-                                            isT1&&occName&&C.jsx("span",{style:{position:"absolute",bottom:"-9px",left:"50%",transform:"translateX(-50%)",background:"rgba(8,8,10,0.92)",border:"1px solid "+(isMe?"#D4AF37":"rgba(228,0,43,0.6)"),borderRadius:"4px",padding:"0 4px",fontSize:"7px",fontWeight:900,color:isMe?"#D4AF37":"#fff",whiteSpace:"nowrap",maxWidth:"52px",overflow:"hidden",textOverflow:"ellipsis",pointerEvents:"none",zIndex:6},children:occName})
-                                          ]})
-                                        : (isT1?C.jsx("span",{style:{fontSize:"8px",fontWeight:800,color:"rgba(192,192,192,0.42)",letterSpacing:"0.03em",pointerEvents:"none"},children:sid}):null)
-                                    ]
-                                  },sid);
-                                })}),
-                                themeId==="t1"&&C.jsx("span",{style:{width:"14px",fontSize:"9px",fontWeight:900,color:"#E4002B",textAlign:"left",marginLeft:"2px"},children:row})
-                              ]
-                            },row))})
-                          ]
+                        viewMode==="cinema3d"&&themeId!=="t1"&&C.jsx("div",{
+                          className:`mv-tiered-wrap${lightsOff||((streaming||remoteLive||ytId||extMedia)&&!isPaused)?" mv-seating-dim":""}`,
+                          children:C.jsxs("div",{
+                            className:"mv-tiered-stage",
+                            children:[
+                              // Stark Industries Center Aisle with subtle Avengers emblem at top
+                              C.jsx("div",{
+                                className:"mv-stark-aisle",
+                                children:C.jsx("div",{
+                                  style:{position:"absolute",top:"4px",left:"50%",transform:"translateX(-50%)",display:"flex",alignItems:"center",justifyContent:"center",opacity:0.85},
+                                  children:C.jsx("svg",{viewBox:"0 0 24 24",width:"13",height:"13",fill:"none",children:[
+                                    C.jsx("circle",{key:"c",cx:"12",cy:"12",r:"9.5",stroke:"#D4AF37",strokeWidth:"1.2",strokeOpacity:"0.75"}),
+                                    C.jsx("path",{key:"a",d:"M12 4.8L6.8 18.2h2.2l1.2-3.2h4.1l.7 1.9h2.2L12 4.8zm-.9 8.1l1.2-3.3 1.2 3.3h-2.4z",fill:"#ED1D24"})
+                                  ]})
+                                })
+                              }),
+                              _SEAT_ROWS.slice(0,5).map((row,rIdx)=>C.jsxs("div",{
+                                style:{transform:`scale(${0.86+rIdx*0.05})`},
+                                className:"mv-tier-row mx-auto flex w-fit items-center justify-center gap-1.5",
+                                children:[
+                                  C.jsx("span",{className:"mv-row-tag text-right",children:row}),
+                                  ...[0,5].map((offset,gIdx)=>C.jsxs(C.Fragment,{children:[
+                                    gIdx===1&&C.jsx("div",{style:{width:"40px",display:"flex",alignItems:"center",justifyContent:"center",position:"relative",zIndex:2},children:C.jsx("span",{className:"mv-row-tag text-center",style:{fontSize:"8px",opacity:0.7},children:row})}),
+                                    C.jsx("div",{className:"flex gap-1.5",children:_SEAT_COLS.slice(offset,offset+5).map(col=>{
+                                      const sid=_fmtSeat(row,col),occ=seatOccupants.get(sid),isMe=selectedSeat===sid,isLocked=Boolean(occ&&!isMe);
+                                      const isSeatHost=Boolean((isMe&&isHost)||(occ&&occ.host));
+                                      const occName=isMe?(nick||"Bạn"):(occ?.name||"");
+                                      return C.jsxs("button",{
+                                        type:"button",onClick:()=>handleChangeSeat(sid),
+                                        disabled:isLocked,
+                                        title:isLocked?`Ghế ${sid} — ${occ.name} đang ngồi (không khả dụng)`:isMe?`Ghế của bạn (${sid})${isSeatHost?" · Chủ phòng":""}`:`Chọn ghế Stark VIP ${sid}`,
+                                        className:`mv-seat-leather${isMe?" mv-seat-me":isLocked?" mv-seat-occ":""}${isSeatHost?" mv-seat-host":""}`,
+                                        style:{cursor:isLocked?"not-allowed":"pointer"},
+                                        children:[
+                                          seatBubbles[sid]&&C.jsx("div",{key:seatBubbles[sid].id,className:"seat-bubble",style:{background:"rgba(8,11,18,0.95)",border:"1px solid #38BDF8",borderRadius:"8px",padding:"2px 7px",whiteSpace:"nowrap",maxWidth:"145px",overflow:"hidden",textOverflow:"ellipsis",fontSize:"9px",fontWeight:800,color:"#fff",boxShadow:"0 4px 12px rgba(0,0,0,0.8)"},children:seatBubbles[sid].text}),
+                                          isSeatHost&&C.jsx("span",{className:"mv-sk-host-tag",children:"★ Chủ phòng"}),
+                                          isLocked&&C.jsx("span",{className:"mv-sk-lock",title:"Ghế đã có người ngồi",children:"🔒"}),
+                                          C.jsx("span",{className:"mv-sk-shadow"}),
+                                          C.jsx("span",{className:"mv-sk-chassis"}),
+                                          C.jsx("span",{className:"mv-sk-crest"}),
+                                          C.jsx("span",{className:"mv-sk-back",children:!(isMe||occ)&&C.jsx("span",{className:"mv-sk-num",children:sid})}),
+                                          C.jsx("span",{className:"mv-sk-cushion"}),
+                                          C.jsx("span",{className:"mv-sk-arm-l"}),
+                                          C.jsx("span",{className:"mv-sk-arm-r"}),
+                                          (isMe||occ)&&C.jsx("div",{style:{position:"relative",zIndex:6},children:C.jsx(_ChibiSeatAvatar,{key:"ch",outfitId:isMe?outfitId:(occ?.of||"mvred"),action:seatActions[isMe?peerIdRef.current:occ?.id],oxy:!1,lightstick:lightstickOn})}),
+                                          (isMe||occ)&&occName&&C.jsx("span",{className:"mv-sk-name",children:occName})
+                                        ]
+                                      },sid);
+                                    })})
+                                  ]},gIdx)),
+                                  C.jsx("span",{className:"mv-row-tag text-left",children:row})
+                                ]
+                              },row))
+                            ]
+                          })
                         })
                         ,
                         // FLOATING VERTICAL ACTION TOOLBAR (T1WIN STYLE)
