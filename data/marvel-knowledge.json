@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T04:58:22.446Z",
+  "updatedAt": "2026-12-16T15:54:48.806Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_27a6c11699e2",
@@ -107,19 +107,19 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "wiki_c1c3678ffbc2",
       "title": "Avengers: Doomsday",
-      "summary": "Avengers: Doomsday is a 2026 American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is intended to be the sequel to Avengers: Endgame (2019) and the 39th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, and written by…",
+      "summary": "Avengers: Doomsday is a 2026 American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the sequel to Avengers: Endgame (2019) and the 39th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, and written by Stephen McFeel…",
       "url": "https://en.wikipedia.org/wiki/Avengers%3A_Doomsday",
       "sourceName": "Wikipedia REST API",
       "sourceType": "reference",
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "wiki_3ae801103f8f",
@@ -131,7 +131,7 @@
       "universe": "Marvel Comics",
       "topic": "Comics",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "mcuwiki_2602991ab31c",
@@ -191,7 +191,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "mcuwiki_96697fd23764",
@@ -288,6 +288,222 @@
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-16",
       "updatedAt": "2026-12-16T04:58:22.446Z"
+    },
+    {
+      "id": "wiki_cff27a559d30",
+      "title": "Multiverse (Marvel Cinematic Universe)",
+      "summary": "The multiverse is a setting within the Marvel Cinematic Universe (MCU) media franchise. Based on the setting of the same name from the Marvel Comics, it is a collection of infinitely many alternate realities and dimensions. First explored in the film Doctor Strange (2016), it is revisited in the film Avengers: Endgame (2019) before playing a key role in Pha…",
+      "url": "https://en.wikipedia.org/wiki/Multiverse_(Marvel_Cinematic_Universe)",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Lịch phát hành",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "rss_33180f8a62d8",
+      "title": "‘Avengers: Doomsday’ Review: Everything the Russo Brothers Learned on the Unexpectedly Satisfying ‘Endgame’ Has Been Discarded in Another Universe - The Hollywood Reporter",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMivAFBVV95cUxPd1FkMXZGeWFUQ2JwUEtpdFNsT0stSHJObURlS2FFYUFGRkFrY2hjTFZvRmtuS1FOUHFpZVIzZXRMcnd3dENVUmx0ZlROUnBFNHdYTC1LRV9tWmxFdGMxOXZZUWZuZ0FSX29mbl9Ham9VVUZHTDg0VjVROGl0UDF6blBzaXJaR2lYdGFFWENueVFaWTd5OVFJcFVxSUtZeTdyczY2cVktemJrRkVUbWh2ZmNNcURQQmFsU…",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPd1FkMXZGeWFUQ2JwUEtpdFNsT0stSHJObURlS2FFYUFGRkFrY2hjTFZvRmtuS1FOUHFpZVIzZXRMcnd3dENVUmx0ZlROUnBFNHdYTC1LRV9tWmxFdGMxOXZZUWZuZ0FSX29mbl9Ham9VVUZHTDg0VjVROGl0UDF6blBzaXJaR2lYdGFFWENueVFaWTd5OVFJcFVxSUtZeTdyczY2cVktemJrRkVUbWh2ZmNNcURQQmFsUVcxYw?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "wiki_d7eeddc59bd4",
+      "title": "Spider-Man: Brand New Day",
+      "summary": "Spider-Man: Brand New Day is a 2026 American superhero film based on the Marvel Comics character Spider-Man. Produced by Columbia Pictures, Marvel Studios, and Pascal Pictures, and distributed by Sony Pictures Releasing, it is the 38th film in the Marvel Cinematic Universe (MCU) and the fourth film in the MCU Spider-Man film series following Spider-Man: No …",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man%3A_Brand_New_Day",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Comics",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "wiki_7076f83fcce5",
+      "title": "Avengers: Secret Wars",
+      "summary": "Avengers: Secret Wars is an upcoming American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is intended to be a direct sequel to Avengers: Doomsday (2026) and the 40th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, …",
+      "url": "https://en.wikipedia.org/wiki/Avengers%3A_Secret_Wars",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "mcuwiki_d7eeddc59bd4",
+      "title": "Spider-Man: Brand New Day (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Spider-Man: Brand New Day\" (2026-12-16).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Spider-Man%3A_Brand_New_Day",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "mcuwiki_e9fbd8cc0e7d",
+      "title": "Cyclops/Earth-10005 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Cyclops/Earth-10005\" (2026-12-16).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Cyclops%2FEarth-10005",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "mcuwiki_3baf198a6186",
+      "title": "Miss Minutes (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Miss Minutes\" (2026-12-16).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Miss_Minutes",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "mcuwiki_c1c3678ffbc2",
+      "title": "Avengers: Doomsday (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Avengers: Doomsday\" (2026-12-16).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Avengers%3A_Doomsday",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "mcuwiki_05abefb8f7ab",
+      "title": "Council of Nine (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Council of Nine\" (2026-12-16).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Council_of_Nine",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "marveldatabase_f52cd2d0697b",
+      "title": "X-Factor Vol 1 112 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"X-Factor Vol 1 112\" (2026-12-16).",
+      "url": "https://marvel.fandom.com/wiki/X-Factor_Vol_1_112",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "marveldatabase_ee52268df3be",
+      "title": "Wanda Maximoff (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Wanda Maximoff (Earth-616)\" (2026-12-16).",
+      "url": "https://marvel.fandom.com/wiki/Wanda_Maximoff_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "marveldatabase_5199e66f7ee1",
+      "title": "Captain Brazil (Earth-91119) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Captain Brazil (Earth-91119)\" (2026-12-16).",
+      "url": "https://marvel.fandom.com/wiki/Captain_Brazil_(Earth-91119)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "marveldatabase_b8ea1821f687",
+      "title": "Odin Borson (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Odin Borson (Earth-616)\" (2026-12-16).",
+      "url": "https://marvel.fandom.com/wiki/Odin_Borson_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "marveldatabase_1087e3ba1ea8",
+      "title": "Zayla (Earth-18878) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Zayla (Earth-18878)\" (2026-12-16).",
+      "url": "https://marvel.fandom.com/wiki/Zayla_(Earth-18878)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "marveldatabase_026b771fe1bd",
+      "title": "Weather-Controlling Satellite (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Weather-Controlling Satellite\" (2026-12-16).",
+      "url": "https://marvel.fandom.com/wiki/Weather-Controlling_Satellite",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "rss_97a99e684ddf",
+      "title": "Disney Confirms Avengers: Doomsday Post-Credits Scene Limited Only to Infinity Vision Screenings - IGN",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirAFBVV95cUxNaVNVVk9nVEwyYl9Pd3BRTnlObWNlQjZVa1BFak4zYXNxVEU1dFZlN2ZHeUplNXJUTkRRMWNmUFBJbmlxWXFNY3hUYzdaNXVSRnh0Qzg5ODB3Um9NU1JMWC1qNk5NcmtoTzlHOHJVSWdVMlVieUxWSEVxV1ZVN1U5dXRkWXRRU3Z5UHdDNlc1VC13dEsxWTJ1dVk5bm9pbEstUkFnaTBXdEc1VlhL?oc=5\" target=\"_b…",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNaVNVVk9nVEwyYl9Pd3BRTnlObWNlQjZVa1BFak4zYXNxVEU1dFZlN2ZHeUplNXJUTkRRMWNmUFBJbmlxWXFNY3hUYzdaNXVSRnh0Qzg5ODB3Um9NU1JMWC1qNk5NcmtoTzlHOHJVSWdVMlVieUxWSEVxV1ZVN1U5dXRkWXRRU3Z5UHdDNlc1VC13dEsxWTJ1dVk5bm9pbEstUkFnaTBXdEc1VlhL?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Easter Egg & Post-Credit",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "rss_0250fa62dbdb",
+      "title": "‘Avengers: Doomsday’ Negative Reviews Raise Concerns From Wall Street Analyst: ‘This Much Money and Talent Should Have Yielded a Better Result’",
+      "summary": "Marvel's \"Avengers: Doomsday\" has pulled in one of the lowest Rotten Tomatoes critics scores of all 39 MCU movies &#8212; and that has prompted at least one Wall Street analyst warning that the bad buzz could \"further diminish the Marvel brand.\" \"Doomsday\" had an estimated production budget of $400…",
+      "url": "https://variety.com/2026/film/news/avengers-doomsday-bad-rotten-tomatoes-reviews-concerns-wall-street-analyst-1236976551/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "rss_e6308341fbca",
+      "title": "&#8216;Dunesday' Frenzy: &#8216;Avengers: Doomsday' and &#8216;Dune 3' Have Fans Flying Cross Country for Double Features as Fear of Spoilers Drives Demand",
+      "summary": "On Friday, 25-year-old New Yorker Josh Sanchez is getting up bright and early for a 6 a.m. screening of “Dune: Part Three” at AMC Lincoln Square, which houses the largest Imax screen in the country. After bidding adieu to the sandworms and spices on Arrakis, he’ll dash home to grab his suitcase bef…",
+      "url": "https://variety.com/2026/film/box-office/dunesday-fans-theaters-avengers-doomsday-dune-3-1236974476/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "mcuwiki_512bc74b7c68",
@@ -494,18 +710,6 @@
       "updatedAt": "2026-12-15T08:24:08.262Z"
     },
     {
-      "id": "wiki_cff27a559d30",
-      "title": "Multiverse (Marvel Cinematic Universe)",
-      "summary": "The multiverse is a setting within the Marvel Cinematic Universe (MCU) media franchise. Based on the setting of the same name from the Marvel Comics, it is a collection of infinitely many alternate realities and dimensions. First explored in the film Doctor Strange (2016), it is revisited in the film Avengers: Endgame (2019) before playing a key role in Pha…",
-      "url": "https://en.wikipedia.org/wiki/Multiverse_(Marvel_Cinematic_Universe)",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Lịch phát hành",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
       "id": "rss_06b10a3995a9",
       "title": "‘Avengers: Doomsday’ Review: Robert Downey Jr. Tries to Destroy the Marvel Cinematic Universe in a Movie So Bad You’ll Wish the Superheroes Let Him - IndieWire",
       "summary": "<a href=\"https://news.google.com/rss/articles/CBMijgFBVV95cUxNUEhJS3F5SHo1Wk9VQVl6T3ZmX01IYmQ1Z0RweVQwYWdUdHNnelVDQXNOUGRYbF9BTzFlQ1dVVklyNXhSWHNEd2IwNlVjSkQwZmVBVmZGSExCTm4tb3QxMWxsYkQzTm53aldyWHdadUd6M0RsdXhpeU5sc3dlUlQ2TklaRVN4UElCZnkxTXlB?oc=5\" target=\"_blank\">‘Avengers: Doomsday’ Review: Rober…",
@@ -515,7 +719,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "rss_d6ef17520a88",
@@ -527,19 +731,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "rss_33180f8a62d8",
-      "title": "‘Avengers: Doomsday’ Review: Everything the Russo Brothers Learned on the Unexpectedly Satisfying ‘Endgame’ Has Been Discarded in Another Universe - The Hollywood Reporter",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMivAFBVV95cUxPd1FkMXZGeWFUQ2JwUEtpdFNsT0stSHJObURlS2FFYUFGRkFrY2hjTFZvRmtuS1FOUHFpZVIzZXRMcnd3dENVUmx0ZlROUnBFNHdYTC1LRV9tWmxFdGMxOXZZUWZuZ0FSX29mbl9Ham9VVUZHTDg0VjVROGl0UDF6blBzaXJaR2lYdGFFWENueVFaWTd5OVFJcFVxSUtZeTdyczY2cVktemJrRkVUbWh2ZmNNcURQQmFsU…",
-      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPd1FkMXZGeWFUQ2JwUEtpdFNsT0stSHJObURlS2FFYUFGRkFrY2hjTFZvRmtuS1FOUHFpZVIzZXRMcnd3dENVUmx0ZlROUnBFNHdYTC1LRV9tWmxFdGMxOXZZUWZuZ0FSX29mbl9Ham9VVUZHTDg0VjVROGl0UDF6blBzaXJaR2lYdGFFWENueVFaWTd5OVFJcFVxSUtZeTdyczY2cVktemJrRkVUbWh2ZmNNcURQQmFsUVcxYw?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "rss_cadea034bd75",
@@ -551,7 +743,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "rss_132a99e6403a",
@@ -563,7 +755,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "rss_50b78f4480b4",
@@ -590,16 +782,28 @@
       "updatedAt": "2026-12-16T04:58:22.446Z"
     },
     {
-      "id": "wiki_d7eeddc59bd4",
-      "title": "Spider-Man: Brand New Day",
-      "summary": "Spider-Man: Brand New Day is a 2026 American superhero film based on the Marvel Comics character Spider-Man. Produced by Columbia Pictures, Marvel Studios, and Pascal Pictures, and distributed by Sony Pictures Releasing, it is the 38th film in the Marvel Cinematic Universe (MCU) and the fourth film in the MCU Spider-Man film series following Spider-Man: No …",
-      "url": "https://en.wikipedia.org/wiki/Spider-Man%3A_Brand_New_Day",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Comics",
-      "publishedAt": "2026-12-14",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "id": "rss_1e4d30cba427",
+      "title": "Avengers: Doomsday review — 36 superheroes in search of a decent plot - The Times",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMivwFBVV95cUxOS3V1U0czSGNxMURmSmxYdGFPemEyUkl0UTYzdTdXZzdDMm13SWtDWlIwNjZqaGQtNUFDSng4aFN5bDEwUUxhb2NsS3dodGhvZGZiZGV3UjVjZFNvcVhfSW96MDlhZUZVUGktZ3ZBU1hTaHc3bWhMcG5pVnA4WG1HY3dCQ3Byb0RUcWpWWTUxczFQZ2pVeTMwZ0gyd3ByOF8xZ3d5TWtUTVRsazRPeEF4VEt6aWs1TG9SZ…",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOS3V1U0czSGNxMURmSmxYdGFPemEyUkl0UTYzdTdXZzdDMm13SWtDWlIwNjZqaGQtNUFDSng4aFN5bDEwUUxhb2NsS3dodGhvZGZiZGV3UjVjZFNvcVhfSW96MDlhZUZVUGktZ3ZBU1hTaHc3bWhMcG5pVnA4WG1HY3dCQ3Byb0RUcWpWWTUxczFQZ2pVeTMwZ0gyd3ByOF8xZ3d5TWtUTVRsazRPeEF4VEt6aWs1TG9SZTZCT1ZDTQ?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
+    },
+    {
+      "id": "rss_3fb660c211e1",
+      "title": "Avengers: Doomsday review – collapse of the multiverse as Marvel hits the skids - The Guardian",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMitgFBVV95cUxNM3JEeU1RYVF2ZFFwVUV2WTJuZHBXc0YxZkdvdDRWY0gxOVUzMW5hYXV0bDdDOHZULUY4T0JTVHA3dEVBemxOU3pzUURaampKZEJ4VlJ1YldVeXhUOTZMWEM2TzN0bGVFTXI4YXV3QmZqanFaRnIwd1JPeC1QWUZ1S0MzUlFXQ1pNT205dWhnSUVXQ0stamtPXy0zUlNoQWJqMzN5b0JnZ1lrWTI4M3lfNHdSakZTUQ?oc…",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNM3JEeU1RYVF2ZFFwVUV2WTJuZHBXc0YxZkdvdDRWY0gxOVUzMW5hYXV0bDdDOHZULUY4T0JTVHA3dEVBemxOU3pzUURaampKZEJ4VlJ1YldVeXhUOTZMWEM2TzN0bGVFTXI4YXV3QmZqanFaRnIwd1JPeC1QWUZ1S0MzUlFXQ1pNT205dWhnSUVXQ0stamtPXy0zUlNoQWJqMzN5b0JnZ1lrWTI4M3lfNHdSakZTUQ?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "Multiverse / MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "mcuwiki_110766763335",
@@ -755,7 +959,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-14",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "rss_b41bd5338f41",
@@ -791,7 +995,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-13",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "mcuwiki_9bcb6fc8ab29",
@@ -926,18 +1130,6 @@
       "updatedAt": "2026-12-13T15:35:22.293Z"
     },
     {
-      "id": "wiki_7076f83fcce5",
-      "title": "Avengers: Secret Wars",
-      "summary": "Avengers: Secret Wars is an upcoming American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is intended to be a direct sequel to Avengers: Doomsday (2026) and the 40th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, …",
-      "url": "https://en.wikipedia.org/wiki/Avengers%3A_Secret_Wars",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-13",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
       "id": "rss_4265d506dc17",
       "title": "Missed 7 years of Marvel movies? Catch up before Avengers: Doomsday - AP News",
       "summary": "<a href=\"https://news.google.com/rss/articles/CBMiwwFBVV95cUxPLVNYZVFKZE9FcEhSWnJTc1I2WjFhNEgyYWt0RG5zUmhVbXc2dTFndHhnNzdNY0dEUXdTbGU3c3p5TG5obDBSUlRKT1FPT3lTekp6cmNyblpfNGpVeFRnWWR3TFZ4ekpjMnZKQkJKZ2VXZ0I2enA5TUNKck9BcUJldnF3SkJFOHpwRUdINWRleHFlVG8tZTBnNEV0M1J4cTJsVXFjLVlBaUNTNlVNellMdlZJSmlRN1hSM…",
@@ -1031,7 +1223,7 @@
       "universe": "MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-10",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "wiki_cb32fd55df6e",
@@ -1043,7 +1235,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-09",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "wiki_f1146a95ecee",
@@ -1055,7 +1247,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-09",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "rss_68eeb07e28c6",
@@ -1103,7 +1295,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-08",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "rss_7e07dcda56f0",
@@ -1151,7 +1343,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-04",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "rss_381293ff2609",
@@ -1235,7 +1427,7 @@
       "universe": "MCU",
       "topic": "Danh mục MCU",
       "publishedAt": "2026-11-10",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_8a773a90617c",
@@ -1247,7 +1439,7 @@
       "universe": "MCU",
       "topic": "Danh mục MCU",
       "publishedAt": "2026-10-13",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_20564d5c58d3",
@@ -1259,7 +1451,7 @@
       "universe": "MCU",
       "topic": "Danh mục MCU",
       "publishedAt": "2026-09-24",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_a1daf1df6d2b",
@@ -1271,7 +1463,7 @@
       "universe": "MCU",
       "topic": "Danh mục MCU",
       "publishedAt": "2026-08-27",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_125ce5c6b4a6",
@@ -1283,7 +1475,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Danh mục MCU",
       "publishedAt": "2026-07-29",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
       "id": "tmdb_c4082bd6ba5f",
@@ -1295,199 +1487,7 @@
       "universe": "MCU",
       "topic": "Danh mục MCU",
       "publishedAt": "2026-05-12",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_ad4bee221ad3",
-      "title": "Daredevil: Born Again Official Podcast",
-      "summary": "Daredevil: Born Again Official Podcast · Series · Phát hành: 2026-03-17 · TMDB: 7.0/10.",
-      "url": "https://www.themoviedb.org/tv/318417",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2026-03-17",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_d19f40cfee3a",
-      "title": "Wonder Man",
-      "summary": "Wonder Man · Series · Phát hành: 2026-01-27 · TMDB: 7.1/10. Simon và Trevor, hai diễn viên ở hai thái cực khác nhau trong nghề, cả hai đều đang theo đuổi những vai diễn có thể thay đổi hoàn toàn vận mệnh của mình.",
-      "url": "https://www.themoviedb.org/tv/198178",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2026-01-27",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_c48cc1abd039",
-      "title": "LEGO Marvel Avengers: Strange Tails",
-      "summary": "LEGO Marvel Avengers: Strange Tails · Series · Phát hành: 2025-11-14 · TMDB: 6.3/10.",
-      "url": "https://www.themoviedb.org/tv/305165",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-11-14",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_3ae0eb4261da",
-      "title": "Spidey and Iron Man: Avengers Team Up!",
-      "summary": "Spidey and Iron Man: Avengers Team Up! · Phim lẻ · Phát hành: 2025-10-16 · TMDB: 4.2/10.",
-      "url": "https://www.themoviedb.org/movie/1564058",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-10-16",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_23321413817f",
-      "title": "Marvel Zombies",
-      "summary": "Marvel Zombies · Series · Phát hành: 2025-09-24 · TMDB: 7.3/10.",
-      "url": "https://www.themoviedb.org/tv/138505",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-09-24",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_f719b915a22c",
-      "title": "Iron Man and His Awesome Friends",
-      "summary": "Iron Man and His Awesome Friends · Series · Phát hành: 2025-08-11 · TMDB: 4.3/10.",
-      "url": "https://www.themoviedb.org/tv/274388",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-08-11",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_96ba281abea2",
-      "title": "Những Người Bảo Hộ Wakanda (Eyes of Wakanda)",
-      "summary": "Những Người Bảo Hộ Wakanda (Eyes of Wakanda) · Series · Phát hành: 2025-08-01 · TMDB: 6.2/10. Theo chân những chiến binh Wakanda dũng cảm xuyên suốt chiều dài lịch sử trong hành trình vòng quanh thế giới, khi họ thực hiện những nhiệm vụ nguy hiểm nhằm thu hồi các cổ vật Vibranium từ tay kẻ thù của Wakanda. Họ chính là Hatut Zaraze — và đ…",
-      "url": "https://www.themoviedb.org/tv/241388",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-08-01",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_714eff4e60db",
-      "title": "Bộ Tứ Siêu Đẳng: Bước Đi Đầu Tiên (The Fantastic 4: First Steps)",
-      "summary": "Bộ Tứ Siêu Đẳng: Bước Đi Đầu Tiên (The Fantastic 4: First Steps) · Phim lẻ · Phát hành: 2025-07-23 · TMDB: 6.9/10. Sau một chuyến bay thám hiểm vũ trụ, bốn phi hành gia bất ngờ sở hữu năng lực siêu nhiên và trở thành gia đình siêu anh hùng đầu tiên của Marvel. The Fantastic Four: First Steps là bộ phim mở đầu Kỷ nguyên anh hùng thứ sáu (…",
-      "url": "https://www.themoviedb.org/movie/617126",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "Fantastic Four / MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-07-23",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_bfb2e9be110c",
-      "title": "Meet Iron Man and His Awesome Friends",
-      "summary": "Meet Iron Man and His Awesome Friends · Series · Phát hành: 2025-07-14 · TMDB: 3.8/10.",
-      "url": "https://www.themoviedb.org/tv/294895",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-07-14",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_a5cc27b07a6e",
-      "title": "Ironheart",
-      "summary": "Ironheart · Series · Phát hành: 2025-06-24 · TMDB: 5.3/10. Lấy bối cảnh sau các sự kiện của “Black Panther: Wakanda Forever”, Riri trở lại Chicago và tiếp tục theo đuổi lý tưởng của mình. Song hành trình này không hề dễ dàng, khi Riri sớm bị cuốn vào một cuộc đối đầu gây cấn với Parker Robbins, hay còn gọi là The Hood (Anthony Ramos thủ …",
-      "url": "https://www.themoviedb.org/tv/114471",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-06-24",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_6ff3775ecc85",
-      "title": "Thunderbolts*",
-      "summary": "Thunderbolts* · Phim lẻ · Phát hành: 2025-04-30 · TMDB: 7.3/10. Sau khi thấy mình bị mắc kẹt trong một cái bẫy chết người, bảy người bị bỏ rơi vỡ mộng phải bắt tay vào một nhiệm vụ nguy hiểm sẽ buộc họ phải đối mặt với những góc đen tối nhất trong quá khứ của họ.",
-      "url": "https://www.themoviedb.org/movie/986056",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-04-30",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_932d512c8077",
-      "title": "Daredevil: Tái Xuất (Daredevil: Born Again)",
-      "summary": "Daredevil: Tái Xuất (Daredevil: Born Again) · Series · Phát hành: 2025-03-04 · TMDB: 8.1/10. Bộ phim xoay quanh Matt Murdock (do Charlie Cox thủ vai), một luật sư mù ở Hell’s Kitchen, New York, người sống hai cuộc đời: ban ngày là một luật sư đấu tranh cho công lý, ban đêm là Daredevil – một siêu anh hùng đeo mặt nạ bảo vệ thành phố. Phi…",
-      "url": "https://www.themoviedb.org/tv/202555",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-03-04",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_bd5e2e9a9bf0",
-      "title": "Captain America: Thế Giới Mới (Captain America: Brave New World)",
-      "summary": "Captain America: Thế Giới Mới (Captain America: Brave New World) · Phim lẻ · Phát hành: 2025-02-12 · TMDB: 5.9/10. Sau khi gặp Tổng thống Hoa Kỳ mới đắc cử Thaddeus Ross, Sam Wilson thấy mình bị cuốn vào một sự cố . Anh phải khám phá lý do đằng sau một âm mưu cực kì xấu xa trước khi kẻ chủ mưu thật sự khiến cả thế giới phải hoảng sợ",
-      "url": "https://www.themoviedb.org/movie/822119",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-02-12",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_48d9ea580652",
-      "title": "Người Nhện Hàng Xóm Thân Thiện (Your Friendly Neighborhood Spider-Man)",
-      "summary": "Người Nhện Hàng Xóm Thân Thiện (Your Friendly Neighborhood Spider-Man) · Series · Phát hành: 2025-01-29 · TMDB: 7.8/10. Loạt phim hoạt hình này giới thiệu câu chuyện của Peter trong một dòng thời gian tách biệt với vũ trụ điện ảnh chính của Marvel và trước các sự kiện của Captain America: Civil War.",
-      "url": "https://www.themoviedb.org/tv/138503",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2025-01-29",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_42929c80d4b7",
-      "title": "Marvel Studios Assembled: The Making of Agatha All Along",
-      "summary": "Marvel Studios Assembled: The Making of Agatha All Along · Phim lẻ · Phát hành: 2024-11-13 · TMDB: 7.5/10.",
-      "url": "https://www.themoviedb.org/movie/1387507",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2024-11-13",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "tmdb_77d5918795d2",
-      "title": "Marvel Studios Assembled: The Making of Deadpool & Wolverine",
-      "summary": "Marvel Studios Assembled: The Making of Deadpool & Wolverine · Phim lẻ · Phát hành: 2024-11-11 · TMDB: 6.8/10.",
-      "url": "https://www.themoviedb.org/movie/1386628",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "X-Men / Fox / MCU",
-      "topic": "Danh mục MCU",
-      "publishedAt": "2024-11-11",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-16T15:54:48.806Z"
     }
   ]
 }
