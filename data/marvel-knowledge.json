@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T23:22:23.775Z",
+  "updatedAt": "2026-12-17T11:30:14.853Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -39,7 +39,7 @@
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 0
+      "count": 1
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,31 +95,211 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "tmdb_27a6c11699e2",
-      "title": "Avengers: Ngày Tận Thế (Avengers: Doomsday)",
-      "summary": "Avengers: Ngày Tận Thế (Avengers: Doomsday) · Phim lẻ · Phát hành: 2026-12-16 · TMDB: 7.0/10. Avengers: Doomsday theo chân những người hùng được yêu mến đến từ ba vũ trụ khác nhau, khi họ bị cuốn vào một hành trình va chạm sinh tử và phải đối mặt với một mối đe dọa mang tính sống còn chưa từng có trong lịch sử.",
-      "url": "https://www.themoviedb.org/movie/1003596",
-      "sourceName": "TMDB Official API",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Lịch phát hành",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "wiki_c1c3678ffbc2",
       "title": "Avengers: Doomsday",
-      "summary": "Avengers: Doomsday is a 2026 American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the sequel to Avengers: Endgame (2019) and the 39th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, and written by Stephen McFeel…",
+      "summary": "Avengers: Doomsday is a 2026 American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and AGBO, and distributed by Walt Disney Studios Motion Pictures, it is the sequel to Avengers: Endgame (2019) and the 39th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, and written by Step…",
       "url": "https://en.wikipedia.org/wiki/Avengers%3A_Doomsday",
       "sourceName": "Wikipedia REST API",
       "sourceType": "reference",
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "wiki_d7eeddc59bd4",
+      "title": "Spider-Man: Brand New Day",
+      "summary": "Spider-Man: Brand New Day is a 2026 American superhero film based on the Marvel Comics character Spider-Man. Produced by Columbia Pictures, Marvel Studios, and Pascal Pictures, and distributed by Sony Pictures Releasing, it is the 38th film in the Marvel Cinematic Universe (MCU) and the fourth film in the MCU Spider-Man film series following Spider-Man: No …",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man%3A_Brand_New_Day",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Comics",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "wiki_7076f83fcce5",
+      "title": "Avengers: Secret Wars",
+      "summary": "Avengers: Secret Wars is an upcoming American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is intended to be a direct sequel to Avengers: Doomsday (2026) and the 40th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, …",
+      "url": "https://en.wikipedia.org/wiki/Avengers%3A_Secret_Wars",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "mcuwiki_cea677615b2f",
+      "title": "Pedro Pascal (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Pedro Pascal\" (2026-12-17).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Pedro_Pascal",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "mcuwiki_21f745228235",
+      "title": "Idris Elba (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Idris Elba\" (2026-12-17).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Idris_Elba",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "mcuwiki_564e4133c2fe",
+      "title": "New York Time Heist Universe (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"New York Time Heist Universe\" (2026-12-17).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_York_Time_Heist_Universe",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "mcuwiki_0534847724b5",
+      "title": "Chris Hemsworth (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Chris Hemsworth\" (2026-12-17).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Chris_Hemsworth",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "mcuwiki_f75e9a69a302",
+      "title": "Earth-1438 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Earth-1438\" (2026-12-17).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Earth-1438",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "mcuwiki_f776cf8dec2c",
+      "title": "Doctor Doom (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Doctor Doom\" (2026-12-17).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Doctor_Doom",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "Fantastic Four / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "marveldatabase_2c4bba748d42",
+      "title": "Neena Thurman (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Neena Thurman (Earth-616)\" (2026-12-17).",
+      "url": "https://marvel.fandom.com/wiki/Neena_Thurman_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "marveldatabase_9279e132d175",
+      "title": "Darkoth! (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Darkoth!\" (2026-12-17).",
+      "url": "https://marvel.fandom.com/wiki/Darkoth!",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "marveldatabase_36596dfb47e1",
+      "title": "Mary Parker (Earth-96283) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Mary Parker (Earth-96283)\" (2026-12-17).",
+      "url": "https://marvel.fandom.com/wiki/Mary_Parker_(Earth-96283)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "marveldatabase_6c56787767ae",
+      "title": "Maybelle Parker (Earth-96283) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Maybelle Parker (Earth-96283)\" (2026-12-17).",
+      "url": "https://marvel.fandom.com/wiki/Maybelle_Parker_(Earth-96283)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "marveldatabase_edab142e5358",
+      "title": "John Jonah Jameson (Earth-TRN2055) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"John Jonah Jameson (Earth-TRN2055)\" (2026-12-17).",
+      "url": "https://marvel.fandom.com/wiki/John_Jonah_Jameson_(Earth-TRN2055)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "marveldatabase_e9fcc0d02e0c",
+      "title": "Richard Parker (Earth-96283) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Richard Parker (Earth-96283)\" (2026-12-17).",
+      "url": "https://marvel.fandom.com/wiki/Richard_Parker_(Earth-96283)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "rss_c7d4293b11be",
+      "title": "‘Avengers: Doomsday’ Director Says It’s ‘Not a Safe Movie’ and Was ‘Made’ for Fans: ‘Form Your Own Opinions. Get Angry. Argue. Take Ownership’",
+      "summary": "“Avengers: Doomsday” director Joe Russo is telling fans to “form your own opinion” on the Marvel tentpole, which hits theaters Friday, following a slew of less-than-positive reviews. “‘Avengers: Doomsday’ is not a safe movie,” began Russo. “My brother and I didn’t come back for safe. And that’s not…",
+      "url": "https://variety.com/2026/film/news/avengers-doomsday-director-not-safe-made-for-fans-1236977556/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "tmdb_27a6c11699e2",
+      "title": "Avengers: Ngày Tận Thế (Avengers: Doomsday)",
+      "summary": "Avengers: Ngày Tận Thế (Avengers: Doomsday) · Phim lẻ · Phát hành: 2026-12-16 · TMDB: 6.8/10. Avengers: Doomsday theo chân những người hùng được yêu mến đến từ ba vũ trụ khác nhau, khi họ bị cuốn vào một hành trình va chạm sinh tử và phải đối mặt với một mối đe dọa mang tính sống còn chưa từng có trong lịch sử.",
+      "url": "https://www.themoviedb.org/movie/1003596",
+      "sourceName": "TMDB Official API",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Danh mục MCU",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "wiki_3ae801103f8f",
@@ -131,7 +311,7 @@
       "universe": "Marvel Comics",
       "topic": "Comics",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "mcuwiki_2602991ab31c",
@@ -299,7 +479,7 @@
       "universe": "Marvel Comics",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "rss_33180f8a62d8",
@@ -311,31 +491,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "wiki_d7eeddc59bd4",
-      "title": "Spider-Man: Brand New Day",
-      "summary": "Spider-Man: Brand New Day is a 2026 American superhero film based on the Marvel Comics character Spider-Man. Produced by Columbia Pictures, Marvel Studios, and Pascal Pictures, and distributed by Sony Pictures Releasing, it is the 38th film in the Marvel Cinematic Universe (MCU) and the fourth film in the MCU Spider-Man film series following Spider-Man: No …",
-      "url": "https://en.wikipedia.org/wiki/Spider-Man%3A_Brand_New_Day",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Comics",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "wiki_7076f83fcce5",
-      "title": "Avengers: Secret Wars",
-      "summary": "Avengers: Secret Wars is an upcoming American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is intended to be a direct sequel to Avengers: Doomsday (2026) and the 40th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, …",
-      "url": "https://en.wikipedia.org/wiki/Avengers%3A_Secret_Wars",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "mcuwiki_d7eeddc59bd4",
@@ -479,7 +635,7 @@
       "universe": "MCU",
       "topic": "Easter Egg & Post-Credit",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "rss_0250fa62dbdb",
@@ -635,7 +791,19 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "rss_3fb660c211e1",
+      "title": "Avengers: Doomsday review – collapse of the multiverse as Marvel hits the skids - The Guardian",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMitgFBVV95cUxNM3JEeU1RYVF2ZFFwVUV2WTJuZHBXc0YxZkdvdDRWY0gxOVUzMW5hYXV0bDdDOHZULUY4T0JTVHA3dEVBemxOU3pzUURaampKZEJ4VlJ1YldVeXhUOTZMWEM2TzN0bGVFTXI4YXV3QmZqanFaRnIwd1JPeC1QWUZ1S0MzUlFXQ1pNT205dWhnSUVXQ0stamtPXy0zUlNoQWJqMzN5b0JnZ1lrWTI4M3lfNHdSakZTUQ?oc…",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNM3JEeU1RYVF2ZFFwVUV2WTJuZHBXc0YxZkdvdDRWY0gxOVUzMW5hYXV0bDdDOHZULUY4T0JTVHA3dEVBemxOU3pzUURaampKZEJ4VlJ1YldVeXhUOTZMWEM2TzN0bGVFTXI4YXV3QmZqanFaRnIwd1JPeC1QWUZ1S0MzUlFXQ1pNT205dWhnSUVXQ0stamtPXy0zUlNoQWJqMzN5b0JnZ1lrWTI4M3lfNHdSakZTUQ?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "Multiverse / MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "mcuwiki_512bc74b7c68",
@@ -851,7 +1019,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "rss_d6ef17520a88",
@@ -863,7 +1031,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "rss_cadea034bd75",
@@ -887,7 +1055,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "rss_50b78f4480b4",
@@ -926,18 +1094,6 @@
       "updatedAt": "2026-12-16T15:54:48.806Z"
     },
     {
-      "id": "rss_3fb660c211e1",
-      "title": "Avengers: Doomsday review – collapse of the multiverse as Marvel hits the skids - The Guardian",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMitgFBVV95cUxNM3JEeU1RYVF2ZFFwVUV2WTJuZHBXc0YxZkdvdDRWY0gxOVUzMW5hYXV0bDdDOHZULUY4T0JTVHA3dEVBemxOU3pzUURaampKZEJ4VlJ1YldVeXhUOTZMWEM2TzN0bGVFTXI4YXV3QmZqanFaRnIwd1JPeC1QWUZ1S0MzUlFXQ1pNT205dWhnSUVXQ0stamtPXy0zUlNoQWJqMzN5b0JnZ1lrWTI4M3lfNHdSakZTUQ?oc…",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNM3JEeU1RYVF2ZFFwVUV2WTJuZHBXc0YxZkdvdDRWY0gxOVUzMW5hYXV0bDdDOHZULUY4T0JTVHA3dEVBemxOU3pzUURaampKZEJ4VlJ1YldVeXhUOTZMWEM2TzN0bGVFTXI4YXV3QmZqanFaRnIwd1JPeC1QWUZ1S0MzUlFXQ1pNT205dWhnSUVXQ0stamtPXy0zUlNoQWJqMzN5b0JnZ1lrWTI4M3lfNHdSakZTUQ?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "Multiverse / MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
       "id": "rss_9b111e9912f0",
       "title": "The Avengers Assemble for the 'Avengers: Doomsday' World Premiere on Disney+ - Marvel.com",
       "summary": "<a href=\"https://news.google.com/rss/articles/CBMiggFBVV95cUxPbjBjRlhQenBlVldDN3RmMVNkRW5xOHJsSy1uZGhIUGJ6YnE5S2lSRHBUUWtTci1qRTRFV3lfMWpkaGFTeXd3b3E3V1pQNExSTHg4c3NNS181Q2hlTkM5MmNsNWl2eTFHaFJmZTZqeWd1TkwyLU10X1hMVzJwelBhZTdn?oc=5\" target=\"_blank\">The Avengers Assemble for the 'Avengers: Doomsday'…",
@@ -948,6 +1104,30 @@
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
       "updatedAt": "2026-12-16T23:22:23.775Z"
+    },
+    {
+      "id": "rss_c208f9ec2548",
+      "title": "‘Avengers: Doomsday’ Review: Action-Packed but Tough to Follow - The New York Times",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMie0FVX3lxTE9xeUdhOEdlTGh0enNUODUwQy1mdGkzNjRndnJTRXNLMDhubTVSRXlRU2hIR1pmMURkREFoOE5qVTNhdVFMdm1DWnpybjB1UURwM2lSOGdleFFpNFNSS1FLWmZ2RFRaeTdZZ0J6bGd5MUk5UGhiTGtETEJzaw?oc=5\" target=\"_blank\">‘Avengers: Doomsday’ Review: Action-Packed but Tough to Foll…",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9xeUdhOEdlTGh0enNUODUwQy1mdGkzNjRndnJTRXNLMDhubTVSRXlRU2hIR1pmMURkREFoOE5qVTNhdVFMdm1DWnpybjB1UURwM2lSOGdleFFpNFNSS1FLWmZ2RFRaeTdZZ0J6bGd5MUk5UGhiTGtETEJzaw?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
+    },
+    {
+      "id": "rss_dc863556e2ab",
+      "title": "Avengers: Doomsday is a stupefying new nadir for Marvel - The Telegraph",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiekFVX3lxTE01VW1rb3ZyX2ZTLUt6bFdsQkdtZHZJNlhlR0xHa2M3dVg3UzNXbDlOajE1VjNKOWtPcmlRM1ZFX3JGdjdzdGliTk9KeDFCckdOeF9GWVNTZFdlcnpJSG1vcXdYZDdpM0wtejkwazIta0hteFZySjM2ZTVR?oc=5\" target=\"_blank\">Avengers: Doomsday is a stupefying new nadir for Marvel</a>&nb…",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE01VW1rb3ZyX2ZTLUt6bFdsQkdtZHZJNlhlR0xHa2M3dVg3UzNXbDlOajE1VjNKOWtPcmlRM1ZFX3JGdjdzdGliTk9KeDFCckdOeF9GWVNTZFdlcnpJSG1vcXdYZDdpM0wtejkwazIta0hteFZySjM2ZTVR?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "mcuwiki_110766763335",
@@ -1103,7 +1283,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-14",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "rss_b41bd5338f41",
@@ -1139,7 +1319,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-13",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
+      "updatedAt": "2026-12-17T11:30:14.853Z"
     },
     {
       "id": "mcuwiki_9bcb6fc8ab29",
@@ -1308,186 +1488,6 @@
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-11",
       "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "rss_15429207a125",
-      "title": "Get a closer look at new 'Avengers: Doomsday' merchandise from Marvel and Disney - ABC7 Los Angeles",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxNRGFpRzd0SmhwMHoxajUyT3FRUWZDaTNuVGlMRG9rTHNUYUhHSWlhSTF2LXNKTGVpaERnS2ZsQnhyQXA3MnJMQS1ETjJ2RWFpOUxwQ0MyVDhFc3dSdU9RMHZLZlppUS1BclFnME1rWklCeDVka01DMTRKQnNpcEIxRVlJemtxR18taGZHNjBsV05XTHNNUVlDUVF2c9IBoAFBVV95cUxPVVpBZEgyV0x6SzRqZTdiSEtsS…",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNRGFpRzd0SmhwMHoxajUyT3FRUWZDaTNuVGlMRG9rTHNUYUhHSWlhSTF2LXNKTGVpaERnS2ZsQnhyQXA3MnJMQS1ETjJ2RWFpOUxwQ0MyVDhFc3dSdU9RMHZLZlppUS1BclFnME1rWklCeDVka01DMTRKQnNpcEIxRVlJemtxR18taGZHNjBsV05XTHNNUVlDUVF2c9IBoAFBVV95cUxPVVpBZEgyV0x6SzRqZTdiSEtsSXU0cFFDa2Q4NFQxQU5PQWVxcnF6ZD…",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-11",
-      "updatedAt": "2026-12-14T06:58:38.270Z"
-    },
-    {
-      "id": "rss_e0be8ed48503",
-      "title": "Celebrate Avengers: Doomsday with XBOX - XBOX Wire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiiAFBVV95cUxQTUVKRUNmal80REFNUGlnd3c0dUVwZ2dYQmk5c3JxNWQzMmJnb0hQeFZ5ZmtPNDd4T2t1c1FKQjNvbEhZdnBoenFyZVJORExJQm10bDFjZW1raWdZRzNldE9ZZHRXTGU2dHB2UmR0RF9VdUlMeGRKZ0lzQWFCM21NR0lQNW5KVWpv0gGOAUFVX3lxTE9oZ1dsR2Q2WXlibVVqOUFKdU1wUFlLd0tqQTlQZlROVHBpekNTN…",
-      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQTUVKRUNmal80REFNUGlnd3c0dUVwZ2dYQmk5c3JxNWQzMmJnb0hQeFZ5ZmtPNDd4T2t1c1FKQjNvbEhZdnBoenFyZVJORExJQm10bDFjZW1raWdZRzNldE9ZZHRXTGU2dHB2UmR0RF9VdUlMeGRKZ0lzQWFCM21NR0lQNW5KVWpv0gGOAUFVX3lxTE9oZ1dsR2Q2WXlibVVqOUFKdU1wUFlLd0tqQTlQZlROVHBpekNTNWtMd2VtRkFaV01HRHEwQ0IxN093bF…",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-10",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "rss_acc923c7991f",
-      "title": "‘Avengers: Doomsday’ Cast Officially Adds Iman Vellani as Ms. Marvel - TheWrap",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMinAFBVV95cUxOelF5a2hwX2lTQW5pcXdrWDJFenZKOGtLYzRQbHNYM3FudkVla0JESnZ5dkN1VDhBY2FFdjFMdlRtUjNJalRjWGE0blhoRFNwTGFUZnE2blM2RWE5NlB1RFltU21ZSUVDcUFFVEh3YWZOS3d2OFEyanlkZjloVENmYklUTFdudjRTVERrUzE3aEwyNm4wNFFXa3Y1bV8?oc=5\" target=\"_blank\">‘Avengers: Doom…",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOelF5a2hwX2lTQW5pcXdrWDJFenZKOGtLYzRQbHNYM3FudkVla0JESnZ5dkN1VDhBY2FFdjFMdlRtUjNJalRjWGE0blhoRFNwTGFUZnE2blM2RWE5NlB1RFltU21ZSUVDcUFFVEh3YWZOS3d2OFEyanlkZjloVENmYklUTFdudjRTVERrUzE3aEwyNm4wNFFXa3Y1bV8?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-10",
-      "updatedAt": "2026-12-14T06:58:38.270Z"
-    },
-    {
-      "id": "rss_bf81715b2f9b",
-      "title": "'Avengers: Doomsday' Co-Director Says Work On Marvel Movie Was Completed \"Maybe A Week And A Half Ago\" - Deadline",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxQaGVSd0VTYmZjRVp5dnpoOVZMX2FsMXc3WW5fQUhUNGFPMWxfYXBvNHE2b2lzOFRWQXFGVXV2bkwxRGFBT19Kd1BNSlFhcVlvb0daLUVvVG91TG9qQmdBR0hKLUFjd3kySEtnbkRjbFhCcm12NzZrb3F0NkJ2ZGdfdjM2NlFLX01pTktzVDRXMWd4NVdMRGFmYVlSRQ?oc=5\" target=\"_blank\">'Avengers: Dooms…",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQaGVSd0VTYmZjRVp5dnpoOVZMX2FsMXc3WW5fQUhUNGFPMWxfYXBvNHE2b2lzOFRWQXFGVXV2bkwxRGFBT19Kd1BNSlFhcVlvb0daLUVvVG91TG9qQmdBR0hKLUFjd3kySEtnbkRjbFhCcm12NzZrb3F0NkJ2ZGdfdjM2NlFLX01pTktzVDRXMWd4NVdMRGFmYVlSRQ?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-10",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "wiki_cb32fd55df6e",
-      "title": "Thunderbolts*",
-      "summary": "Thunderbolts* is a 2025 American superhero film based on Marvel Comics featuring the team Thunderbolts. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the 36th film in the Marvel Cinematic Universe (MCU). The film was directed by Jake Schreier from a screenplay by Eric Pearson and Joanna Calo, and stars an ensemble …",
-      "url": "https://en.wikipedia.org/wiki/Thunderbolts*",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-09",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "wiki_f1146a95ecee",
-      "title": "X-Men '97",
-      "summary": "X-Men '97 is an American animated television series created by Beau DeMayo for the streaming service Disney+, based on the Marvel Comics superhero team the X-Men. It is a revival of X-Men: The Animated Series (1992–1997) produced by Marvel Studios Animation, and continues the story of the X-Men from the earlier series. DeMayo was head writer for the first t…",
-      "url": "https://en.wikipedia.org/wiki/X-Men_'97",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "X-Men / Fox / MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-09",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "rss_68eeb07e28c6",
-      "title": "‘Avengers: Doomsday’ Directors: Pretty, Pretty Please Don’t Spoil Our Movie - Rolling Stone",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirgFBVV95cUxQbHJuaGk1a3QzQlNzcWhLSFdGLXFOZDQxSzljQU1mN3A3eVcwQ3kxaDdmc1E4eGFub0VMQ09aNmJqQnBuZy14N1ZTWEVpZnI5dGFON21NcTFGS3ZJYTZYQVRHRUtoVDBxZWNabDZRdUI3T0NXdXJVbXVBTEkxa2hVQVNRTU5aZ25ta1NOeG9nYy1PZFd3MWF5aVl5UG9GeUMzMzRRZ2xCTXA2M2RBQnc?oc=5\" target=…",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQbHJuaGk1a3QzQlNzcWhLSFdGLXFOZDQxSzljQU1mN3A3eVcwQ3kxaDdmc1E4eGFub0VMQ09aNmJqQnBuZy14N1ZTWEVpZnI5dGFON21NcTFGS3ZJYTZYQVRHRUtoVDBxZWNabDZRdUI3T0NXdXJVbXVBTEkxa2hVQVNRTU5aZ25ta1NOeG9nYy1PZFd3MWF5aVl5UG9GeUMzMzRRZ2xCTXA2M2RBQnc?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-09",
-      "updatedAt": "2026-12-13T15:35:22.293Z"
-    },
-    {
-      "id": "rss_381a62fa377e",
-      "title": "Russo Brothers Urge Fans Not to Spoil ‘Avengers: Doomsday’: “Doom Demands Your Silence” - The Hollywood Reporter",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMivgFBVV95cUxNNnJxOE4yUnFWN0t5eVM0LS1OM2hZR0I2bGt3WmdZRFhjYkpKNkdTWE9pajFkWmJGZDdkdE1BNHd1ZlRJd0NrdW5GSFg1aUhZc1ZnT2FyNmM5WXU2UmNUTDBQTzI1Mm5NYV9SUHYtLWZuUWRVYXBZRUVacmhUck1jUElQVmNWRTBsa1JzT1YwQWlvOTFwRHF3OG5UNkczRmhuM3pvdkpiSW1uWXA5cnNRd1lQejNBanJDc…",
-      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNNnJxOE4yUnFWN0t5eVM0LS1OM2hZR0I2bGt3WmdZRFhjYkpKNkdTWE9pajFkWmJGZDdkdE1BNHd1ZlRJd0NrdW5GSFg1aUhZc1ZnT2FyNmM5WXU2UmNUTDBQTzI1Mm5NYV9SUHYtLWZuUWRVYXBZRUVacmhUck1jUElQVmNWRTBsa1JzT1YwQWlvOTFwRHF3OG5UNkczRmhuM3pvdkpiSW1uWXA5cnNRd1lQejNBanJDcjVseXd3?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-09",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "rss_f0c86f606605",
-      "title": "'Please keep the secrets of Avengers: Doomsday', directors tell fans - BBC",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiW0FVX3lxTE1kREZLeVp1NHduZHVoQTg4OWxWM2psczJsNHRwU0FaRExQMmM4ZUtvNXdZZUxhNkhYZVFDNXYxeERzM3ctMGh0cklKWW5aYUVFZ3BCdk1fd1cxWFU?oc=5\" target=\"_blank\">'Please keep the secrets of Avengers: Doomsday', directors tell fans</a>&nbsp;&nbsp;<font color=\"#6f6f6…",
-      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1kREZLeVp1NHduZHVoQTg4OWxWM2psczJsNHRwU0FaRExQMmM4ZUtvNXdZZUxhNkhYZVFDNXYxeERzM3ctMGh0cklKWW5aYUVFZ3BCdk1fd1cxWFU?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-09",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "rss_39b4def26867",
-      "title": "Everything to Know About ‘Avengers: Doomsday’ - Marvel.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMigAFBVV95cUxOMTNNaXFkMzFaRnBYRFZDWGF5UGQtMmMyd0hKNTlXOWxxOHotQ1paZkJSNUJCV3EtTFIzVDcwdXVLWWl0UWRHYmhybTUzOXdQR2J6NDhQV1lLaWFiX25FdW5mRk5fdjRfT1F0RzN5b2N3U1lWM2daSDUwMFF3QktRNQ?oc=5\" target=\"_blank\">Everything to Know About ‘Avengers: Doomsday’</a>&nb…",
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOMTNNaXFkMzFaRnBYRFZDWGF5UGQtMmMyd0hKNTlXOWxxOHotQ1paZkJSNUJCV3EtTFIzVDcwdXVLWWl0UWRHYmhybTUzOXdQR2J6NDhQV1lLaWFiX25FdW5mRk5fdjRfT1F0RzN5b2N3U1lWM2daSDUwMFF3QktRNQ?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-08",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "rss_7e07dcda56f0",
-      "title": "Robert Downey Jr. Teases Doom, Sue, Reed History in Avengers Doomsday - Variety",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiqAFBVV95cUxOeEVJQ0FsMUhXQnp0OG1mNnJsVlZBTHByYnUtZmY2Sk1Od2tGUEs1R2NuaEdQNWxHVHlJeVlvVV9VLTl3dGpLZzQySDJibkpCX21Db1lHbHlTUHh2TWxiQVVmUXNXMzgzLWdaeVpLRFN1X3FGMDlDdTNnS1F0bVdHZ2xjZDNfSkp0RHJYNGVMejM2bGNxTldMdjEyT3NrdFRERTY3aHFoS2E?oc=5\" target=\"_blank\"…",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOeEVJQ0FsMUhXQnp0OG1mNnJsVlZBTHByYnUtZmY2Sk1Od2tGUEs1R2NuaEdQNWxHVHlJeVlvVV9VLTl3dGpLZzQySDJibkpCX21Db1lHbHlTUHh2TWxiQVVmUXNXMzgzLWdaeVpLRFN1X3FGMDlDdTNnS1F0bVdHZ2xjZDNfSkp0RHJYNGVMejM2bGNxTldMdjEyT3NrdFRERTY3aHFoS2E?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-08",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "rss_39f4708742e6",
-      "title": "Is Gwyneth Paltrow Returning to Marvel for Avengers: Doomsday ? She Says… - E! News",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimgFBVV95cUxNdDYyLVNSZUp0czRWTEE0VkV0UlJkUHNwT1pMSnlQMmY4UXNWdklnSV9aZHJ1YS1LZ3M0WTB3aGxvb2RBbUJEUHdMN2JwYW16ampTZWFwTGhOUlpjbFJkaHQzQ013ZGNScEFpNmRxd3FJVkhVMXJNUnFyN05iUEY3UXBDdmpfc0hKaGtHSmluQnZFOWp3NTk3akJ3?oc=5\" target=\"_blank\">Is Gwyneth Paltrow…",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNdDYyLVNSZUp0czRWTEE0VkV0UlJkUHNwT1pMSnlQMmY4UXNWdklnSV9aZHJ1YS1LZ3M0WTB3aGxvb2RBbUJEUHdMN2JwYW16ampTZWFwTGhOUlpjbFJkaHQzQ013ZGNScEFpNmRxd3FJVkhVMXJNUnFyN05iUEY3UXBDdmpfc0hKaGtHSmluQnZFOWp3NTk3akJ3?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-08",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "rss_dcab48e3cfef",
-      "title": "Avengers: Doomsday Officially Confirms All 6 Teams In The MCU Crossover - ScreenRant",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimgFBVV95cUxPMndCdThHeDlRNG1MYjNZX0I2MTFuT2ZMT05GQy1ycl9oaWVabXdzVWNYcXdCWGpUams2dHVGbzZQN2c3bTRfSFpJMmYyQWVnTl84c21iZ0p4ZWRFNTBEakI2YUlDZlpTVVJqRWVQTUN6Sy0xaUZUUllVUDFVVHdIbld3RGRpRHZOSTBBYTlMQ3Q4UXZBdFBlMUZ3?oc=5\" target=\"_blank\">Avengers: Doomsday…",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPMndCdThHeDlRNG1MYjNZX0I2MTFuT2ZMT05GQy1ycl9oaWVabXdzVWNYcXdCWGpUams2dHVGbzZQN2c3bTRfSFpJMmYyQWVnTl84c21iZ0p4ZWRFNTBEakI2YUlDZlpTVVJqRWVQTUN6Sy0xaUZUUllVUDFVVHdIbld3RGRpRHZOSTBBYTlMQ3Q4UXZBdFBlMUZ3?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-06",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "wiki_75f6c0653d49",
-      "title": "Daredevil: Born Again",
-      "summary": "Daredevil: Born Again is an American television series created by Dario Scardapane and Matt Corman & Chris Ord for the streaming service Disney+, based on Marvel Comics featuring the character Daredevil. It is the 13th television series in the Marvel Cinematic Universe (MCU) from Marvel Studios and was produced under its Marvel Television label. The series …",
-      "url": "https://en.wikipedia.org/wiki/Daredevil%3A_Born_Again",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-04",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "rss_381293ff2609",
-      "title": "The Real ‘Avengers: Doomsday’ Watch Guide - The Ringer",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimAFBVV95cUxQeEhQNkJmYW0zTDJESTNBelRyQWpQRTYtVVM4c0hSZFdIdzhBTkYwY1FHZFJVOEU1MkRJZ3BmSXpHNU42OU5wYnhjQi1nQzExYUFQWjJsWm51WW55NTBKcFZfdHF2SUpSSXFSdU5zTlg2QXEzREgxZ3VzejdkUjYzTVFFT25lZnpyTXpoa3BZT1ZkVjBRU0ZuYw?oc=5\" target=\"_blank\">The Real ‘Avengers: …",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQeEhQNkJmYW0zTDJESTNBelRyQWpQRTYtVVM4c0hSZFdIdzhBTkYwY1FHZFJVOEU1MkRJZ3BmSXpHNU42OU5wYnhjQi1nQzExYUFQWjJsWm51WW55NTBKcFZfdHF2SUpSSXFSdU5zTlg2QXEzREgxZ3VzejdkUjYzTVFFT25lZnpyTXpoa3BZT1ZkVjBRU0ZuYw?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-04",
-      "updatedAt": "2026-12-14T06:58:38.270Z"
     }
   ]
 }
