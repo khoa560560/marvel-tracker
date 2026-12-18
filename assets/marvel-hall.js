@@ -25,9 +25,9 @@ function seatAt(cam,x,y) {
   let hit=null,depth=Infinity
   for(const seat of seats) {
     const floor=seat.z*slope
-    for(const [z,lo,hi,r] of [[seat.z+.26,.49,1.32,.18],[seat.z-.05,.3,.54,.39]]){
+    for(const [z,lo,hi,r] of [[seat.z+.32,.40,1.35,.25],[seat.z-.05,.26,.65,.46]]){
       let near=.05,far=depth
-      const center=[seat.x,floor+(lo+hi)/2,z], half=[.38,(hi-lo)/2,r]
+      const center=[seat.x,floor+(lo+hi)/2,z], half=[.44,(hi-lo)/2,r]
       for(let i=0;i<3;i++) {
         const a=(center[i]-half[i]-eye[i])/(ray[i]||1e-9)
         const b=(center[i]+half[i]-eye[i])/(ray[i]||1e-9)
@@ -48,7 +48,7 @@ export function walk(p, dx, dz) {
   const steps = max(1, Math.ceil(hypot(dx,dz)/.08))
   let distance = 0
   for (let i=0; i<steps; i++) {
-    const sideLimit=p.solo?8.4:6.65, rearLimit=p.solo?19.4:15.7
+    const sideLimit=p.solo?8.4:6.65, rearLimit=p.solo?16.9:15.7
     const x = clamp(p.x+dx/steps,-sideLimit,sideLimit)
     const z = clamp(p.z+dz/steps,1.15,rearLimit)
     const ox = p.x, oz = p.z
@@ -100,7 +100,7 @@ function mesh() {
 
 function hall(solo=false) {
   const {data,quad,box,form}=mesh()
-  const extra=solo?1.75:0, depth=solo?23.6:19, rear=solo?23.1:18.5
+  const extra=solo?1.75:0, depth=solo?19.7:19, rear=solo?19.2:18.5
   const wall=(s,x)=>s*(x+extra)
   const strip=(x,w,start,end,color,h=.008)=>{
     const pt=(u,z)=>[x+u*w/2,slope*z+h,z]
@@ -112,7 +112,7 @@ function hall(solo=false) {
   box(0,5,rear,15+2*extra,10,.2,solo?0x242a34:0x372223)
   box(0,4.6,-.4,15+2*extra,9.6,.1,solo?0x151920:0x1b1011)
   // Timber acoustic fins, brass sconces and recessed ceiling lights.
-  for(let i=0;i<(solo?10:8);i++) {
+  for(let i=0;i<8;i++) {
     const z=1.15+i*2.3
     box(0,9.15,z,14.8+2*extra,.16,2.26,solo?0x1e2530:0x1a1313)
     if(solo) box(0,9.04,z-1.08,11.5,.055,.075,0x838d9d)
@@ -136,8 +136,26 @@ function hall(solo=false) {
     }
   }
   for(const s of sides) {
-    box(s*3.6,3.5,rear-.3,2.5,3.2,.3,0x160e11)
-    box(s*3.6,5.38,rear-.36,.68,.23,.04,0x7aca93)
+    if(solo){
+      const floor=rear*slope,dy=floor+1.5
+      // Flush doors, framed acoustic wall bays and a lit rear cross aisle.
+      box(s*3.6,dy,rear-.22,2.55,3.05,.24,0x4c515b)
+      box(s*3.6,dy,rear-.36,2.34,2.88,.13,0x1b2029)
+      box(s*3.6,dy,rear-.44,.035,2.82,.025,0x626b79)
+      for(const k of sides)box(s*3.6+k*.22,dy-.25,rear-.48,.25,.065,.045,0x9dabb8)
+      box(s*3.6,floor+3.25,rear-.4,.72,.23,.065,0x7aca93)
+      for(const x of [1.2,6.35,7.65]){
+        box(s*x,5.78,rear-.16,1.05,6.5,.15,0x303943)
+        for(let j=-3;j<=3;j++)box(s*x+j*.13,5.78,rear-.25,.065,6.3,.06,0x46515e)
+      }
+      box(s*3.6,7.15,rear-.21,2.6,1.65,.18,0x2b3541)
+      box(s*3.6,7.15,rear-.33,2.3,.055,.05,0xc5a477)
+      box(s*4.65,floor+.16,rear-.19,8.8,.05,.08,0xffcb83)
+      for(const z of [14.0,17.45])strip(s*4.65,7.35,z,z+.045,0x9f8058,.025)
+    }else{
+      box(s*3.6,3.5,rear-.3,2.5,3.2,.3,0x160e11)
+      box(s*3.6,5.38,rear-.36,.68,.23,.04,0x7aca93)
+    }
     for(const x of [.94,5.64]) {
       strip(s*x,.072,1,rear-.9,0x120d0e,.014)
       strip(s*x,.018,1,rear-.9,0xe8a657,.017)
@@ -324,8 +342,8 @@ function renderer(gl,solo) {
 function camera(p,width,height) {
   const s=sin(p.yaw),c=cos(p.yaw)
   // Shorten the boom at a wall, looking down to keep the walker in frame.
-  const wallLimit=p.solo?8.71:6.96, rearLimit=p.solo?22.54:17.94
-  const distance=min(p.seat ? 3.1 : (p.solo?8.2:6.3)-3.2*p.zoom, (wallLimit+Math.sign(s)*p.x)/max(.001,abs(s)),
+  const wallLimit=p.solo?8.71:6.96, rearLimit=p.solo?18.64:17.94
+  const distance=min(p.seat ? 3.1 : (p.solo?7.2:6.3)-3.2*p.zoom, (wallLimit+Math.sign(s)*p.x)/max(.001,abs(s)),
     (c>0 ? rearLimit-p.z : p.z-.35)/max(.001,abs(c)))
   // Zoom towards the screen, tilting up from a walking shot to a seated view.
   // On a high orbit, lift the eye instead of losing the avatar below the frame.
@@ -342,8 +360,8 @@ function camera(p,width,height) {
       f=min(height*.105,width*.063)*(range-abs(s)*screenSize(true).width*.5)*(1+.32*p.zoom)*screenWidth/screenSize(true).width
       angle=Math.atan2(p.z*slope+rise-4.05,range)+p.tilt
     }else{
-      rise=4.05-1.1*p.zoom+lift*3.6
-      f=min(height*(.86+.13*zoom+.10*min(p.zoom,0)),width*(1.05-.14*zoom))
+      rise=3.65-1.1*p.zoom+lift*3.6
+      f=min(height*(.84+.12*zoom+.10*min(p.zoom,0)),width*(1.05-.14*zoom))
       angle=Math.atan2(rise,distance)-.30-.18*zoom+p.tilt-.38*lift
     }
   }
@@ -398,6 +416,7 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
       Object.assign(p,{seat,x:seat.x,z:seat.z-.1,yaw:Math.atan2(-seat.x,seat.z),
         facing:0,tilt:0,zoom:0,gait:0,step:0})
     }
+    canvas.parentElement.style.cursor=''
     onSeat(p.seat?.id||'')
     release()
   }
@@ -480,7 +499,13 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
   })
   on(canvas.parentElement,'pointermove',e=>{
-    if(drag?.id!==e.pointerId)return
+    if(drag?.id!==e.pointerId){
+      if(onSeat&&!suspended&&!p.seat&&e.pointerType==='mouse'){
+        const rect=canvas.getBoundingClientRect()
+        canvas.parentElement.style.cursor=seatAt(camera(p,rect.width,rect.height),e.clientX-rect.left,e.clientY-rect.top)?'pointer':''
+      }
+      return
+    }
     if(!drag.moved){
       if(hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return
       canvas.parentElement.setPointerCapture(e.pointerId)
@@ -491,6 +516,7 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
     drag.x=e.clientX;drag.y=e.clientY
     schedule()
   })
+  on(canvas.parentElement,'pointerleave',()=>{canvas.parentElement.style.cursor=''})
   on(canvas.parentElement,'pointerup',e=>{
     if(!onSeat||suspended||drag?.id!==e.pointerId||drag.moved||p.seat)return
     const rect=canvas.getBoundingClientRect()

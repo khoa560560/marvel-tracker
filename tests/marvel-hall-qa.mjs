@@ -24,7 +24,7 @@ for (const sign of [-1,1]) {
   walk(p,sign*20,0)
   assert(Math.abs(p.x)>8 && Math.abs(p.x)<=8.4,'solo side aisle should be wider and bounded')
   walk(p,0,30)
-  assert(p.z>=19 && p.z<=19.4,'solo rear concourse should be accessible and bounded')
+  assert(p.z>=16.5 && p.z<=16.9,'solo rear concourse should be accessible and bounded')
 }
 console.log('PASS: both aisles, row gaps, front and rear bounds, expanded solo concourse')
 
@@ -74,7 +74,7 @@ async function check(mobile){
   const film=solo.locator('.mh-film')
   const action=label=>solo.getByRole('button',{name:label,exact:true}).click()
   const ensurePanel=async()=>{if(await film.getAttribute('aria-expanded')==='false')await film.click()}
-  assert.equal(await solo.locator('button:visible').count(),1)
+  assert.equal(await solo.locator('button:visible').count(),2)
   assert.equal(await dialog.locator('.mh-panel,.mh-tab,input,select').count(),0)
   assert(hall.width>=page.viewportSize().width-2 && hall.height>=page.viewportSize().height-2)
   await ensurePanel()
@@ -88,8 +88,13 @@ async function check(mobile){
   }
   await action('Về lối giữa')
   await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
+  await solo.getByRole('button',{name:'Ngồi ghế gần nhất'}).click()
+  await page.locator('.mh-solo[data-seat="E05"]').waitFor()
+  await solo.getByRole('button',{name:'Đứng dậy khỏi ghế'}).click()
+  await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
+  assert.equal(await solo.getAttribute('data-seat'),'')
   if(!mobile){
-    await page.mouse.click(583,522)
+    await page.mouse.click(551,470)
     await page.locator('.mh-solo[data-seat="D05"]').waitFor()
     await page.keyboard.press('e')
     await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)

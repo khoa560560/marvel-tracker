@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.18-marvelhall.5";
+const _APP_VERSION="2026.12.18-marvelhall.6";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1289,6 +1289,7 @@ function _SoloCinema({children,focus,fullscreen,exit,media,playingLive,paused,pa
           ?"Dùng cần để đi, vuốt để nhìn quanh. Chạm ghế để ngồi."
           :"WASD để đi · Kéo để xoay · Cuộn để thu phóng · E để ngồi hoặc đứng. Bạn cũng có thể bấm vào ghế."})
       ]}),
+      !focus&&!open&&action(seat?"Đứng dậy · "+seat:"Ngồi · E",()=>scene.current?.toggleSeat(),{className:"mh-seat-action","aria-label":seat?"Đứng dậy khỏi ghế":"Ngồi ghế gần nhất",title:seat?"Đứng dậy (E)":"Ngồi ghế gần nhất (E) hoặc bấm trực tiếp ghế trong rạp"}),
       action("🎬 Phim",()=>setOpen(v=>!v),{ref:trigger,className:"mh-film","aria-expanded":open,"aria-controls":"mh-film-panel"})
     ]});
 }
