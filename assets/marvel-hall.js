@@ -1,0 +1,557 @@
+// Metres. The screen lies in the XY plane, +Z points towards the back row.
+const {sin, cos, abs, min, max, hypot, PI} = Math
+const clamp = (n, lo, hi) => max(lo, min(n, hi))
+const slope = .105, screenWidth = 12.2, screenTop = 8.32
+const rows = [5, 6.9, 8.8, 10.7, 12.6]
+const sides = [-1, 1]
+const spawn = () => ({x:0, z:8.8, zoom:0, yaw:0, tilt:0, facing:0, step:0, gait:0})
+
+// Minkowski expansion by the walker's radius. Resolve each axis separately
+// so the walker slides along a row, including on low frame rate devices.
+export function walk(p, dx, dz) {
+  const blocked = (x,z) => abs(x) > .72 && abs(x) < 5.86 &&
+    rows.some(row => abs(z-row) < .76)
+  const steps = max(1, Math.ceil(hypot(dx,dz)/.08))
+  let distance = 0
+  for (let i=0; i<steps; i++) {
+    const x = clamp(p.x+dx/steps,-6.65,6.65)
+    const z = clamp(p.z+dz/steps,1.15,15.7)
+    const ox = p.x, oz = p.z
+    if (!blocked(x,p.z)) p.x=x
+    if (!blocked(p.x,z)) p.z=z
+    distance += hypot(p.x-ox,p.z-oz)
+  }
+  return distance
+}
+
+// Interleaved position and baked colour. Static furnishings form one batch.
+function mesh() {
+  const data = []
+  function quad(a,b,c,d,color,light=1) {
+    const r=(color>>16 & 255)*light/255, g=(color>>8 & 255)*light/255, blue=(color&255)*light/255
+    for (const v of [a,b,c,a,c,d]) data.push(v[0],v[1],v[2],r,g,blue,color===-1?0:1)
+  }
+  function box(x,y,z,w,h,d,color) {
+    const l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,n=z-d/2,f=z+d/2
+    quad([l,b,f],[r,b,f],[r,t,f],[l,t,f],color,.78)
+    quad([r,b,n],[l,b,n],[l,t,n],[r,t,n],color)
+    quad([l,t,n],[r,t,n],[r,t,f],[l,t,f],color,1.24)
+    quad([l,b,n],[r,b,n],[r,b,f],[l,b,f],color,.56)
+    for(const u of [l,r]) quad([u,b,n],[u,b,f],[u,t,f],[u,t,n],color,.85)
+  }
+  // Join elliptical cross-sections, optionally squared for upholstery.
+  function form(x,y,z,profile,color,power=1,segments=12,place=(x,y,z)=>[x,y,z]) {
+    const curve = t => Math.sign(t)*abs(t)**power
+    let prev
+    for(const [height,rx,rz,offset=0] of profile) {
+      const ring=[]
+      for(let i=0;i<=segments;i++){
+        const a=i*2*PI/segments
+        ring.push(place(x+curve(cos(a))*rx,y+height,z+offset+curve(sin(a))*rz))
+        if(prev && i) {
+          const rise=height-prev.height
+          const bevel=(prev.radius-rx)/max(.001,rise)
+          const light=.79+.18*cos(a+.6)+clamp(bevel,-.42,.58)
+          quad(prev[i-1],prev[i],ring[i],ring[i-1],color,light)
+        }
+      }
+      ring.height=height
+      ring.radius=rx
+      prev=ring
+    }
+  }
+  return {data,quad,box,form}
+}
+
+function hall() {
+  const {data,quad,box,form}=mesh()
+  const strip=(x,w,start,end,color,h=.008)=>{
+    const pt=(u,z)=>[x+u*w/2,slope*z+h,z]
+    quad(pt(-1,start),pt(1,start),pt(1,end),pt(-1,end),color)
+  }
+  strip(0,15,-1,19,0x30171a,0)
+  strip(0,1.93,1,17,0x341017)
+  box(0,9.35,9,15,.2,19,0x130f11)
+  box(0,5,18.5,15,10,.2,0x372223)
+  box(0,4.6,-.4,15,9.6,.1,0x1b1011)
+  // Timber acoustic fins, brass sconces and recessed ceiling lights.
+  for(let i=0;i<8;i++) {
+    const z=1.15+i*2.3
+    box(0,9.15,z,14.8,.16,2.26,0x1a1313)
+    for(const s of sides) {
+      box(s*7.36,4.6,z,.25,9.6,2.3,0x271512)
+      box(s*7.18,1.15,z,.18,2.3,2.28,0x281719)
+      for(let j=-6;j<=6;j++){
+        const u=z+j*.17
+        box(s*7.18,5.5,u,.12,6.98,.136,0x683523)
+      }
+      box(s*7.08,5.5,z,.14,7.04,.19,0x331d17)
+      box(s*6.99,4.9,z,.05,1.45,.16,0xb5723b)
+      box(s*6.95,4.9,z,.05,1.25,.11,0xffdf97)
+      box(s*7.08,2.02,z,.09,.036,2.3,0xa06239)
+      box(s*7.09,8.92,z,.085,.062,2.3,0xffd087)
+      box(s*6.98,slope*z+.15,z,.09,.036,2.24,0xffbb67)
+      for(const x of [2.3,5.6]){
+        form(s*x,9.04,z,[[0,0,0],[0,.15,.15],[.045,.17,.17]],0x73533c)
+        form(s*x,9.03,z,[[0,0,0],[0,.11,.11]],0xffedae)
+      }
+    }
+  }
+  for(const s of sides) {
+    box(s*3.6,3.5,18.2,2.5,3.2,.3,0x160e11)
+    box(s*3.6,5.38,18.14,.68,.23,.04,0x7aca93)
+    for(const x of [.94,5.64]) {
+      strip(s*x,.072,1,17,0x120d0e,.014)
+      strip(s*x,.018,1,17,0xe8a657,.017)
+    }
+    for(let i=0;i<6;i++) box(s*(6.34+i*.14),4.5,-.11,.10,8.8,.22,0x9e5733)
+  }
+  const w=screenWidth/2, h=screenTop-9*w/8, mid=(screenTop+h)/2
+  box(0,mid,-.16,screenWidth+.52,screenTop-h+.52,.24,0x0b0808)
+  for(const s of sides) {
+    box(s*(w+.24),mid,-.02,.045,screenTop-h+.52,.036,0xffcd80)
+    box(0,mid+s*((screenTop-h)/2+.24),-.02,screenWidth+.52,.045,.036,0xffcd80)
+  }
+  box(0,.45,.26,13.9,.86,.86,0x281619)
+  box(0,.81,.7,13.85,.036,.03,0xffbb62)
+  // A depth-writing transparent opening exposes the real DOM player below.
+  quad([-w,h,0],[w,h,0],[w,screenTop,0],[-w,screenTop,0],-1)
+  for (const z of rows) for (const s of sides) {
+    const y=z*slope
+    for(let i=0;i<5;i++) {
+      const x=s*(1.5+.9*i)
+      strip(x,.895,z-.5,z+.49,0x110b0d,.012)
+      box(x,y+.21,z,.59,.4,.58,0x191214)
+      // Upholstered seat with a moulded dark back, inset pad and shared armrests.
+      form(x,y,z-.06,[[.29,.31,.33],[.4,.37,.39],[.49,.36,.38],[.54,.28,.31],[.54,0,0]],0xa71423,.38)
+      form(x,y,z+.23,[[.21,.33,.09],[1.04,.383,.12,.1],[1.19,.35,.12,.106],[1.24,.295,.08,.11],[1.24,0,0,.11]],0x331a1c,.36)
+      form(x,y,z+.14,[[.51,.34,.094],[1.11,.374,.135,.109],[1.26,.36,.125,.128],[1.32,.304,.082,.14],[1.33,0,0,.14]],0x981522,.38)
+      form(x,y,z+.37,[[.36,.325,.025],[1.08,.34,.037,.076],[1.17,.314,.026,.08],[1.18,0,0,.08]],0x271d1c,.35,8)
+      for(const side of i===4?sides:[-s]) {
+        const u=x+side*.45
+        box(u,y+.36,z,.155,.59,.8,0x211819)
+        box(u,y+.66,z,.17,.022,.82,0xbc8241)
+        box(u,y+.70,z,.18,.066,.84,0x342528)
+        form(u,y+.737,z-.28,[[0,.076,.076],[.012,.072,.072],[.012,.058,.058]],0xedbf77,1,10)
+        form(u,y+.74,z-.28,[[0,0,0],[0,.062,.062]],0x080607,1,10)
+      }
+      if(!i)box(x-s*.536,y+.25,z,.015,.036,.48,0xffcd7b)
+    }
+  }
+  return new Float32Array(data)
+}
+
+function person(p) {
+  const {data,form}=mesh()
+  const c=cos(p.facing),s=sin(p.facing), bob=-.035*p.gait*abs(sin(p.step))
+  function part(x,y,z,rings,color,angle=0) {
+    form(0,0,0,rings,color,1,10,(u,v,w)=>{
+      const a=x+u,b=z+w*cos(angle)+v*sin(angle)
+      return [p.x+c*a-s*b,p.z*slope+y+v*cos(angle)-w*sin(angle),p.z+s*a+c*b]
+    })
+  }
+  const skin=0xc48667, jacket=0xa2232a, denim=0x29262d
+  const top=1.44+bob
+  part(0,top,0,[[-.57,.18,.126],[-.49,.196,.138],[-.36,.174,.13],[-.09,.24,.145],[-.025,.214,.115],[.025,.095,.09]],jacket)
+  part(0,top,0,[[-.57,.19,.135],[-.51,.2,.144]],0x21181e)
+  part(0,top,0,[[0,.074,.074],[.13,.073,.069]],skin)
+  part(0,top,0,[[.06,.06,.07,-.05],[.14,.105,.115,-.023],[.24,.106,.119],[.29,.08,.1],[.31,0,0]],skin)
+  part(0,top,0,[[.113,.08,.06,.046],[.216,.121,.126,.01],[.28,.118,.135,-.008],[.326,.078,.1],[.344,0,0]],0x231b1a)
+  part(0,top,0,[[-.18,.12,.065,.134],[-.1,.168,.085,.12],[.034,.14,.125,.045],[.045,.09,.11,.045]],0x38161b)
+  part(0,top,0,[[-.28,.213,.144],[-.235,.22,.151]],0xf4dbb1)
+  for(const side of sides) {
+    part(.043*side,top+.174,-.124,[[-.009,0,0],[0,.014,.009],[.009,0,0]],0x291d20)
+    // Triangle wave for a planted foot, smooth return with toe clearance.
+    // Solve the two leg segments from hip to target ankle on the ramp.
+    const stride=side*Math.asin(sin(p.step))/4.45*p.gait
+    const fz=-stride
+    const foot=.049+slope*c*fz+.135*max(0,side*cos(p.step))*p.gait
+    const hip=.916+bob
+    const reach=hip-foot-.086
+    const bend=Math.acos(clamp(hypot(stride,reach)/.844,0,1))
+    const a=Math.atan2(stride,reach)+bend
+    const knee=a-2*bend
+    part(side*.1,hip,0,[[-.458,.071,.07],[-.19,.092,.094],[0,.098,.102],[.04,.08,.08]],denim,a)
+    const kz=-.422*sin(a), ky=hip-.422*cos(a)
+    part(side*.1,ky,kz,[[-.43,.05,.05],[-.21,.069,.071],[0,.074,.074],[.046,.067,.066]],0x353039,knee)
+    part(side*.1,foot,fz,[[-.03,.072,.14,-.04],[.014,.075,.145,-.04],[.02,0,0]],0xc9d1de)
+    part(side*.1,foot,fz,[[.012,.072,.14,-.04],[.073,.065,.106,-.023],[.105,.052,.06]],0x182133)
+    const arm=-stride*1.05, elbow=arm+.23
+    part(side*.243,top-.06,0,[[-.31,.068,.068],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
+    part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
+    const ey=top-.06-.29*cos(arm), ez=-.29*sin(arm)
+    part(side*.245,ey,ez,[[-.264,.051,.052],[0,.069,.07]],jacket,elbow)
+    part(side*.245,ey-.25*cos(elbow),ez-.25*sin(elbow),[[-.139,0,0],[-.11,.033,.046],[0,.043,.041]],skin,elbow)
+  }
+  return new Float32Array(data)
+}
+
+function renderer(gl) {
+  const program=gl.createProgram()
+  function shader(type,source) {
+    const sh=gl.createShader(type)
+    gl.shaderSource(sh,source)
+    gl.compileShader(sh)
+    gl.attachShader(program,sh)
+    gl.deleteShader(sh)
+  }
+  shader(gl.VERTEX_SHADER,`
+    attribute vec3 point;
+    attribute vec4 color;
+    uniform vec3 eye, right, up, forward;
+    uniform vec2 scale;
+    varying vec4 paint;
+    varying vec3 world;
+    void main(){
+      vec3 d=point-eye;
+      float depth=dot(d,forward);
+      gl_Position=vec4(scale*vec2(dot(d,right),dot(d,up)),depth*1.003-.10,depth);
+      paint=color;
+      world=point;
+    }`)
+  shader(gl.FRAGMENT_SHADER,`
+    precision mediump float;
+    varying vec4 paint;
+    varying vec3 world;
+    uniform vec2 walker, viewport;
+    uniform float dim;
+    void main(){
+      vec3 light=paint.rgb;
+      float y=world.y-world.z*.105;
+      float x=abs(world.x);
+      float edge=abs(x-.94);
+      float rail=abs(fract(world.z/2.3)-.5)*2.3;
+      if(y<.03){
+        light+=vec3(.35,.114,.05)*exp(-edge*6.)*smoothstep(1.,2.,world.z);
+        light*=.96+.04*sin(world.x*88.)*cos(world.z*85.);
+        float row=clamp(floor((world.z-5.)/1.9+.5),0.,4.);
+        vec2 gap=vec2(max(0.,abs(x-3.3)-2.18),world.z-5.-1.9*row);
+        light*=1.-.78/(1.+dot(gap,gap)*2.7);
+        light*=1.-.72*exp(-length((world.xz-walker)*vec2(3.,2.)));
+      }
+      if(x>6.7)light+=vec3(.65,.39,.18)*exp(-rail*3.-max(0.,abs(world.y-4.9)-.65)*1.9);
+      if(y>.03 && y<1.38)light*=.66+.34*smoothstep(.15,1.34,y);
+      light+=vec3(.12,.068,.039)*exp(-abs(world.z)*.52);
+      light+=vec3(.18,.09,.043)*exp(-abs(x-6.94)*2.)*smoothstep(7.,9.,world.y);
+      light*=1.-.16*smoothstep(.6,1.4,length(gl_FragCoord.xy/viewport*2.-1.));
+      gl_FragColor=vec4(light*dim*paint.a,paint.a);
+    }`)
+  gl.linkProgram(program)
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) {
+    gl.deleteProgram(program)
+    throw Error('Không thể khởi tạo shader')
+  }
+  gl.useProgram(program)
+  gl.enable(gl.DEPTH_TEST)
+  const uniforms={}
+  for(const name of ['eye','right','up','forward','scale','walker','viewport','dim']) uniforms[name]=gl.getUniformLocation(program,name)
+  const pos=gl.getAttribLocation(program,'point'),color=gl.getAttribLocation(program,'color')
+  gl.enableVertexAttribArray(pos)
+  gl.enableVertexAttribArray(color)
+  const room=gl.createBuffer(),avatar=gl.createBuffer(),geometry=hall()
+  gl.bindBuffer(gl.ARRAY_BUFFER,room)
+  gl.bufferData(gl.ARRAY_BUFFER,geometry,gl.STATIC_DRAW)
+  function draw(n) {
+    gl.vertexAttribPointer(pos,3,gl.FLOAT,false,28,0)
+    gl.vertexAttribPointer(color,4,gl.FLOAT,false,28,12)
+    gl.drawArrays(gl.TRIANGLES,0,n/7)
+  }
+  return {
+    frame(p,cam,dim) {
+      gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+      for(const name of ['eye','right','up','forward']) gl.uniform3fv(uniforms[name],cam[name])
+      gl.uniform2f(uniforms.scale,2*cam.f/cam.width,2*cam.f/cam.height)
+      gl.uniform2f(uniforms.walker,p.x,p.z)
+      gl.uniform2f(uniforms.viewport,gl.drawingBufferWidth,gl.drawingBufferHeight)
+      gl.uniform1f(uniforms.dim,dim)
+      gl.bindBuffer(gl.ARRAY_BUFFER,room)
+      draw(geometry.length)
+      const body=person(p)
+      gl.bindBuffer(gl.ARRAY_BUFFER,avatar)
+      gl.bufferData(gl.ARRAY_BUFFER,body,gl.DYNAMIC_DRAW)
+      draw(body.length)
+    },
+    dispose() {
+      gl.deleteBuffer(room)
+      gl.deleteBuffer(avatar)
+      gl.useProgram(null)
+      gl.deleteProgram(program)
+    }
+  }
+}
+
+function camera(p,width,height) {
+  const s=sin(p.yaw),c=cos(p.yaw)
+  // Shorten the boom at a wall, looking down to keep the walker in frame.
+  const distance=min(6.3-3.2*p.zoom, (6.96+Math.sign(s)*p.x)/max(.001,abs(s)),
+    (c>0 ? 17.94-p.z : p.z-.35)/max(.001,abs(c)))
+  // Zoom towards the screen, tilting up from a walking shot to a seated view.
+  // On a high orbit, lift the eye instead of losing the avatar below the frame.
+  const lift=max(0,p.tilt)
+  const zoom=max(0,p.zoom)
+  const f=min(height*(1.06+.14*zoom),width*(1.08-.19*zoom))
+  const rise=3.48-1.12*p.zoom+lift*3.6
+  const angle=Math.atan2(rise,distance)-.392-.32*zoom+p.tilt-.38*lift
+  const cp=cos(angle),sp=sin(angle)
+  return {width,height,f,eye:[p.x-s*distance,p.z*slope+rise,p.z+c*distance],
+    right:[c,0,s],up:[s*sp,cp,-c*sp],forward:[s*cp,-sp,-c*cp]}
+}
+
+// CSS and GL use the same camera. The DOM plane retains audio, origin,
+// permissions and iframe/video identity even when behind the camera.
+function project(screen,{eye,right,up,forward,f}) {
+  const unit=screenWidth/960
+  const column=(x,y,z)=>{
+    const dot=v=>v[0]*x+v[1]*y+v[2]*z
+    return [f*dot(right),-f*dot(up),0,dot(forward)]
+  }
+  const matrix=[...column(unit,0,0),...column(0,-unit,0),0,0,1,0,
+    ...column(-screenWidth/2-eye[0],screenTop-eye[1],-eye[2])]
+  screen.style.transform='matrix3d('+matrix.join(',')+')'
+}
+
+export function startHall(canvas,screen,stick,fail) {
+  // Avoid paying for multisampling on dense displays and smaller devices.
+  const antialias=navigator.hardwareConcurrency>=8 && devicePixelRatio<=1
+  const gl=canvas.getContext('webgl',{alpha:true,antialias})
+  canvas.dataset.renderer=gl?'WebGL':'CPU'
+  let gpu
+  try { gpu=gl ? renderer(gl) : softwareHall(canvas) }
+  catch (error) {
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    throw error
+  }
+  const p=spawn(),keys=new Set(),events=new AbortController()
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  let request=0,last=0,quality=min(devicePixelRatio,1.5),slow=0
+  let suspended=false,disposed=false,dim=1,drag,joystick,jx=0,jy=0
+  const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal})
+  const schedule=()=>{
+    if(!request&&!disposed&&!suspended&&!document.hidden) request=requestAnimationFrame(frame)
+  }
+  function frame(now) {
+    request=0
+    if(disposed||suspended||document.hidden)return
+    try {
+      const dt=min(.085,last?(now-last)/1000:.016)
+      last=now
+      slow=dt>.038 ? slow+1 : max(0,slow-1)
+      if(slow===6){ quality=max(.6,quality*.72); slow=0 }
+      const x=+keys.has('KeyD')-keys.has('KeyA')+jx
+      const z=+keys.has('KeyS')-keys.has('KeyW')+jy
+      const speed=dt*2.45/max(1,hypot(x,z))
+      const dx=(x*cos(p.yaw)-z*sin(p.yaw))*speed
+      const dz=(x*sin(p.yaw)+z*cos(p.yaw))*speed
+      const distance=walk(p,dx,dz)
+      if(x||z) {
+        const turn=Math.atan2(dx,-dz)-p.facing
+        p.facing+=Math.atan2(sin(turn),cos(turn))*(reduced?1:min(1,dt*15))
+      }
+      p.step+=distance*4.45
+      p.gait=clamp(p.gait+(distance?1:-1)*dt*9,0,1)
+      const width=canvas.clientWidth,height=canvas.clientHeight
+      if(!width||!height)return
+      // Restore a crisp still frame when input and the walk cycle stop.
+      const moving=distance||p.gait||drag?.moved
+      const scale=min(moving ? quality : max(quality,antialias?1:1.35),
+        Math.sqrt((gl?1800000:moving?280000:1150000)/(width*height)))
+      const w=Math.round(width*scale),h=Math.round(height*scale)
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+      const cam=camera(p,width,height)
+      project(screen,cam)
+      gpu.frame(p,cam,dim)
+      if(distance||p.gait) schedule()
+      else last=0
+    } catch {fail()}
+  }
+  function release() {
+    keys.clear()
+    drag=joystick=null
+    jx=jy=0
+    stick.firstElementChild.style.transform=''
+    last=0
+    schedule()
+  }
+  on(window,'keydown',e=>{
+    if(suspended||e.ctrlKey||e.altKey||e.metaKey||!/^Key[WASD]$/.test(e.code)
+       ||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return
+    e.preventDefault()
+    keys.add(e.code)
+    schedule()
+  })
+  on(window,'keyup',e=>{keys.delete(e.code);schedule()})
+  on(window,'blur',release)
+  on(document,'visibilitychange',release)
+  on(document,'focusin',e=>{if(e.target.matches('input,textarea,select'))release()})
+  function steer(e) {
+    const r=stick.getBoundingClientRect()
+    const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+    const radius=r.width*.32,div=max(radius,hypot(x,y))
+    jx=x/div;jy=y/div
+    stick.firstElementChild.style.transform='translate('+jx*radius+'px,'+jy*radius+'px)'
+    schedule()
+  }
+  on(stick,'pointerdown',e=>{stick.setPointerCapture(e.pointerId);joystick=e.pointerId;steer(e)})
+  on(stick,'pointermove',e=>{if(e.pointerId===joystick)steer(e)})
+  on(stick,'lostpointercapture',e=>{
+    if(e.pointerId!==joystick)return
+    joystick=null;jx=jy=0;stick.firstElementChild.style.transform='';schedule()
+  })
+  on(canvas.parentElement,'pointerdown',e=>{
+    if(suspended||e.button!==0)return
+    if(e.target.closest('button,input,select,.mh-stick'))return
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
+  })
+  on(canvas.parentElement,'pointermove',e=>{
+    if(drag?.id!==e.pointerId)return
+    if(!drag.moved){
+      if(hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return
+      canvas.parentElement.setPointerCapture(e.pointerId)
+      drag.moved=true
+    }
+    p.yaw-=(e.clientX-drag.x)*.006
+    p.tilt=clamp(p.tilt-(e.clientY-drag.y)*.003,-.38,.86)
+    drag.x=e.clientX;drag.y=e.clientY
+    schedule()
+  })
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+    on(window,event,e=>{if(e.pointerId===drag?.id){drag=null;schedule()}})
+  }
+  on(canvas.parentElement,'wheel',e=>{
+    if(suspended||e.ctrlKey||e.metaKey)return
+    e.preventDefault()
+    p.zoom=clamp(p.zoom-e.deltaY*(e.deltaMode ? .045 : .0015),-.55,1)
+    schedule()
+  })
+  on(canvas,'webglcontextlost',e=>{e.preventDefault();fail()})
+  const resize=new ResizeObserver(schedule)
+  resize.observe(canvas)
+  schedule()
+  return {
+    cycle(){p.zoom=p.zoom>.5?-.55:p.zoom<0?0:1;schedule()},
+    reset(){Object.assign(p,spawn());release()},
+    update(focus,light){suspended=focus;dim=light;if(focus)release();else schedule()},
+    dispose(){
+      disposed=true
+      cancelAnimationFrame(request)
+      resize.disconnect()
+      events.abort()
+      gpu.dispose()
+      gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    }
+  }
+}
+
+// For desktops without WebGL, rasterize the same world coordinates when WebGL is unavailable.
+function softwareHall(canvas) {
+  const ctx=canvas.getContext('2d'), room=hall()
+  let image, depth, width, height
+  function triangle(a,b,c,r,g,blue,alpha) {
+    if(a[1]>b[1]) [a,b]=[b,a]
+    if(b[1]>c[1]) [b,c]=[c,b]
+    if(a[1]>b[1]) [a,b]=[b,a]
+    const stop=min(height,Math.ceil(c[1]))
+    const bytes=image.data
+    for(let y=max(0,Math.ceil(a[1]));y<stop;y++){
+      const lo=y<b[1]?a:b, hi=y<b[1]?b:c
+      const t=(y-a[1])/(c[1]-a[1]),u=(y-lo[1])/(hi[1]-lo[1])
+      let x0=a[0]+t*(c[0]-a[0]),x1=lo[0]+u*(hi[0]-lo[0])
+      let d0=a[2]+t*(c[2]-a[2]),d1=lo[2]+u*(hi[2]-lo[2])
+      if(x1<x0){[x1,x0]=[x0,x1];[d1,d0]=[d0,d1]}
+      const left=max(0,Math.ceil(x0)),right=min(width,Math.ceil(x1))
+      if(left>=right)continue
+      const dd=(d1-d0)/(x1-x0)
+      let d=d0+dd*(left-x0)
+      for(let i=width*y+left,end=width*y+right;i<end;i++,d+=dd) {
+        if(d<=depth[i])continue
+        depth[i]=d
+        const k=4*i
+        bytes[k]=r;bytes[k+1]=g;bytes[k+2]=blue;bytes[k+3]=alpha
+      }
+    }
+  }
+  function draw(data,cam,dim){
+    const {right,up,forward,eye}=cam
+    const f=cam.f*width/cam.width
+    for(let i=0;i<data.length;i+=21){
+      const points=[]
+      let z=0
+      for(let j=i;j<i+21;j+=7){
+        z+=data[j+2]
+        const a=data[j]-eye[0],b=data[j+1]-eye[1],c=data[j+2]-eye[2]
+        points.push([a*right[0]+c*right[2],a*up[0]+b*up[1]+c*up[2],a*forward[0]+b*forward[1]+c*forward[2]])
+      }
+      const poly=[]
+      const near=.05
+      for(let j=0;j<3;j++){
+        const a=points[j],b=points[(j+1)%3]
+        if(a[2]>=near)poly.push(a)
+        if((a[2]>=near)!==(b[2]>=near)){
+          const u=(near-a[2])/(b[2]-a[2])
+          poly.push([a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1]),near])
+        }
+      }
+      if(poly.length<3)continue
+      for(const v of poly){
+        v[2]=1/v[2]
+        v[0]=width/2+f*v[0]*v[2]
+        v[1]=height/2-f*v[1]*v[2]
+      }
+      const light=Math.exp(-abs(z/3)*.52)
+      for(let k=2;k<poly.length;k++)triangle(poly[0],poly[k-1],poly[k],
+        (data[i+3]+light*.12)*255*dim,(data[i+4]+light*.068)*255*dim,
+        (data[i+5]+light*.039)*255*dim,255*data[i+6])
+    }
+  }
+  // Reconstruct the visible surface from reciprocal depth. Light only the
+  // finished image, so the lamps cannot bleed onto the player or the avatar.
+  function illuminate(p,cam,dim) {
+    const {eye,forward,right,up}=cam, bytes=image.data
+    const inv=cam.width/(cam.f*width)
+    for(let v=0,i=0;v<height;v++){
+      const dy=(height/2-v)*inv
+      const rx=forward[0]+up[0]*dy,ry=forward[1]+up[1]*dy,rz=forward[2]+up[2]*dy
+      for(let u=0;u<width;u++,i++){
+        const k=i*4
+        if(!bytes[k+3])continue
+        const d=1/depth[i], dx=(u-width/2)*inv
+        const x=eye[0]+d*(rx+dx*right[0]), z=eye[2]+d*(rz+dx*right[2])
+        const y=eye[1]+d*ry,h=y-z*slope
+        let gain=1,warm=0
+        if(abs(x)>6.7){
+          const edge=z-2.3*(Math.floor(z/2.3)+.5)
+          const lamp=max(0,abs(y-4.9)-.6)
+          warm=155/(1+edge*edge*15+lamp*lamp*8)+70/(1+(9-y)**2*6)
+        }else if(h<.035){
+          const row=clamp(Math.round((z-5)/1.9),0,4)
+          const gap=max(0,abs(abs(x)-3.3)-2.18)
+          gain-=.78/(1+(gap*gap+(z-5-1.9*row)**2)*2.7)
+          gain*=1-.85/(1+24*(x-p.x)**2+14*(z-p.z)**2)
+          warm=86/(1+100*(abs(x)-.94)**2)
+        }else if(h<1.38) gain=.65+.35*h/1.38
+        gain*=1-.12*((u/width-.5)**2+(v/height-.5)**2)*3
+        warm*=dim
+        bytes[k]=gain*(bytes[k]+warm)
+        bytes[k+1]=gain*(bytes[k+1]+warm*.5)
+        bytes[k+2]=gain*(bytes[k+2]+warm*.2)
+      }
+    }
+  }
+  return {
+    frame(p,cam,dim){
+      if(width!==canvas.width||height!==canvas.height){
+        width=canvas.width;height=canvas.height
+        image=ctx.createImageData(width,height)
+        depth=new Float32Array(width*height)
+      }
+      depth.fill(0)
+      image.data.fill(0)
+      draw(room,cam,dim)
+      draw(person(p),cam,dim)
+      illuminate(p,cam,dim)
+      ctx.putImageData(image,0,0)
+    },
+    dispose(){image=depth=null}
+  }
+}

@@ -28,3 +28,13 @@ npm install --no-save playwright-core
 ## Nguyên tắc báo cáo trung thực
 - Các bài test phân biệt rõ `FIRST_ATTEMPT_PASS` với `SLOW_CONNECTING` / `FAIL_NO_STREAM` (không gộp kết nối chậm/phải retry thành PASS tuyệt đối).
 - Luồng `getDisplayMedia` trong test tự động dùng `canvas.captureStream(20)` + `AudioContext` (440Hz) qua `RTCPeerConnection` + Supabase Realtime thật; hộp thoại chọn tab OS thật và âm thanh loa vật lý phải kiểm thử thủ công.
+
+## Rạp Marvel WebGL trên Linux
+
+Dùng Node.js 22.7+ và Chromium có WebGL. Từ thư mục gốc, chạy `python3 -m http.server 5173 --bind 127.0.0.1`, sau đó chạy trong terminal khác
+
+```sh
+node tests/marvel-hall-qa.mjs
+```
+
+Đặt `CHROME_PATH` nếu Chromium nằm ngoài `/usr/bin/chromium`. Bài này kiểm tra va chạm, tải lại khi lỗi, điều khiển chuột/bàn phím và cảm ứng, đổi ghế, giải phóng WebGL và chuyển sang T1. Bài chạy trong phiên riêng, chặn kết nối Supabase và dùng danh mục tích hợp. Để kiểm tra truyền video giữa các máy, chạy thêm bộ Watch Party với quyền mạng phù hợp.

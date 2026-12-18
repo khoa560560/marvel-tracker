@@ -1,9 +1,10 @@
 {
-  "version": "2026.12.15-t1clean.1",
+  "version": "2026.12.18-marvelhall.2",
   "assets": [
     "index.html",
     "manifest.webmanifest",
     "assets/index-LiveTmdb2.js",
+    "assets/marvel-hall.js",
     "assets/index-D_ZjDGD4.css"
   ]
 }

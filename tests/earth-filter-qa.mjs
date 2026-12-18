@@ -69,11 +69,10 @@ function startStaticServer() {
 
 function runDataAndUnitTests() {
   const js = fs.readFileSync(path.join(ROOT, 'assets/index-LiveTmdb2.js'), 'utf8');
-  const lines = js.split('\n');
-  const line628 = lines[627];
-  const mStart = line628.indexOf('const M_=');
-  const mEnd = line628.indexOf('function L_()');
-  const M_arr = new Function(line628.slice(mStart, mEnd) + '; return M_;')();
+  const mStart = js.indexOf('const M_=');
+  const mEnd = js.indexOf('function L_()', mStart);
+  assert(mStart >= 0 && mEnd > mStart, 'Built-in catalog block not found');
+  const M_arr = new Function(js.slice(mStart, mEnd) + '; return M_;')();
   assert.equal(M_arr.length, 65, `Expected 65 default titles, got ${M_arr.length}`);
 
   const eStart = js.indexOf('const _EARTH_STORAGE_KEY=');

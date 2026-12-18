@@ -217,7 +217,11 @@ async function runBrowserSuite(browserChoice) {
     await host.locator('button', { hasText: 'Marvel' }).first().click();
     await host.locator('button', { hasText: /Tạo phòng MCU-/i }).first().click();
     await host.waitForTimeout(800);
-    const mvOk = await host.evaluate(() => Boolean(document.querySelector('.mv-stark-panel') && document.querySelectorAll('.mv-seat-leather').length === 50 && document.querySelectorAll('.t1-vip-seat').length === 0));
+    await host.locator('.mh-hall[data-state="ready"] canvas').waitFor();
+    assert.equal(await host.locator('.t1-vip-seat, .mv-seat-leather, .stage-curtain-l, .stage-curtain-r').count(), 0);
+    await host.locator('.mh-tab', { hasText: 'KHÁN GIẢ' }).click();
+    assert.equal(await host.locator('select[aria-label="Đổi ghế"] option').count(), 50);
+    await host.locator('.mh-tab', { hasText: 'PHÁT PHIM' }).click();
     assert.equal(await host.locator('button', { hasText: /^RẠP CHIẾU$/i }).count(), 0, 'Theater tab must be removed in Marvel');
     assert.equal(await host.locator('button', { hasText: /Phóng to/i }).count(), 1, 'Fullscreen button must be visible in Marvel');
     await host.locator('button', { hasText: /Phóng to/i }).click();
@@ -225,7 +229,7 @@ async function runBrowserSuite(browserChoice) {
     assert(await host.locator('button', { hasText: /Thoát toàn màn hình/i }).isVisible(), 'Exit fullscreen button must appear in focus mode');
     await host.locator('button', { hasText: /Thoát toàn màn hình/i }).click();
     await host.waitForTimeout(200);
-    assert(mvOk, 'Marvel Cinema regression failed');
+    await host.locator('.mh-hall[data-focus="false"] canvas').waitFor();
     assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors.join('; ')}`);
     console.log(`[PASS] Marvel Regression & 0 Page Errors (${browserChoice} ${browser.version()})`);
   } finally {
