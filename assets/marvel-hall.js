@@ -62,23 +62,37 @@ export function walk(p, dx, dz) {
 // Interleaved position and baked colour. Static furnishings form one batch.
 function mesh() {
   const data = []
-  function quad(a,b,c,d,color,light=1) {
-    const r=(color>>16 & 255)*light/255, g=(color>>8 & 255)*light/255, blue=(color&255)*light/255
-    for (const v of [a,b,c,a,c,d]) data.push(v[0],v[1],v[2],r,g,blue,color===-1?0:1)
+  // The fourth colour component is a material selector; zero is the screen cutout.
+  // Optional per-corner lighting softens curved surfaces without extra draw calls.
+  function quad(a,b,c,d,color,light=1,material=1) {
+    const r=(color>>16 & 255)/255, g=(color>>8 & 255)/255, blue=(color&255)/255
+    const vertices=[a,b,c,d]
+    for (const i of [0,1,2,0,2,3]) {
+      const v=vertices[i], l=Array.isArray(light)?light[i]:light
+      data.push(v[0],v[1],v[2],r*l,g*l,blue*l,color===-1?0:material)
+    }
   }
-  function box(x,y,z,w,h,d,color) {
+  function box(x,y,z,w,h,d,color,material=1) {
     const l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,n=z-d/2,f=z+d/2
-    quad([l,b,f],[r,b,f],[r,t,f],[l,t,f],color,.78)
-    quad([r,b,n],[l,b,n],[l,t,n],[r,t,n],color)
-    quad([l,t,n],[r,t,n],[r,t,f],[l,t,f],color,1.24)
-    quad([l,b,n],[r,b,n],[r,b,f],[l,b,f],color,.56)
-    for(const u of [l,r]) quad([u,b,n],[u,b,f],[u,t,f],[u,t,n],color,.85)
+    quad([l,b,f],[r,b,f],[r,t,f],[l,t,f],color,.78,material)
+    quad([r,b,n],[l,b,n],[l,t,n],[r,t,n],color,1,material)
+    quad([l,t,n],[r,t,n],[r,t,f],[l,t,f],color,1.24,material)
+    quad([l,b,n],[r,b,n],[r,b,f],[l,b,f],color,.56,material)
+    for(const u of [l,r]) quad([u,b,n],[u,b,f],[u,t,f],[u,t,n],color,.85,material)
   }
   // Join elliptical cross-sections, optionally squared for upholstery.
-  function form(x,y,z,profile,color,power=1,segments=12,place=(x,y,z)=>[x,y,z]) {
+  function form(x,y,z,profile,color,power=1,segments=12,place=(x,y,z)=>[x,y,z],material=1,smooth=false) {
     const curve = t => Math.sign(t)*abs(t)**power
     let prev
-    for(const [height,rx,rz,offset=0] of profile) {
+    for(let index=0;index<profile.length;index++) {
+      const [height,rx,rz,offset=0]=profile[index]
+      // Average the surface slope across adjoining rings instead of giving
+      // every horizontal band a separate shade. This preserves soft bevels.
+      const before=profile[max(0,index-1)],after=profile[min(profile.length-1,index+1)]
+      const dr=after[1]-before[1],dh=after[0]-before[0]
+      const vertical=-dr/max(.0001,hypot(dr,dh))
+      const horiz=Math.sqrt(max(0,1-vertical*vertical))
+      const shade=t=>.82+.24*vertical+horiz*(.12*cos(t+.6)+.075*sin(t))
       const ring=[]
       for(let i=0;i<=segments;i++){
         const a=i*2*PI/segments
@@ -87,18 +101,23 @@ function mesh() {
           const rise=height-prev.height
           const bevel=(prev.radius-rx)/max(.001,rise)
           const light=.79+.18*cos(a+.6)+clamp(bevel,-.42,.58)
-          quad(prev[i-1],prev[i],ring[i],ring[i-1],color,light)
+          if(smooth){
+            const b=a-2*PI/segments
+            quad(prev[i-1],prev[i],ring[i],ring[i-1],color,[prev.shade(b),prev.shade(a),shade(a),shade(b)],material)
+          }else quad(prev[i-1],prev[i],ring[i],ring[i-1],color,light,material)
         }
       }
       ring.height=height
       ring.radius=rx
+      ring.shade=shade
       prev=ring
     }
   }
   return {data,quad,box,form}
 }
 
-function hall(solo=false) {
+function hall(solo=false,compact=false) {
+  if(solo)return premiumHall(compact)
   const {data,quad,box,form}=mesh()
   const extra=solo?1.75:0, depth=solo?19.7:19, rear=solo?19.2:18.5
   const wall=(s,x)=>s*(x+extra)
@@ -198,16 +217,150 @@ function hall(solo=false) {
   return new Float32Array(data)
 }
 
+// V3: a purpose-built boutique auditorium. Materials are procedural, the
+// entire room stays in one static buffer, and the DOM screen is unchanged.
+function premiumHall(compact=false) {
+  const {data,quad,box,form}=mesh()
+  const carpet=2, timber=3, leather=4, textile=5, emitter=6
+  const rear=19.2, half=9.25, ceiling=9.35
+  const identity=(x,y,z)=>[x,y,z]
+  const cushion=(x,y,z,rings,color,shape=.48,segments=16,material=leather)=>
+    form(x,y,z,rings,color,shape,compact?min(10,segments):segments,identity,material,true)
+  const ramp=(x,w,start,end,color,material=carpet,h=0)=>{
+    const pt=(sign,z)=>[x+sign*w/2,z*slope+h,z]
+    quad(pt(-1,start),pt(1,start),pt(1,end),pt(-1,end),color,1,material)
+  }
+  // A woven wine-red carpet, central runner and tiered seat platforms.
+  ramp(0,half*2,-.6,rear,0x301820,carpet,-.14)
+  ramp(0,2.02,-.6,rear,0x421d26)
+  ramp(0,half*2,-.6,4.05,0x341923)
+  ramp(0,half*2,13.55,rear,0x341923)
+  for(const s of sides){
+    ramp(s*7.63,3.24,4.05,13.55,0x341923)
+    for(const x of [1.01,5.99]){
+      ramp(s*x,.085,1.1,13.55,0x21171b,1,.019)
+      ramp(s*x,.022,1.1,13.55,0xc99757,emitter,.023)
+    }
+    for(const z of rows){
+      const y=z*slope,start=z-.95,end=z+.95
+      box(s*3.5,y-.13,z,4.94,.26,1.9,0x2c171f,carpet)
+      quad([s*1.02,y+.008,start],[s*5.98,y+.008,start],
+        [s*5.98,y+.008,end],[s*1.02,y+.008,end],0x48232d,1,carpet)
+      box(s*3.5,y-.045,start+.018,4.94,.09,.045,0x21181a)
+      box(s*3.5,y+.013,start+.04,4.91,.025,.028,0x9e663f)
+      // Small aisle-edge step lights rather than luminous strips on every chair.
+      box(s*1.055,y+.045,start+.15,.055,.045,.16,0xf6c382,emitter)
+      box(s*5.945,y+.045,start+.15,.055,.045,.16,0xf6c382,emitter)
+    }
+    for(const z of [14.15,17.72])ramp(s*4.56,7.4,z,z+.028,0x967051,1,.014)
+  }
+  // Black acoustic ceiling, architectural coffers and inset downlights.
+  box(0,ceiling,rear/2,half*2,.25,rear+1,0x151416)
+  box(0,4.6,-.42,half*2,9.6,.2,0x1c171a)
+  box(0,5.0,rear,half*2,10,.2,0x211b1e)
+  for(let i=0;i<8;i++){
+    const z=1.15+2.3*i
+    box(0,9.14,z,15.6,.14,2.19,0x211d21,textile)
+    box(0,9.035,z-1.09,15.7,.075,.13,0x121113)
+    for(const s of sides){
+      box(s*8.36,8.89,z,1.57,.38,2.31,0x211c1c)
+      box(s*7.64,8.69,z,.035,.037,2.29,0xbe8854,emitter)
+      // Alternating walnut ribs and recessed woven acoustic absorbers.
+      box(s*9.07,4.75,z,.25,9.5,2.3,0x2b2323)
+      const low=z*slope+.18, top=8.8, mid=(low+top)/2
+      box(s*8.96,mid,z,.14,top-low,2.23,0x272126,textile)
+      box(s*8.83,mid,z,.16,top-low,1.83,0x443129,timber)
+      for(let j=-4;j<=4;j++){
+        box(s*8.70,mid,z+j*.181,.15,top-low-.10,.075,
+          j%2?0x614333:0x4e382f,timber)
+      }
+      for(const j of [-1,1])box(s*8.63,mid,z+j*.99,.18,top-low,.11,0x292022)
+      box(s*8.56,low+.08,z,.14,.14,2.27,0x322528)
+      box(s*8.49,low+.15,z,.035,.032,2.23,0xbd844a,emitter)
+      const lamp=z*slope+3.34
+      box(s*8.54,lamp,z,.13,1.02,.26,0x8e623d)
+      box(s*8.45,lamp,z,.075,.84,.14,0xf5d2a1,emitter)
+      // Warm recessed lamps are static meshes, not realtime shadow lights.
+      for(const x of [2.65,6.1]){
+        form(s*x,9.015,z,[[0,0,0],[0,.135,.135],[.048,.155,.155]],0x6f5a49,1,12)
+        form(s*x,9.009,z,[[0,0,0],[0,.102,.102]],0xf3d8a6,1,12,identity,emitter)
+      }
+    }
+  }
+  // Premium rear lobby wall: solid flush doors, brass hardware and absorbers.
+  for(const s of sides){
+    const floor=rear*slope,dy=floor+1.45
+    box(s*3.6,dy,rear-.24,2.48,2.94,.24,0x66513c)
+    box(s*3.6,dy,rear-.385,2.30,2.78,.19,0x211b1e,timber)
+    box(s*3.6,dy,rear-.492,.027,2.75,.024,0x0c0c0d)
+    for(const k of sides){
+      box(s*3.6+k*.56,dy,rear-.497,1.00,2.53,.038,0x332829,timber)
+      box(s*3.6+k*.23,dy-.17,rear-.535,.32,.055,.075,0xb49a77)
+    }
+    box(s*3.6,floor+3.12,rear-.41,.67,.20,.07,0x67a681,emitter)
+    for(const x of [1.27,6.1,7.84]){
+      box(s*x,5.72,rear-.16,1.38,6.6,.16,0x30262a,textile)
+      for(let j=-4;j<=4;j++)box(s*x+j*.14,5.72,rear-.29,.066,6.42,.103,0x5a4034,timber)
+    }
+    box(s*3.6,7.12,rear-.18,2.53,1.43,.15,0x35292c,textile)
+    box(s*3.6,7.12,rear-.29,2.23,.035,.051,0x9e7852,emitter)
+    box(s*4.56,floor+.12,rear-.22,8.72,.036,.075,0xbe8e5c,emitter)
+  }
+  // The projection opening remains exactly aligned with the live player.
+  // Matte surround and narrow bronze reveal, without curtains or stage.
+  const {width,top}=screenSize(true), w=width/2, h=top-9*w/8, mid=(top+h)/2
+  box(0,mid,-.22,width+.65,top-h+.68,.32,0x0d0d10)
+  for(const s of sides){
+    box(s*(w+.24),mid,-.025,.06,top-h+.56,.05,0x96734d)
+    box(0,mid+s*((top-h)/2+.25),-.025,width+.54,.052,.05,0x96734d)
+    box(s*7.99,4.66,-.22,1.48,8.9,.30,0x292225,textile)
+    for(let i=0;i<7;i++)box(s*(7.37+i*.195),4.66,-.025,.072,8.65,.12,0x563b30,timber)
+    box(s*7.20,4.66,.025,.03,8.9,.04,0xcb9862,emitter)
+  }
+  box(0,.42,.12,14.4,.68,.34,0x221c20,textile)
+  quad([-w,h,0],[w,h,0],[w,top,0],[-w,top,0],-1)
+  // Generously rounded individual cinema seats. The split cushion/headrest,
+  // contoured back shell and dark piping keep the silhouette readable.
+  for(const z of rows)for(const s of sides){
+    const y=z*slope
+    for(let i=0;i<5;i++){
+      const x=s*(1.5+.9*i)
+      box(x,y+.16,z,.57,.30,.59,0x242024)
+      cushion(x,y,z-.09,[[.27,.28,.30],[.31,.34,.35],[.38,.372,.388],
+        [.46,.37,.38],[.51,.337,.35],[.535,.285,.29],[.54,0,0]],0x78212d)
+      cushion(x,y,z+.22,[[.26,.29,.095],[.48,.35,.10],[.93,.384,.13,.057],
+        [1.16,.38,.13,.105],[1.29,.34,.105,.11],[1.34,.255,.065,.109],[1.34,0,0,.109]],0x302329,.44)
+      cushion(x,y,z+.09,[[.49,.28,.082],[.57,.333,.095],[.91,.351,.112,.07],
+        [1.06,.34,.108,.103],[1.12,.285,.081,.111],[1.13,0,0,.111]],0x922c3b)
+      cushion(x,y,z+.16,[[1.05,.26,.10],[1.10,.333,.125],[1.21,.352,.133,.016],
+        [1.30,.331,.115,.022],[1.35,.26,.069,.028],[1.36,0,0,.028]],0xa13c48)
+      // Rear panel, piping and softly rounded armrests.
+      cushion(x,y,z+.365,[[.33,.28,.025],[.56,.316,.037],[1.02,.33,.043,.067],
+        [1.16,.29,.027,.07],[1.2,.20,.014,.07],[1.20,0,0,.07]],0x32282c,.40,12,textile)
+      for(const side of i===4?sides:[-s]){
+        const u=x+side*.45
+        cushion(u,y,z,[[.10,.053,.31],[.18,.085,.38],[.52,.084,.39],
+          [.61,.092,.405],[.64,.088,.38],[.64,0,0]],0x2c2428,.36,12)
+        cushion(u,y,z-.015,[[.61,.074,.385],[.645,.089,.41],[.685,.086,.405],
+          [.708,.071,.37],[.708,0,0]],0x483338,.38,12)
+        form(u,y+.709,z-.275,[[0,.072,.072],[.009,.072,.072],[.009,.054,.054]],0xc9a778,1,12)
+        form(u,y+.719,z-.275,[[0,0,0],[0,.056,.056]],0x110f11,1,12)
+      }
+    }
+  }
+  return new Float32Array(data)
+}
+
 function person(p) {
   const {data,form}=mesh()
   const c=cos(p.facing),s=sin(p.facing), bob=p.seat ? -.28 : -.035*p.gait*abs(sin(p.step))
   function part(x,y,z,rings,color,angle=0) {
-    form(0,0,0,rings,color,1,10,(u,v,w)=>{
+    form(0,0,0,rings,color,1,p.solo?14:10,(u,v,w)=>{
       const a=x+u,b=z+w*cos(angle)+v*sin(angle)
       return [p.x+c*a-s*b,p.z*slope+y+v*cos(angle)-w*sin(angle),p.z+s*a+c*b]
-    })
+    },p.solo?5:1,p.solo)
   }
-  const skin=0xc48667, jacket=0xa2232a, denim=0x29262d
+  const skin=p.solo?0xc99075:0xc48667, jacket=p.solo?0x783844:0xa2232a, denim=p.solo?0x2c3036:0x29262d
   const top=1.44+bob
   part(0,top,0,[[-.57,.18,.126],[-.49,.196,.138],[-.36,.174,.13],[-.09,.24,.145],[-.025,.214,.115],[.025,.095,.09]],jacket)
   part(0,top,0,[[-.57,.19,.135],[-.51,.2,.144]],0x21181e)
@@ -215,7 +368,11 @@ function person(p) {
   part(0,top,0,[[.06,.06,.07,-.05],[.14,.105,.115,-.023],[.24,.106,.119],[.29,.08,.1],[.31,0,0]],skin)
   part(0,top,0,[[.113,.08,.06,.046],[.216,.121,.126,.01],[.28,.118,.135,-.008],[.326,.078,.1],[.344,0,0]],0x231b1a)
   part(0,top,0,[[-.18,.12,.065,.134],[-.1,.168,.085,.12],[.034,.14,.125,.045],[.045,.09,.11,.045]],0x38161b)
-  part(0,top,0,[[-.28,.213,.144],[-.235,.22,.151]],0xf4dbb1)
+  if(!p.solo)part(0,top,0,[[-.28,.213,.144],[-.235,.22,.151]],0xf4dbb1)
+  else{
+    part(0,top,0,[[-.047,.10,.096,-.01],[.005,.104,.09,-.01]],0x302b2a)
+    part(0,top+.16,-.12,[[-.024,.016,.017],[-.006,.023,.028],[.018,.013,.016]],skin)
+  }
   for(const side of sides) {
     part(.043*side,top+.174,-.124,[[-.009,0,0],[0,.014,.009],[.009,0,0]],0x291d20)
     // Triangle wave for a planted foot, smooth return with toe clearance.
@@ -235,7 +392,7 @@ function person(p) {
     part(side*.1,foot,fz,[[.012,.072,.14,-.04],[.073,.065,.106,-.023],[.105,.052,.06]],0x182133)
     const arm=p.seat ? .18 : -stride*1.05, elbow=p.seat ? 1.42 : arm+.23
     part(side*.243,top-.06,0,[[-.31,.068,.068],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
-    part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
+    if(!p.solo)part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
     const ey=top-.06-.29*cos(arm), ez=-.29*sin(arm)
     part(side*.245,ey,ez,[[-.264,.051,.052],[0,.069,.07]],jacket,elbow)
     part(side*.245,ey-.25*cos(elbow),ez-.25*sin(elbow),[[-.139,0,0],[-.11,.033,.046],[0,.043,.041]],skin,elbow)
@@ -272,12 +429,71 @@ function renderer(gl,solo) {
     varying vec3 world;
     uniform vec2 walker, viewport;
     uniform float dim, wallShift;
+    // A stable, inexpensive world-space weave. No downloaded textures, large
+    // render targets, post-processing or per-frame shadow maps.
+    float grain(vec2 p){
+      vec2 q=fract(p*vec2(.1031,.11369));
+      q+=dot(q,q.yx+19.19);
+      return fract(q.x*q.y);
+    }
     void main(){
+      if(paint.a<.5){gl_FragColor=vec4(0.);return;}
       vec3 light=paint.rgb;
       float y=world.y-world.z*.105;
       float x=abs(world.x);
       float edge=abs(x-.94);
       float rail=abs(fract(world.z/2.3)-.5)*2.3;
+      if(wallShift>1.){
+        float mat=paint.a;
+        float distanceToEye=1./max(gl_FragCoord.w,.001);
+        float detail=1.-smoothstep(6.,22.,distanceToEye);
+        float glow=1./(1.+rail*rail*5.+pow(max(0.,abs(y-3.34)-.34),2.)*2.5);
+        float wall=smoothstep(6.9,8.65,x);
+        if(mat>1.5&&mat<2.5){
+          // Woven pile, subtle mottled colours and contact shading under seating.
+          float fleck=grain(floor(world.xz*104.));
+          float tuft=grain(floor(world.xz*19.));
+          float pattern=(.83+.29*tuft)+detail*(fleck-.5)*.38;
+          light*=pattern;
+          light+=vec3(.030,.014,.014)*detail*fleck;
+          float row=clamp(floor((world.z-5.)/1.9+.5),0.,4.);
+          vec2 gap=vec2(max(0.,abs(x-3.3)-2.15),world.z-5.-1.9*row);
+          light*=1.-.55/(1.+dot(gap,gap)*5.);
+          light*=1.-.63*exp(-length((world.xz-walker)*vec2(3.,2.3)));
+          float aisle=min(abs(x-1.03),abs(x-5.99));
+          light+=vec3(.19,.072,.027)*exp(-aisle*8.)*smoothstep(1.,2.,world.z)*(1.-smoothstep(13.4,14.,world.z));
+        }else if(mat>2.5&&mat<3.5){
+          // Long vertical pores and varying walnut strips.
+          float across=world.x+world.z;
+          float pore=grain(vec2(floor(across*90.),floor(world.y*3.)));
+          float striation=sin(across*64.+sin(world.y*1.8)*.8);
+          light*=.92+.14*pore+.07*striation*detail;
+        }else if(mat>3.5&&mat<4.5){
+          float leather=grain(floor(vec2(world.x+world.z,world.y)*96.));
+          light*=.99+(leather-.5)*.065*detail;
+          light+=vec3(.026,.018,.015)*smoothstep(.70,1.25,y);
+        }else if(mat>4.5&&mat<5.5){
+          float weave=grain(floor(vec2(world.x+world.z,world.y)*72.));
+          light*=.97+.065*weave*detail;
+        }
+        if(mat<5.5){
+          // Baked warm light pools, subdued reflections and soft crevice shadows.
+          light*=.85+.13*smoothstep(.12,1.2,y);
+          light+=vec3(.26,.15,.077)*wall*glow;
+          light+=vec3(.075,.038,.021)*exp(-abs(x-8.4)*1.6)*smoothstep(7.2,9.0,world.y);
+          light+=vec3(.12,.073,.045)*exp(-abs(world.z)*.32);
+          float rearGlow=exp(-abs(world.z-19.0)*2.)*exp(-abs(y-.26)*2.8);
+          light+=vec3(.12,.057,.019)*rearGlow;
+          light+=vec3(.038,.025,.021)*exp(-rail*rail*.85)*smoothstep(.1,2.3,y);
+          light*=.97-.13*smoothstep(.72,1.42,length(gl_FragCoord.xy/viewport*2.-1.));
+          light*=dim;
+        }else{
+          // Low-level illuminated paths remain visible with house lights off.
+          light*=.42+.58*dim;
+        }
+        gl_FragColor=vec4(min(light,vec3(1.)),1.);
+        return;
+      }
       if(y<.03){
         light+=vec3(.35,.114,.05)*exp(-edge*6.)*smoothstep(1.,2.,world.z);
         light*=.96+.04*sin(world.x*88.)*cos(world.z*85.);
@@ -291,7 +507,7 @@ function renderer(gl,solo) {
       light+=vec3(.12,.068,.039)*exp(-abs(world.z)*.52);
       light+=vec3(.18,.09,.043)*exp(-abs(x-6.94-wallShift)*2.)*smoothstep(7.,9.,world.y);
       light*=1.-.16*smoothstep(.6,1.4,length(gl_FragCoord.xy/viewport*2.-1.));
-      gl_FragColor=vec4(light*dim*paint.a,paint.a);
+      gl_FragColor=vec4(light*dim,1.);
     }`)
   gl.linkProgram(program)
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) {
@@ -554,7 +770,7 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
 
 // For desktops without WebGL, rasterize the same world coordinates when WebGL is unavailable.
 function softwareHall(canvas,solo) {
-  const ctx=canvas.getContext('2d'), room=hall(solo)
+  const ctx=canvas.getContext('2d'), room=hall(solo,true)
   let image, depth, width, height
   function triangle(a,b,c,r,g,blue,alpha) {
     if(a[1]>b[1]) [a,b]=[b,a]

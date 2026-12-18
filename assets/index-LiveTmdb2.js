@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.18-marvelhall.7";
+const _APP_VERSION="2026.12.18-marvelhall.8";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1173,7 +1173,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat}){
       setState("error");
     };
     const timeout=setTimeout(fail,12000);
-    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js").then(({startHall})=>{
+    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v=20261218hall8").then(({startHall})=>{
       if(!alive)return;
       scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat);
       if(controls)controls.current=scene.current;

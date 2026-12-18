@@ -42,7 +42,7 @@ async function check(mobile){
     ? r.fulfill({json:{results:[]}}) : r.abort())
   let sockets=0
   await page.routeWebSocket(/supabase/,ws=>{sockets++;ws.close()})
-  if(!mobile) await page.route('**/marvel-hall.js',r=>r.abort(),{times:1})
+  if(!mobile) await page.route('**/marvel-hall.js*',r=>r.abort(),{times:1})
   await page.addInitScript(()=>{
     window.draws=0
     const proto=WebGLRenderingContext.prototype
