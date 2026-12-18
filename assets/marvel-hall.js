@@ -60,6 +60,20 @@ export function walk(p, dx, dz) {
 }
 
 // Interleaved position and baked colour. Static furnishings form one batch.
+const triangleOrder=[0,1,2,0,2,3]
+const ringCache=new Map()
+function ringSamples(segments,power){
+  const key=segments+'|'+power
+  if(!ringCache.has(key)){
+    const curve=t=>power===1?t:Math.sign(t)*abs(t)**power
+    ringCache.set(key,Array.from({length:segments+1},(_,i)=>{
+      const a=i*2*PI/segments
+      return {x:curve(cos(a)),z:curve(sin(a)),shade:.12*cos(a+.6)+.075*sin(a),bevel:.79+.18*cos(a+.6)}
+    }))
+  }
+  return ringCache.get(key)
+}
+
 function mesh(storage=new Float32Array(4096)) {
   let used=0
   const data={push(x,y,z,r,g,b,m){
@@ -75,9 +89,9 @@ function mesh(storage=new Float32Array(4096)) {
   // Optional per-corner lighting softens curved surfaces without extra draw calls.
   function quad(a,b,c,d,color,light=1,material=1) {
     const r=(color>>16 & 255)/255, g=(color>>8 & 255)/255, blue=(color&255)/255
-    const vertices=[a,b,c,d]
-    for (const i of [0,1,2,0,2,3]) {
-      const v=vertices[i], l=Array.isArray(light)?light[i]:light
+    const smooth=Array.isArray(light)
+    for (const i of triangleOrder) {
+      const v=i===0?a:i===1?b:i===2?c:d, l=smooth?light[i]:light
       data.push(v[0],v[1],v[2],r*l,g*l,blue*l,color===-1?0:material)
     }
   }
@@ -91,7 +105,7 @@ function mesh(storage=new Float32Array(4096)) {
   }
   // Join elliptical cross-sections, optionally squared for upholstery.
   function form(x,y,z,profile,color,power=1,segments=12,place=(x,y,z)=>[x,y,z],material=1,smooth=false) {
-    const curve = t => Math.sign(t)*abs(t)**power
+    const samples=ringSamples(segments,power)
     let prev
     for(let index=0;index<profile.length;index++) {
       const [height,rx,rz,offset=0]=profile[index]
@@ -101,18 +115,17 @@ function mesh(storage=new Float32Array(4096)) {
       const dr=after[1]-before[1],dh=after[0]-before[0]
       const vertical=-dr/max(.0001,hypot(dr,dh))
       const horiz=Math.sqrt(max(0,1-vertical*vertical))
-      const shade=t=>.82+.24*vertical+horiz*(.12*cos(t+.6)+.075*sin(t))
+      const shade=i=>.82+.24*vertical+horiz*samples[i].shade
       const ring=[]
       for(let i=0;i<=segments;i++){
-        const a=i*2*PI/segments
-        ring.push(place(x+curve(cos(a))*rx,y+height,z+offset+curve(sin(a))*rz))
+        const sample=samples[i]
+        ring.push(place(x+sample.x*rx,y+height,z+offset+sample.z*rz))
         if(prev && i) {
           const rise=height-prev.height
           const bevel=(prev.radius-rx)/max(.001,rise)
-          const light=.79+.18*cos(a+.6)+clamp(bevel,-.42,.58)
+          const light=sample.bevel+clamp(bevel,-.42,.58)
           if(smooth){
-            const b=a-2*PI/segments
-            quad(prev[i-1],prev[i],ring[i],ring[i-1],color,[prev.shade(b),prev.shade(a),shade(a),shade(b)],material)
+            quad(prev[i-1],prev[i],ring[i],ring[i-1],color,[prev.shade(i-1),prev.shade(i),shade(i),shade(i-1)],material)
           }else quad(prev[i-1],prev[i],ring[i],ring[i-1],color,light,material)
         }
       }
@@ -364,9 +377,10 @@ function person(p,storage) {
   const {finish,form}=mesh(storage)
   const c=cos(p.facing),s=sin(p.facing), bob=p.seat ? -.28 : -.035*p.gait*abs(sin(p.step))
   function part(x,y,z,rings,color,angle=0) {
+    const ac=cos(angle),as=sin(angle)
     form(0,0,0,rings,color,1,p.solo?14:10,(u,v,w)=>{
-      const a=x+u,b=z+w*cos(angle)+v*sin(angle)
-      return [p.x+c*a-s*b,p.z*slope+y+v*cos(angle)-w*sin(angle),p.z+s*a+c*b]
+      const a=x+u,b=z+w*ac+v*as
+      return [p.x+c*a-s*b,p.z*slope+y+v*ac-w*as,p.z+s*a+c*b]
     },p.solo?5:1,p.solo)
   }
   const skin=p.solo?0xc99075:0xc48667, jacket=p.solo?0x783844:0xa2232a, denim=p.solo?0x2c3036:0x29262d
@@ -576,9 +590,9 @@ function renderer(gl,solo) {
       if(nextPose!==pose){
         pose=nextPose
         const body=person(p,bodyFloats)
-        bodyFloats=new Float32Array(body.buffer)
+        if(bodyFloats.buffer!==body.buffer) bodyFloats=new Float32Array(body.buffer)
         const packed=packVertices(body,bodyPacked)
-        bodyPacked=new Uint8Array(packed.buffer)
+        if(bodyPacked?.buffer!==packed.buffer) bodyPacked=new Uint8Array(packed.buffer)
         bodyCount=body.length/7
         if(packed.byteLength>bodyCapacity){
           bodyCapacity=packed.byteLength
@@ -658,7 +672,7 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   // Only the solo desktop movie plane uses Full HD; keep mobile and shared rooms lightweight.
   const hdPlane=matchMedia('(min-width: 761px) and (pointer: fine)')
-  let request=0,last=0,quality=min(devicePixelRatio,1.5),slow=0
+  let request=0,last=0,quality=min(devicePixelRatio,1.5),slow=0,motionUntil=0,restoreTimer=0
   let suspended=false,disposed=false,dim=1,drag,joystick,jx=0,jy=0
   const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal})
   const schedule=()=>{
@@ -703,12 +717,20 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
       p.gait=clamp(p.gait+(distance?1:-1)*dt*9,0,1)
       const width=canvas.clientWidth,height=canvas.clientHeight
       if(!width||!height)return
-      // Restore a crisp still frame when input and the walk cycle stop.
+      // The Full HD DOM video never shares this framebuffer. Keep the original
+      // still-frame quality, but reduce GPU fill and MSAA surfaces while walking.
+      // A short hold avoids reallocating the large framebuffer between quick taps.
       const moving=distance||p.gait||drag?.moved
-      const scale=min(moving ? quality : max(quality,antialias?1:1.35),
-        Math.sqrt((gl?1800000:moving?280000:1150000)/(width*height)))
+      const desktopMotion=Boolean(gl&&p.solo&&hdPlane.matches)
+      if(desktopMotion&&moving)motionUntil=now+240
+      const motionBudget=desktopMotion&&(moving||now<motionUntil)
+      if(restoreTimer){clearTimeout(restoreTimer);restoreTimer=0}
+      if(motionBudget&&!moving)restoreTimer=setTimeout(schedule,max(16,motionUntil-now+8))
+      const pixels=gl?(motionBudget?1050000:1800000):moving?280000:1150000
+      const scale=min(moving||motionBudget ? quality : max(quality,antialias?1:1.35),
+        Math.sqrt(pixels/(width*height)))
       const w=Math.round(width*scale),h=Math.round(height*scale)
-      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+      if(canvas.width!==w)canvas.width=w; if(canvas.height!==h)canvas.height=h
       const cam=camera(p,width,height)
       project(screen,cam,p.solo && hdPlane.matches ? 1920 : 960)
       gpu.frame(p,cam,dim)
@@ -807,6 +829,8 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
     update(focus,light){
       suspended=focus;dim=light
       if(focus){
+        if(restoreTimer){clearTimeout(restoreTimer);restoreTimer=0}
+        motionUntil=0
         release()
         // The projected video remains mounted; the invisible 3D framebuffer
         // does not need to hold a full-resolution colour/depth surface.
@@ -816,6 +840,7 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
     dispose(){
       disposed=true
       cancelAnimationFrame(request)
+      clearTimeout(restoreTimer)
       resize.disconnect()
       events.abort()
       gpu.dispose()
