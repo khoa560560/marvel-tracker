@@ -773,8 +773,8 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
     // Mouse orbit in the solo hall is more deliberate; touch and legacy rooms
     // retain their existing drag response.
     const slowMouse=p.solo&&e.pointerType==='mouse'
-    p.yaw-=(e.clientX-drag.x)*(slowMouse ? .0033 : .006)
-    p.tilt=clamp(p.tilt-(e.clientY-drag.y)*(slowMouse ? .0018 : .003),-.38,.86)
+    p.yaw-=(e.clientX-drag.x)*(slowMouse ? .0015 : .006)
+    p.tilt=clamp(p.tilt-(e.clientY-drag.y)*(slowMouse ? .0008 : .003),-.38,.86)
     drag.x=e.clientX;drag.y=e.clientY
     schedule()
   })
