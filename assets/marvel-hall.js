@@ -60,8 +60,17 @@ export function walk(p, dx, dz) {
 }
 
 // Interleaved position and baked colour. Static furnishings form one batch.
-function mesh() {
-  const data = []
+function mesh(storage=new Float32Array(4096)) {
+  let used=0
+  const data={push(x,y,z,r,g,b,m){
+    if(used+7>storage.length){
+      const grown=new Float32Array(max(storage.length*2,used+7))
+      grown.set(storage);storage=grown
+    }
+    storage[used++]=x;storage[used++]=y;storage[used++]=z
+    storage[used++]=r;storage[used++]=g;storage[used++]=b;storage[used++]=m
+  }}
+  const finish=()=>storage.subarray(0,used)
   // The fourth colour component is a material selector; zero is the screen cutout.
   // Optional per-corner lighting softens curved surfaces without extra draw calls.
   function quad(a,b,c,d,color,light=1,material=1) {
@@ -113,12 +122,12 @@ function mesh() {
       prev=ring
     }
   }
-  return {data,quad,box,form}
+  return {finish,quad,box,form}
 }
 
 function hall(solo=false,compact=false) {
   if(solo)return premiumHall(compact)
-  const {data,quad,box,form}=mesh()
+  const {finish,quad,box,form}=mesh()
   const extra=solo?1.75:0, depth=solo?19.7:19, rear=solo?19.2:18.5
   const wall=(s,x)=>s*(x+extra)
   const strip=(x,w,start,end,color,h=.008)=>{
@@ -214,13 +223,13 @@ function hall(solo=false,compact=false) {
       if(!i)box(x-s*.536,y+.25,z,.015,.036,.48,0xffcd7b)
     }
   }
-  return new Float32Array(data)
+  return finish()
 }
 
 // V3: a purpose-built boutique auditorium. Materials are procedural, the
 // entire room stays in one static buffer, and the DOM screen is unchanged.
 function premiumHall(compact=false) {
-  const {data,quad,box,form}=mesh()
+  const {finish,quad,box,form}=mesh(new Float32Array(compact?1050000:1450000))
   const carpet=2, timber=3, leather=4, textile=5, emitter=6
   const rear=19.2, half=9.25, ceiling=9.35
   const identity=(x,y,z)=>[x,y,z]
@@ -348,11 +357,11 @@ function premiumHall(compact=false) {
       }
     }
   }
-  return new Float32Array(data)
+  return finish()
 }
 
-function person(p) {
-  const {data,form}=mesh()
+function person(p,storage) {
+  const {finish,form}=mesh(storage)
   const c=cos(p.facing),s=sin(p.facing), bob=p.seat ? -.28 : -.035*p.gait*abs(sin(p.step))
   function part(x,y,z,rings,color,angle=0) {
     form(0,0,0,rings,color,1,p.solo?14:10,(u,v,w)=>{
@@ -397,7 +406,22 @@ function person(p) {
     part(side*.245,ey,ez,[[-.264,.051,.052],[0,.069,.07]],jacket,elbow)
     part(side*.245,ey-.25*cos(elbow),ez-.25*sin(elbow),[[-.139,0,0],[-.11,.033,.046],[0,.043,.041]],skin,elbow)
   }
-  return new Float32Array(data)
+  return finish()
+}
+
+// Positions retain full float precision. Baked colours need only 8 bits
+// per channel; the material selector is an exact byte. A static vertex
+// therefore takes 16 bytes rather than 28, with no new texture allocations.
+function packVertices(data,target) {
+  const count=data.length/7,bytes=count*16
+  if(!target||target.byteLength<bytes)target=new Uint8Array(bytes)
+  const floats=new Float32Array(target.buffer,target.byteOffset,target.byteLength/4)
+  for(let i=0,j=0,k=0;i<count;i++,j+=7,k+=16){
+    floats[k/4]=data[j];floats[k/4+1]=data[j+1];floats[k/4+2]=data[j+2]
+    for(let c=0;c<3;c++)target[k+12+c]=Math.round(clamp(data[j+3+c],0,1)*255)
+    target[k+15]=data[j+6]
+  }
+  return target.subarray(0,bytes)
 }
 
 function renderer(gl,solo) {
@@ -420,7 +444,7 @@ function renderer(gl,solo) {
       vec3 d=point-eye;
       float depth=dot(d,forward);
       gl_Position=vec4(scale*vec2(dot(d,right),dot(d,up)),depth*1.003-.10,depth);
-      paint=color;
+      paint=vec4(color.rgb,color.a*255.);
       world=point;
     }`)
   shader(gl.FRAGMENT_SHADER,`
@@ -521,13 +545,19 @@ function renderer(gl,solo) {
   const pos=gl.getAttribLocation(program,'point'),color=gl.getAttribLocation(program,'color')
   gl.enableVertexAttribArray(pos)
   gl.enableVertexAttribArray(color)
-  const room=gl.createBuffer(),avatar=gl.createBuffer(),geometry=hall(solo)
-  gl.bindBuffer(gl.ARRAY_BUFFER,room)
-  gl.bufferData(gl.ARRAY_BUFFER,geometry,gl.STATIC_DRAW)
+  const room=gl.createBuffer(),avatar=gl.createBuffer()
+  // Do not retain the CPU copy of the immutable room after upload.
+  const roomCount=(()=>{
+    const geometry=hall(solo)
+    gl.bindBuffer(gl.ARRAY_BUFFER,room)
+    gl.bufferData(gl.ARRAY_BUFFER,packVertices(geometry),gl.STATIC_DRAW)
+    return geometry.length/7
+  })()
+  let bodyFloats=new Float32Array(65536),bodyPacked,bodyCount=0,bodyCapacity=0,pose=''
   function draw(n) {
-    gl.vertexAttribPointer(pos,3,gl.FLOAT,false,28,0)
-    gl.vertexAttribPointer(color,4,gl.FLOAT,false,28,12)
-    gl.drawArrays(gl.TRIANGLES,0,n/7)
+    gl.vertexAttribPointer(pos,3,gl.FLOAT,false,16,0)
+    gl.vertexAttribPointer(color,4,gl.UNSIGNED_BYTE,true,16,12)
+    gl.drawArrays(gl.TRIANGLES,0,n)
   }
   return {
     frame(p,cam,dim) {
@@ -540,13 +570,26 @@ function renderer(gl,solo) {
       gl.uniform1f(uniforms.dim,dim)
       gl.uniform1f(uniforms.wallShift,solo?1.75:0)
       gl.bindBuffer(gl.ARRAY_BUFFER,room)
-      draw(geometry.length)
-      const body=person(p)
+      draw(roomCount)
       gl.bindBuffer(gl.ARRAY_BUFFER,avatar)
-      gl.bufferData(gl.ARRAY_BUFFER,body,gl.DYNAMIC_DRAW)
-      draw(body.length)
+      const nextPose=[p.x,p.z,p.facing,p.step,p.gait,Boolean(p.seat)].join('|')
+      if(nextPose!==pose){
+        pose=nextPose
+        const body=person(p,bodyFloats)
+        bodyFloats=new Float32Array(body.buffer)
+        const packed=packVertices(body,bodyPacked)
+        bodyPacked=new Uint8Array(packed.buffer)
+        bodyCount=body.length/7
+        if(packed.byteLength>bodyCapacity){
+          bodyCapacity=packed.byteLength
+          gl.bufferData(gl.ARRAY_BUFFER,bodyCapacity,gl.DYNAMIC_DRAW)
+        }
+        gl.bufferSubData(gl.ARRAY_BUFFER,0,packed)
+      }
+      draw(bodyCount)
     },
     dispose() {
+      bodyFloats=bodyPacked=null
       gl.deleteBuffer(room)
       gl.deleteBuffer(avatar)
       gl.useProgram(null)
@@ -756,7 +799,15 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
     cycle(){p.zoom=p.zoom>.5?-.55:p.zoom<0?0:1;schedule()},
     toggleSeat,
     reset(){Object.assign(p,spawn(p.solo));standing=null;onSeat?.('');release()},
-    update(focus,light){suspended=focus;dim=light;if(focus)release();else schedule()},
+    update(focus,light){
+      suspended=focus;dim=light
+      if(focus){
+        release()
+        // The projected video remains mounted; the invisible 3D framebuffer
+        // does not need to hold a full-resolution colour/depth surface.
+        if(p.solo){canvas.width=1;canvas.height=1;gpu.suspend?.()}
+      }else schedule()
+    },
     dispose(){
       disposed=true
       cancelAnimationFrame(request)
@@ -877,6 +928,7 @@ function softwareHall(canvas,solo) {
       illuminate(p,cam,dim)
       ctx.putImageData(image,0,0)
     },
+    suspend(){image=depth=null;width=height=0},
     dispose(){image=depth=null}
   }
 }

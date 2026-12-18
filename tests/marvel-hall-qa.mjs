@@ -58,6 +58,7 @@ async function check(mobile){
   assert.equal(await dialog.locator('input,select').count(),0)
   await dialog.getByRole('button',{name:'Marvel',exact:true}).click()
   if(!mobile) await page.locator('.mh-notice button').click()
+  await page.locator('.app-main-pane').waitFor({state:'detached'})
   const canvas=page.locator('.mh-hall[data-state=ready] canvas')
   await canvas.waitFor()
   await page.waitForFunction(()=>window.draws>=2)
@@ -162,6 +163,7 @@ async function check(mobile){
   if(mobile)await action('Phóng to')
   else await page.keyboard.press('v')
   await page.locator('.mh-hall[data-focus=true]').waitFor()
+  await page.waitForFunction(()=>{const c=document.querySelector('.mh-hall canvas');return c.width===1&&c.height===1})
   if(mobile){await ensurePanel();await action('Thu nhỏ')}
   else await page.keyboard.press('v')
   await canvas.waitFor()
@@ -173,6 +175,7 @@ async function check(mobile){
   await canvas.evaluate(c=>{window.gpu=c.getContext('webgl')})
   await ensurePanel()
   await action('Rời rạp')
+  await page.locator('.app-main-pane').waitFor({state:'attached'})
   assert.equal(sockets,0,'solo cinema must not open Supabase Realtime')
   await page.waitForFunction(()=>window.gpu.isContextLost())
   await dialog.locator('button',{hasText:'T1 Esports'}).click()
