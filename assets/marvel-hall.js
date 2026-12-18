@@ -378,12 +378,12 @@ function person(p,storage) {
   const c=cos(p.facing),s=sin(p.facing), bob=p.seat ? -.28 : -.035*p.gait*abs(sin(p.step))
   function part(x,y,z,rings,color,angle=0) {
     const ac=cos(angle),as=sin(angle)
-    form(0,0,0,rings,color,1,p.solo?14:10,(u,v,w)=>{
+    form(0,0,0,rings,color,1,p.solo&&!p.remote?14:10,(u,v,w)=>{
       const a=x+u,b=z+w*ac+v*as
       return [p.x+c*a-s*b,p.z*slope+y+v*ac-w*as,p.z+s*a+c*b]
-    },p.solo?5:1,p.solo)
+    },p.solo&&!p.remote?5:1,p.solo&&!p.remote)
   }
-  const skin=p.solo?0xc99075:0xc48667, jacket=p.solo?0x783844:0xa2232a, denim=p.solo?0x2c3036:0x29262d
+  const skin=p.solo?0xc99075:0xc48667, jacket=p.remote?0x354e72:p.solo?0x783844:0xa2232a, denim=p.solo?0x2c3036:0x29262d
   const top=1.44+bob
   part(0,top,0,[[-.57,.18,.126],[-.49,.196,.138],[-.36,.174,.13],[-.09,.24,.145],[-.025,.214,.115],[.025,.095,.09]],jacket)
   part(0,top,0,[[-.57,.19,.135],[-.51,.2,.144]],0x21181e)
@@ -568,13 +568,15 @@ function renderer(gl,solo) {
     return geometry.length/7
   })()
   let bodyFloats=new Float32Array(65536),bodyPacked,bodyCount=0,bodyCapacity=0,pose=''
+  const peerBuffers=new Map()
+  let peerFloats,peerPacked
   function draw(n) {
     gl.vertexAttribPointer(pos,3,gl.FLOAT,false,16,0)
     gl.vertexAttribPointer(color,4,gl.UNSIGNED_BYTE,true,16,12)
     gl.drawArrays(gl.TRIANGLES,0,n)
   }
   return {
-    frame(p,cam,dim) {
+    frame(p,cam,dim,peers=[]) {
       gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
       for(const name of ['eye','right','up','forward']) gl.uniform3fv(uniforms[name],cam[name])
@@ -601,8 +603,29 @@ function renderer(gl,solo) {
         gl.bufferSubData(gl.ARRAY_BUFFER,0,packed)
       }
       draw(bodyCount)
+      if(peers.length||peerBuffers.size){
+      const present=new Set(peers.map(q=>q.id))
+      for(const [id,b] of peerBuffers)if(!present.has(id)){gl.deleteBuffer(b.buffer);peerBuffers.delete(id)}
+      for(const q of peers){
+        let b=peerBuffers.get(q.id)
+        if(!b){b={buffer:gl.createBuffer(),pose:'',count:0,capacity:0};peerBuffers.set(q.id,b)}
+        gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer)
+        const key=[q.x,q.z,q.facing,q.step,q.gait,q.seat].join('|')
+        if(key!==b.pose){
+          const geo=person(q,peerFloats)
+          if(peerFloats?.buffer!==geo.buffer)peerFloats=new Float32Array(geo.buffer)
+          const pack=packVertices(geo,peerPacked)
+          if(peerPacked?.buffer!==pack.buffer)peerPacked=new Uint8Array(pack.buffer)
+          if(pack.byteLength>b.capacity){b.capacity=pack.byteLength;gl.bufferData(gl.ARRAY_BUFFER,b.capacity,gl.DYNAMIC_DRAW)}
+          gl.bufferSubData(gl.ARRAY_BUFFER,0,pack);b.pose=key;b.count=geo.length/7
+        }
+        draw(b.count)
+      }
+      }
     },
     dispose() {
+      for(const b of peerBuffers.values())gl.deleteBuffer(b.buffer)
+      peerBuffers.clear();peerFloats=peerPacked=null
       bodyFloats=bodyPacked=null
       gl.deleteBuffer(room)
       gl.deleteBuffer(avatar)
@@ -657,7 +680,7 @@ function project(screen,{eye,right,up,forward,f,solo},planeWidth=960) {
   screen.style.transform='matrix3d('+matrix.join(',')+')'
 }
 
-export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true) {
+export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guestSpawn=false) {
   // Avoid paying for multisampling on dense displays and smaller devices.
   const antialias=navigator.hardwareConcurrency>=8 && devicePixelRatio<=1
   const gl=canvas.getContext('webgl',{alpha:true,antialias})
@@ -669,6 +692,8 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true) {
     throw error
   }
   const p=spawn(Boolean(onSeat)),keys=new Set(),events=new AbortController()
+  if(guestSpawn){p.x=(Math.random()-.5)*1.2;p.z=14.1+Math.random()*1.8}
+  let peers=[],peerSignature=""
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   // Both premium Marvel desktop modes use Full HD; keep phones lightweight.
   const hdPlane=matchMedia('(min-width: 761px) and (pointer: fine)')
@@ -734,7 +759,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true) {
       if(canvas.width!==w)canvas.width=w; if(canvas.height!==h)canvas.height=h
       const cam=camera(p,width,height)
       project(screen,cam,p.solo && hdPlane.matches ? 1920 : 960)
-      gpu.frame(p,cam,dim)
+      gpu.frame(p,cam,dim,peers)
       if(distance||p.gait) schedule()
       else last=0
     } catch {fail()}
@@ -827,6 +852,12 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true) {
   return {
     cycle(){p.zoom=p.zoom>.5?-.55:p.zoom<0?0:1;schedule()},
     toggleSeat,
+    getPose(){const round=n=>Math.round(n*1000)/1000;return {x:round(p.x),z:round(p.z),facing:round(p.facing%(2*PI)),step:round(p.step%(2*PI)),gait:round(p.gait),seat:p.seat?.id||''}},
+    setPeers(next){
+      const sig=JSON.stringify(next)
+      if(sig===peerSignature)return
+      peerSignature=sig;peers=next;canvas.dataset.peers=String(peers.length);schedule()
+    },
     reset(){Object.assign(p,spawn(p.solo));standing=null;onSeat?.('');release()},
     update(focus,light){
       suspended=focus;dim=light
@@ -947,7 +978,7 @@ function softwareHall(canvas,solo) {
     }
   }
   return {
-    frame(p,cam,dim){
+    frame(p,cam,dim,peers=[]){
       if(width!==canvas.width||height!==canvas.height){
         width=canvas.width;height=canvas.height
         image=ctx.createImageData(width,height)
@@ -957,6 +988,7 @@ function softwareHall(canvas,solo) {
       image.data.fill(0)
       draw(room,cam,dim)
       draw(person(p),cam,dim)
+      for(const q of peers)draw(person(q),cam,dim)
       illuminate(p,cam,dim)
       ctx.putImageData(image,0,0)
     },
