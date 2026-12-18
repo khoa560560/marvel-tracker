@@ -75,7 +75,7 @@ async function check(mobile){
   const film=solo.locator('.mh-film')
   const action=label=>solo.getByRole('button',{name:label,exact:true}).click()
   const ensurePanel=async()=>{if(await film.getAttribute('aria-expanded')==='false')await film.click()}
-  assert.equal(await solo.locator('button:visible').count(),2)
+  assert.equal(await solo.locator('button:visible').count(),mobile?2:1)
   assert.equal(await dialog.locator('.mh-panel,.mh-tab,input,select').count(),0)
   assert(hall.width>=page.viewportSize().width-2 && hall.height>=page.viewportSize().height-2)
   await ensurePanel()
@@ -89,11 +89,15 @@ async function check(mobile){
   }
   await action('Về lối giữa')
   await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
-  await solo.getByRole('button',{name:'Ngồi ghế gần nhất'}).click()
-  await page.locator('.mh-solo[data-seat="E05"]').waitFor()
-  await solo.getByRole('button',{name:'Đứng dậy khỏi ghế'}).click()
-  await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
-  assert.equal(await solo.getAttribute('data-seat'),'')
+  if(mobile){
+    await solo.getByRole('button',{name:'Ngồi ghế gần nhất'}).click()
+    await page.locator('.mh-solo[data-seat="E05"]').waitFor()
+    await solo.getByRole('button',{name:'Đứng dậy khỏi ghế'}).click()
+    await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
+    assert.equal(await solo.getAttribute('data-seat'),'')
+  }else{
+    assert.equal(await solo.locator('.mh-seat-action').isVisible(),false)
+  }
   if(!mobile){
     await page.mouse.click(551,470)
     await page.locator('.mh-solo[data-seat="D05"]').waitFor()
