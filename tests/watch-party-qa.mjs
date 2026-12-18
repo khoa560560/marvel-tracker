@@ -30,7 +30,7 @@ try {
 }
 
 const ROOT = path.resolve(process.cwd());
-const VALID_WEBM = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm';
+const VALID_WEBM = process.env.QA_WEBM_URL || 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm';
 const VALID_YT = 'https://www.youtube.com/watch?v=M7lc1UVf-VE';
 
 function runParserAssertions() {
@@ -103,7 +103,7 @@ const SYNTHETIC_TAB_STREAM = () => {
 async function runBrowserSuite(browserChoice) {
   const execPath = browserChoice === 'coccoc'
     ? 'C:\\Program Files\\CocCoc\\Browser\\Application\\browser.exe'
-    : 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+    : process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
   assert(fs.existsSync(execPath), `Browser not found at ${execPath}`);
 
   const server = await startStaticServer(4191);
@@ -210,22 +210,24 @@ async function runBrowserSuite(browserChoice) {
     assert(await viewer.evaluate(() => !document.querySelector('iframe')), 'Viewer must stop cleanly');
     console.log('[PASS] Switch Tab -> YouTube -> Stop');
 
-    // 4. Marvel Regression (must leave T1 room to lobby, then create Marvel room — no in-room theme switch)
+    // 4. Marvel Regression (must leave T1 room to lobby, then enter solo Marvel — no in-room theme switch)
     assert.equal(await host.locator('button img[alt="Marvel"]').count(), 0, 'In-room Marvel theme switcher must be removed');
     await host.locator('button', { hasText: /Rời phòng/i }).first().click();
     await host.waitForTimeout(400);
     await host.locator('button', { hasText: 'Marvel' }).first().click();
-    await host.locator('button', { hasText: /Tạo phòng MCU-/i }).first().click();
+    await host.locator('.mh-film').click();
     await host.waitForTimeout(800);
-    const mvOk = await host.evaluate(() => Boolean(document.querySelector('.mv-stark-panel') && document.querySelectorAll('.mv-seat-leather').length === 50 && document.querySelectorAll('.t1-vip-seat').length === 0));
-    assert.equal(await host.locator('button', { hasText: /^RẠP CHIẾU$/i }).count(), 0, 'Theater tab must be removed in Marvel');
-    assert.equal(await host.locator('button', { hasText: /Phóng to/i }).count(), 1, 'Fullscreen button must be visible in Marvel');
-    await host.locator('button', { hasText: /Phóng to/i }).click();
-    await host.waitForTimeout(300);
-    assert(await host.locator('button', { hasText: /Thoát toàn màn hình/i }).isVisible(), 'Exit fullscreen button must appear in focus mode');
-    await host.locator('button', { hasText: /Thoát toàn màn hình/i }).click();
-    await host.waitForTimeout(200);
-    assert(mvOk, 'Marvel Cinema regression failed');
+    await host.locator('.mh-hall[data-state="ready"] canvas').waitFor();
+    assert.equal(await host.locator('.t1-vip-seat, .mv-seat-leather, .stage-curtain-l, .stage-curtain-r').count(), 0);
+    assert.equal(await host.locator('.mh-tab, .mh-panel').count(), 0);
+    await host.locator('.mh-dock button', { hasText: 'Ngồi' }).click();
+    await host.locator('.mh-solo:not([data-seat=""])').waitFor();
+    await host.locator('.mh-film').click();
+    await host.locator('.mh-dock button',{hasText:'Phóng to'}).click();
+    await host.locator('.mh-hall[data-focus="true"]').waitFor();
+    await host.locator('.mh-film').click();
+    await host.locator('.mh-dock button',{hasText:'Thu nhỏ'}).click();
+    await host.locator('.mh-hall[data-focus="false"] canvas').waitFor();
     assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors.join('; ')}`);
     console.log(`[PASS] Marvel Regression & 0 Page Errors (${browserChoice} ${browser.version()})`);
   } finally {

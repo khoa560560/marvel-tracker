@@ -109,6 +109,7 @@ async function openLobby(page, baseUrl, query = '') {
     const wpBtn = page.locator('button[title*="Rạp chiếu 3D"]').first();
     await wpBtn.waitFor({ timeout: 15000 });
     await wpBtn.click();
+    await page.locator('.mh-party-link').click();
   }
   await page.locator('text=Một chỗ ngồi đang chờ bạn.').waitFor({ timeout: 15000 });
 }
@@ -191,7 +192,7 @@ async function getVideoState(page) {
 async function main() {
   runStaticAndUnitChecks();
 
-  const exePath = BROWSER_PATHS[BROWSER_ARG];
+  const exePath = (BROWSER_ARG==='chrome' && process.env.CHROME_PATH) || BROWSER_PATHS[BROWSER_ARG];
   if (!exePath || !fs.existsSync(exePath)) {
     throw new Error(`Browser binary not found for ${BROWSER_ARG}: ${exePath}`);
   }
@@ -220,7 +221,6 @@ async function main() {
     // Skip intro overlay via sessionStorage so tests don't wait on cinematic splash
     await page.addInitScript(() => {
       try {
-        sessionStorage.setItem('mv_intro_seen_v1', '1');
         sessionStorage.setItem('t1_intro_seen_v1', '1');
       } catch {}
     });
@@ -333,15 +333,19 @@ async function main() {
     assert(mvHeader.includes('2 khán giả'), `Expected 2 members in Marvel, got: ${mvHeader}`);
     assert(t1Header.includes('2 khán giả'), `Expected 2 members in T1, got: ${t1Header}`);
 
-    await sendChat(mvHost.page, 'ISOLATION_MSG_MARVEL_ONLY');
+    for(const page of [mvHost.page,mvViewer.page]){
+      assert.equal(await page.locator('input[placeholder="Nhắn cho cả rạp..."]').count(),0,'Marvel chat removed');
+    }
     await sendChat(t1Host.page, 'ISOLATION_MSG_T1_ONLY');
-    await mvViewer.page.locator('text=ISOLATION_MSG_MARVEL_ONLY').first().waitFor({ timeout: 8000 });
+    await mvViewer.page.locator('.mh-tab',{hasText:'KHÁN GIẢ'}).click();
+    await mvViewer.page.locator('.mh-guests').getByText(/HostMarvel/).first().waitFor();
+    assert.equal(await mvViewer.page.locator('.mh-guests').getByText(/HostT1/).count(),0);
     await t1Viewer.page.locator('text=ISOLATION_MSG_T1_ONLY').first().waitFor({ timeout: 8000 });
 
     const mvHasT1Msg = await mvViewer.page.locator('text=ISOLATION_MSG_T1_ONLY').count();
-    const t1HasMvMsg = await t1Viewer.page.locator('text=ISOLATION_MSG_MARVEL_ONLY').count();
+    const t1HasMvMsg = await t1Viewer.page.locator('text=HostMarvel').count();
     assert.equal(mvHasT1Msg, 0, 'Marvel viewer received T1 chat message!');
-    assert.equal(t1HasMvMsg, 0, 'T1 viewer received Marvel chat message!');
+    assert.equal(t1HasMvMsg, 0, 'Marvel host leaked into T1!');
 
     // T1 Oxygen button -> T1 viewer sees oxygen chat, Marvel does NOT
     const oxyBtn = t1Host.page.locator('button', { hasText: /Oxy|Thở oxy|OXY/i }).first();
@@ -352,7 +356,11 @@ async function main() {
     }
 
     // Seat lock isolation: both hosts sit on D06 independently without conflict
-    const mvSeatD06Title = await mvViewer.page.locator('div[role="dialog"] button[title*="D06"]').first().getAttribute('title');
+    await mvViewer.page.locator('.mh-tab', { hasText: 'KHÁN GIẢ' }).click();
+    const occupiedSeat = mvViewer.page.locator('select[aria-label="Đổi ghế"] option[value="D06"]');
+    const mvSeatD06Title = await occupiedSeat.textContent();
+    assert(await occupiedSeat.isDisabled(), 'Marvel host seat must be locked');
+    await mvViewer.page.locator('.mh-tab', { hasText: 'PHÁT PHIM' }).click();
     const t1SeatD06Title = await t1Viewer.page.locator('div[role="dialog"] button[title*="D06"]').first().getAttribute('title');
     assert(mvSeatD06Title && mvSeatD06Title.includes('HostMarvel'), `Marvel D06 should belong to HostMarvel, got: ${mvSeatD06Title}`);
     assert(t1SeatD06Title && t1SeatD06Title.includes('HostT1'), `T1 D06 should belong to HostT1, got: ${t1SeatD06Title}`);
@@ -418,11 +426,11 @@ async function main() {
     ]);
     assert(mvLateProg, 'Marvel Late Joiner did not receive playing video');
     assert(t1LateProg, 'T1 Late Joiner did not receive playing video');
-    await mvLate.page.locator('text=ISOLATION_MSG_MARVEL_ONLY').first().waitFor({ timeout: 8000 });
+    assert.equal(await mvLate.page.locator('input[placeholder="Nhắn cho cả rạp..."]').count(),0);
     await t1Late.page.locator('text=ISOLATION_MSG_T1_ONLY').first().waitFor({ timeout: 8000 });
     assert.equal(await mvLate.page.locator('text=ISOLATION_MSG_T1_ONLY').count(), 0, 'Marvel Late Joiner leaked T1 chat');
-    assert.equal(await t1Late.page.locator('text=ISOLATION_MSG_MARVEL_ONLY').count(), 0, 'T1 Late Joiner leaked Marvel chat');
-    record('Late Joiner Sync & Isolation (6 contexts active)', 'PASS', 'Both late joiners synced video + own chat history only');
+    assert.equal(await t1Late.page.locator('text=HostMarvel').count(), 0, 'T1 Late Joiner leaked Marvel membership');
+    record('Late Joiner Sync & Isolation (6 contexts active)', 'PASS', 'Both late joiners synced video, only T1 displayed chat');
 
     // === TEST 7: Leave Marvel -> Join T1 clean state transition ===
     await mvLate.page.locator('button', { hasText: /Rời phòng/ }).first().click();
@@ -430,7 +438,7 @@ async function main() {
     await joinOrCreateRoom(mvLate.page, { cinema: 't1', nick: 'LateMarvelNowT1', roomCode: ACTUAL_T1, seat: 'C06' });
     await waitForRoomTitle(mvLate.page, 'T1 LEGACY ARENA');
     await t1Late.page.waitForTimeout(1500);
-    assert.equal(await mvLate.page.locator('text=ISOLATION_MSG_MARVEL_ONLY').count(), 0, 'Old Marvel chat leaked into T1 after room switch!');
+    assert.equal(await mvLate.page.locator('.mh-hall,.mh-guests').count(), 0, 'Old Marvel UI leaked into T1 after room switch!');
     await mvLate.page.locator('text=ISOLATION_MSG_T1_ONLY').first().waitFor({ timeout: 8000 });
     record('Leave Marvel → Join T1 Clean Cleanup', 'PASS', 'No stale Marvel messages or listeners remained');
 

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
+const LOCAL_BUILD = fs.existsSync(path.join(DIST_DIR, 'local-build.json'));
 const PORT = 5173;
 const REMOTE_BASE = 'https://khoa560560.github.io/marvel-tracker/';
 
@@ -58,6 +59,7 @@ async function syncFromGitHubPages() {
 }
 
 const server = http.createServer((req, res) => {
+  if (LOCAL_BUILD) res.setHeader('X-Marvel-Build', 'local');
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
   let filePath = path.join(DIST_DIR, urlPath === '/' ? 'index.html' : urlPath);
 
@@ -93,5 +95,5 @@ server.on('error', (err) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  syncFromGitHubPages();
+  if (!LOCAL_BUILD) syncFromGitHubPages();
 });
