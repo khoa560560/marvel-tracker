@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.19-marvelhall.19";
+const _APP_VERSION="2026.12.19-marvelhall.20";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1209,7 +1209,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
 // Keep the projected player in one React slot across every view change.
 function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,paused,pause,stop,
   share,shareAudio,play,url,setUrl,favorites,error,warning,ytFrame,lights,setLights,
-  scene,shared,host,copied,connection,memberCount,onPhysicalSeat,canSeat,reservedSeat,reconnect}){
+  scene,shared,host,copied,connection,connectionIssue,memberCount,onPhysicalSeat,canSeat,reservedSeat,reconnect,reconnectRoom}){
   const trigger=ve.useRef(null);
   const [open,setOpen]=ve.useState(false),[seat,setSeat]=ve.useState("");
   const [started,setStarted]=ve.useState(false);
@@ -1281,9 +1281,10 @@ function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,pa
           action(playingLive?"Dừng chiếu":"Dừng phát",stop)
         ]}),
         action(copied?"Đã sao chép link mời":shared?"Mời bạn":"Mời bạn / Xem chung",invite,{className:"mh-share"}),
-        shared&&C.jsx("p",{role:"status",children:connection==="live"?(memberCount+" người trong rạp"+(host?" · Bạn là chủ rạp":"")):connection==="error"?"Chưa kết nối được phòng chung. Kiểm tra mạng rồi thử lại.":"Đang kết nối phòng chung…"}),
+        shared&&C.jsx("p",{role:"status",children:connection==="live"?(memberCount+" người trong rạp"+(host?" · Bạn là chủ rạp":"")):connection==="error"?(connectionIssue||"Chưa kết nối được phòng chung. Kiểm tra mạng rồi thử lại."):"Đang kết nối phòng chung…"}),
         shared&&!host&&C.jsx("p",{children:"Chủ rạp điều khiển phim. Bạn có thể di chuyển, ngồi ghế và xem cùng."}),
-        shared&&!host&&action("Kết nối lại màn chiếu",reconnect),
+        shared&&connection==="error"&&action("Thử kết nối lại phòng",reconnectRoom,{className:"mh-share"}),
+        shared&&!host&&connection==="live"&&action("Kết nối lại màn chiếu",reconnect),
         host&&!playingLive&&action("Live Tab / Màn hình",share,{className:"mh-share"}),
         C.jsxs("div",{className:"mh-pair",children:[
           action(focus?"Thu nhỏ":"Phóng to",dismissAfter(fullscreen),{title:focus?"Thu nhỏ (V)":"Phóng to màn chiếu (V)","aria-keyshortcuts":"V"}),
@@ -1493,6 +1494,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     return()=>{if(ytTickRef.current)clearInterval(ytTickRef.current)};
   },[ytId,isPaused]);
   const [statusTxt,setStatusTxt]=ve.useState("");const [rtStatus,setRtStatus]=ve.useState("connecting");
+  const [rtIssue,setRtIssue]=ve.useState("");const roomRetryRef=ve.useRef(false);
   const [viewMode,setViewMode]=ve.useState("cinema3d"); // "cinema3d" | "focus"
   const [sideTab,setSideTab]=ve.useState("chat"); // "chat" | "audience"
   const [fxModalOpen,setFxModalOpen]=ve.useState(!1);
@@ -1635,6 +1637,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   };
 
   const cleanupRoom=()=>{
+    setRtIssue("");roomRetryRef.current=false;
     remotePoses.current.clear();marvelSceneRef.current?.setPeers([]);
     captureSession.current++;
     if(fxTimerRef.current){clearTimeout(fxTimerRef.current);fxTimerRef.current=null}if(mvCdTimerRef.current){clearInterval(mvCdTimerRef.current);mvCdTimerRef.current=null}if(rtcTimeoutRef.current){clearTimeout(rtcTimeoutRef.current);rtcTimeoutRef.current=null}if(ytTickRef.current){clearInterval(ytTickRef.current);ytTickRef.current=null}setMvCountdown(null);setT1IntroOpen(!1);setT1Showcase({open:!1,tab:"hof",year:2025});
@@ -2143,14 +2146,27 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       setStatusTxt("Chủ rạp đã dừng chiếu.");
     });
 
-    setRtStatus("connecting");
-    ch.subscribe(async st=>{
+    setRtStatus("connecting");setRtIssue("");
+    ch.subscribe(async (st,err)=>{
       if(chRef.current!==ch)return;
-      setRtStatus(st==="SUBSCRIBED"?"live":st==="CHANNEL_ERROR"||st==="TIMED_OUT"?"error":"connecting");
+      const isMarvel=lockedTheme==="marvel";
+      if(isMarvel){
+        if(st==="SUBSCRIBED"){setRtStatus("connecting");setRtIssue("")}
+        else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(st)){
+          const reason=String(err?.message||"");
+          const msg=!navigator.onLine?"Thiết bị đang mất mạng.":/RealtimeDisabledForTenant|Realtime was disabled/i.test(reason)?"Dịch vụ Realtime của dự án đang bị tắt.":/unauthorized|forbidden|invalid.*(jwt|key|token)|permission|not authorized/i.test(reason)?"Supabase từ chối quyền kết nối phòng.":st==="TIMED_OUT"?"Quá thời gian kết nối Supabase Realtime (TIMED_OUT).":st==="CLOSED"?"Kết nối phòng chung đã đóng.":"Không mở được kênh Supabase Realtime (CHANNEL_ERROR).";
+          setRtStatus("error");setRtIssue(msg+" Thử kết nối lại phòng.");
+        }
+      }else setRtStatus(st==="SUBSCRIBED"?"live":st==="CHANNEL_ERROR"||st==="TIMED_OUT"?"error":"connecting");
       if(st==="SUBSCRIBED"){
-        await ch.track({name:cleanNick,host:hostFlag,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current});ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:cleanNick,host:hostFlag,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});ch.send({type:"broadcast",event:"wp-who",payload:stamp({from:peerIdRef.current})});
+        const currentHost=isMarvel?isHostRef.current:hostFlag;
+        let trackResult;
+        try{trackResult=await ch.track({name:cleanNick,host:currentHost,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})}catch{trackResult="error"}
+        if(chRef.current!==ch)return;
+        if(isMarvel){if(trackResult!=="ok"){setRtStatus("error");setRtIssue("Kênh đã mở nhưng không đăng ký được người xem. Thử kết nối lại phòng.");return;}setRtStatus("live");setRtIssue("")}
+        ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:cleanNick,host:currentHost,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});ch.send({type:"broadcast",event:"wp-who",payload:stamp({from:peerIdRef.current})});
         setStatusTxt(lockedTheme==="marvel"?(hostFlag?"Rạp đã kết nối xem chung.":"Đã vào rạp Marvel."):hostFlag?"Rạp đã sẵn sàng — bấm Chiếu từ Tab phim hoặc dán link YouTube!":"Đã vào ghế "+finalSeat+"! Đang chờ chủ rạp bắt đầu chiếu...");
-        if(!hostFlag){
+        if(!currentHost){
           ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});
           setTimeout(()=>{if(chRef.current===ch&&!ytIdRef.current&&!extMediaRef.current&&!remoteStreamRef.current){ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});}},1300);
           const _n=new Date(),_tm=String(_n.getHours()).padStart(2,"0")+":"+String(_n.getMinutes()).padStart(2,"0");
@@ -2170,6 +2186,27 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     if(!_getWpClient()){setLobbyErr("Chưa kết nối được dịch vụ phòng chung. Hãy mở lại link.");return;}
     enterRoom(code,false,"marvel","");
   },[o,step,_initResolved.room]);
+
+  // Retry the same room without tearing down the local 3D scene or movie element.
+  const reconnectMarvelRoom=async()=>{
+    const active=activeRoomRef.current;
+    if(roomRetryRef.current||active.theme!=="marvel"||!active.code)return;
+    const sb=_getWpClient();if(!sb){setRtIssue("Dịch vụ phòng chung chưa được cấu hình.");setRtStatus("error");return;}
+    roomRetryRef.current=true;setRtStatus("connecting");setRtIssue("");
+    try{
+      const old=chRef.current;chRef.current=null;
+      if(old)await sb.removeChannel(old);
+      if(activeRoomRef.current!==active)return;
+      for(const pc of pcsRef.current.values()){try{pc.close()}catch{}}
+      pcsRef.current.clear();pendingIceRef.current.clear();offerTsRef.current.clear();
+      if(rtcTimeoutRef.current){clearTimeout(rtcTimeoutRef.current);rtcTimeoutRef.current=null}
+      rtcRetryRef.current=0;
+      if(!isHostRef.current&&remoteStreamRef.current){remoteStreamRef.current=null;if(remoteVideoRef.current)remoteVideoRef.current.srcObject=null;setRemoteLive(false)}
+      remotePoses.current.clear();marvelSceneRef.current?.setPeers([]);setMembers([]);membersRef.current=[];
+      enterRoom(active.code,isHostRef.current,"marvel",physicalSeatRef.current,true);
+    }catch{if(activeRoomRef.current===active){setRtStatus("error");setRtIssue("Không thể mở lại phòng. Hãy thử lại sau vài giây.")}}
+    finally{roomRetryRef.current=false;}
+  };
 
   const handleChangeSeat=async newSeat=>{
     const takenByOther=Boolean(newSeat)&&membersRef.current.some(m=>m.seat===newSeat&&m.id!==peerIdRef.current);
@@ -2792,7 +2829,7 @@ const handleHostTogglePause=()=>{
   if(step==="joining")return C.jsx("div",{className:"mh-choose",role:"dialog","aria-modal":"true","aria-label":"Vào rạp Marvel",children:C.jsxs("section",{children:[C.jsx("h2",{children:lobbyErr?"Không vào được rạp":"Đang vào rạp Marvel…"}),C.jsx("p",{role:"status",children:lobbyErr||"Đang kết nối với phòng xem chung."}),C.jsx("button",{type:"button",className:"mh-party-link",onClick:()=>leaveMarvelShared(true),children:"Đóng"})]})});
   if(themeId==="marvel"&&(solo||step==="room"))return C.jsx(_SoloCinema,{
     children:player,focus:viewMode==="focus",fullscreen:toggleTrueFullscreen,exit:solo?leaveSolo:()=>leaveMarvelShared(true),invite:inviteFromSolo,
-    scene:marvelSceneRef,shared:step==="room",host:isHost,copied,connection:rtStatus,memberCount:Math.max(1,members.length),
+    scene:marvelSceneRef,shared:step==="room",host:isHost,copied,connection:rtStatus,connectionIssue:rtIssue,reconnectRoom:reconnectMarvelRoom,memberCount:Math.max(1,members.length),
     onPhysicalSeat:id=>{physicalSeatRef.current=id;if(chRef.current)void handleChangeSeat(id)},
     canSeat:id=>!membersRef.current.some(m=>m.id!==peerIdRef.current&&m.seat===id),reservedSeat:solo?undefined:selectedSeat,reconnect:handleViewerReconnect,
     media:extMedia||ytId,playingLive:streaming||remoteLive,paused:isPaused,pause:handleHostTogglePause,
