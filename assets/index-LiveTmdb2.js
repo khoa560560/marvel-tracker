@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.18-marvelhall.4";
+const _APP_VERSION="2026.12.18-marvelhall.5";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -3712,7 +3712,7 @@ function _GoogleAuthModal({open:o,onClose:cl,user:u,extErr:ee}){
     if(!_authSb){setErr("Chưa cấu hình Supabase.");return}
     setBusy(!0);setErr("");
     try{
-      const redirectTo=window.location.hostname==="localhost"||window.location.hostname==="127.0.0.1"?"http://localhost:5173":"https://khoa560560.github.io/marvel-tracker/";
+      const redirectTo=window.location.hostname==="localhost"||window.location.hostname==="127.0.0.1"?window.location.origin+"/":"https://khoa560560.github.io/marvel-tracker/";
       const {error}=await _authSb.auth.signInWithOAuth({provider:"google",options:{redirectTo}});
       if(error)setErr(error.message||"Không thể đăng nhập Google. Hãy kiểm tra đã bật Google Provider trên Supabase chưa.");
     }catch(e){
