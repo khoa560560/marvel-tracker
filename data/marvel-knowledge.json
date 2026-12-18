@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T11:00:13.996Z",
+  "updatedAt": "2026-12-18T16:44:00.879Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -21,7 +21,7 @@
       "name": "MCU Wiki API",
       "type": "reference",
       "ok": true,
-      "count": 6
+      "count": 4
     },
     {
       "name": "Marvel Database API",
@@ -39,7 +39,7 @@
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 2
+      "count": 3
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "wiki_c1c3678ffbc2",
@@ -107,7 +107,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "wiki_7076f83fcce5",
@@ -119,7 +119,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "mcuwiki_c1c3678ffbc2",
@@ -287,7 +287,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "mcuwiki_1b8d624d3079",
@@ -444,6 +444,186 @@
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-18",
       "updatedAt": "2026-12-18T11:00:13.996Z"
+    },
+    {
+      "id": "marveldatabase_95c731ce7425",
+      "title": "Marvel Greatest Comics: 100 Comics that Built a Universe (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Greatest Comics: 100 Comics that Built a Universe\" (2026-12-18).",
+      "url": "https://marvel.fandom.com/wiki/Marvel_Greatest_Comics%3A_100_Comics_that_Built_a_Universe",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "marveldatabase_d9db57a89bbe",
+      "title": "Marvel Greatest Comics (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Greatest Comics\" (2026-12-18).",
+      "url": "https://marvel.fandom.com/wiki/Marvel_Greatest_Comics",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "mcuwiki_2602991ab31c",
+      "title": "Wolverine (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Wolverine\" (2026-12-18).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Wolverine",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "X-Men / Fox / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "mcuwiki_8d58d8cb29dc",
+      "title": "Earth-10005 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Earth-10005\" (2026-12-18).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Earth-10005",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "mcuwiki_512bc74b7c68",
+      "title": "Deadpool (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Deadpool\" (2026-12-18).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Deadpool",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "X-Men / Fox / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "mcuwiki_aacd54c08f29",
+      "title": "Ouroboros (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Ouroboros\" (2026-12-18).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Ouroboros",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "marveldatabase_9a56d2b67c8a",
+      "title": "Marvel Monsters: Creatures of the Marvel Universe Explored (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Monsters: Creatures of the Marvel Universe Explored\" (2026-12-18).",
+      "url": "https://marvel.fandom.com/wiki/Marvel_Monsters%3A_Creatures_of_the_Marvel_Universe_Explored",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "marveldatabase_535e67ceb8ae",
+      "title": "Marvel Guardians of the Galaxy: The Ultimate Guide to the Cosmic Outlaws (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Guardians of the Galaxy: The Ultimate Guide to the Cosmic Outlaws\" (2026-12-18).",
+      "url": "https://marvel.fandom.com/wiki/Marvel_Guardians_of_the_Galaxy%3A_The_Ultimate_Guide_to_the_Cosmic_Outlaws",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "marveldatabase_68438680b9f5",
+      "title": "Lifebringer One (Multiverse) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Lifebringer One (Multiverse)\" (2026-12-18).",
+      "url": "https://marvel.fandom.com/wiki/Lifebringer_One_(Multiverse)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Multiverse / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "marveldatabase_392bc5e1cc20",
+      "title": "Victor von Doom (Earth-TRN1925) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Victor von Doom (Earth-TRN1925)\" (2026-12-18).",
+      "url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-TRN1925)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "rss_7954a13a244b",
+      "title": "'Avengers: Doomsday' is pure superhero slop - Reason Magazine",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMie0FVX3lxTFBxMmFqb2wzbHRwVlhlbS1YMmhjN2FQcXJmT2piSGI5ak4tUG52bWViSzNlT0c3NVdkRWotME9zQjl5RnlKZk5wZS15Y0dyZmJWUm1vekdXNFQ1d1dZU0REOGQyUGpCdnNqcVFBZlZJM3dWZzJyQmQ3V09tMA?oc=5\" target=\"_blank\">'Avengers: Doomsday' is pure superhero slop</a>&nbsp;&nbsp;<…",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBxMmFqb2wzbHRwVlhlbS1YMmhjN2FQcXJmT2piSGI5ak4tUG52bWViSzNlT0c3NVdkRWotME9zQjl5RnlKZk5wZS15Y0dyZmJWUm1vekdXNFQ1d1dZU0REOGQyUGpCdnNqcVFBZlZJM3dWZzJyQmQ3V09tMA?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "rss_2e0684d119a8",
+      "title": "‘Avengers: Doomsday’ Conquers All-Time U.S. Preview Record With $75M; ‘Dune 3’ Rises To $19M+ - Deadline",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiggFBVV95cUxObWY2V3J3UVpMWkZSOXo0ejlnV2NrQWx6SzNObGh4R09JQ19UclpkVGFtc3Y1RFZhRTJ5dUR2QmhBbnR3TGk3R0otUU93ZDB6X1RHU0czZENSdDNUVEt6RlBnMFZzaTk3dWQxSGEyejNFTTN1MlNGa2hHTFpsS0VIVjBB?oc=5\" target=\"_blank\">‘Avengers: Doomsday’ Conquers All-Time U.S. Previe…",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxObWY2V3J3UVpMWkZSOXo0ejlnV2NrQWx6SzNObGh4R09JQ19UclpkVGFtc3Y1RFZhRTJ5dUR2QmhBbnR3TGk3R0otUU93ZDB6X1RHU0czZENSdDNUVEt6RlBnMFZzaTk3dWQxSGEyejNFTTN1MlNGa2hHTFpsS0VIVjBB?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "rss_b3efdacf91d0",
+      "title": "James Marsden Shares ‘Avengers: Doomsday’ Set Photos: ‘Proud to Bring Cyclops Back’ 26 Years After Debuting in First ‘X-Men’ Movie",
+      "summary": "It took 26 years, but James Marsden is finally getting to show off how cool Cyclops is in \"Avengers: Doomsday.\" Marsden debuted as the laser-shooting X-Men leader in Fox's original 2000 movie, but he was unceremoniously killed off midway through 2006's \"X-Men: The Last Stand.\" Now, he's suiting bac…",
+      "url": "https://variety.com/2026/film/news/james-marsden-avengers-doomsday-cyclops-x-men-1236978808/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "X-Men / Fox / MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "rss_dd3b403cb976",
+      "title": "&#8216;Avengers: Doomsday' Breaks Box Office Record With $75 Million in Previews, Beating ‘Spider-Man: Brand New Day’",
+      "summary": "\"Avengers: Doomsday\" is already off to a record-breaking start at the box office. Marvel and Disney's latest blockbuster has made $75 million in Thursday previews, the highest for any film in history. It quickly broke the record that was set in July by fellow MCU movie \"Spider-Man: Brand New Day,\" …",
+      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-box-office-record-previews-1236978222/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
+    },
+    {
+      "id": "rss_1fcb3ce2568d",
+      "title": "Julie Plec's Amazon Tennis Series &#8216;Rally' Casts Sonia Ammar, Asha Banks, Shak Benjamin, Oliver Edis, Fernando Lindez, Loki Olin",
+      "summary": "Sonia Ammar, Asha Banks, Shak Benjamin, Oliver Edis, Fernando Lindez and Loki Olin have been cast in “Rally,” an upcoming Amazon Prime Video series. The original drama series is set in the world of competitive tennis. Ambitious young players at a hyper-competitive tennis academy navigate connection…",
+      "url": "https://variety.com/2026/film/news/prime-video-rally-cast-sonia-ammar-asha-banks-shak-benjamin-1236978573/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "Multiverse / MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "mcuwiki_cea677615b2f",
@@ -611,7 +791,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-17",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "mcuwiki_a76d88dface5",
@@ -710,30 +890,6 @@
       "updatedAt": "2026-12-17T20:59:42.359Z"
     },
     {
-      "id": "marveldatabase_95c731ce7425",
-      "title": "Marvel Greatest Comics: 100 Comics that Built a Universe (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Greatest Comics: 100 Comics that Built a Universe\" (2026-12-17).",
-      "url": "https://marvel.fandom.com/wiki/Marvel_Greatest_Comics%3A_100_Comics_that_Built_a_Universe",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-17",
-      "updatedAt": "2026-12-17T20:59:42.359Z"
-    },
-    {
-      "id": "marveldatabase_d9db57a89bbe",
-      "title": "Marvel Greatest Comics (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Greatest Comics\" (2026-12-17).",
-      "url": "https://marvel.fandom.com/wiki/Marvel_Greatest_Comics",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-17",
-      "updatedAt": "2026-12-17T20:59:42.359Z"
-    },
-    {
       "id": "marveldatabase_ca5955f68032",
       "title": "The Spectacular Spider-Man: Photo Hunt (Marvel Database)",
       "summary": "Cập nhật mới trên Marvel Database về \"The Spectacular Spider-Man: Photo Hunt\" (2026-12-17).",
@@ -791,7 +947,7 @@
       "universe": "Marvel Comics",
       "topic": "Comics",
       "publishedAt": "2026-12-17",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "rss_740ffeaad9b8",
@@ -827,37 +983,13 @@
       "universe": "MCU",
       "topic": "Danh mục MCU",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "mcuwiki_2602991ab31c",
-      "title": "Wolverine (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Wolverine\" (2026-12-16).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Wolverine",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "X-Men / Fox / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "mcuwiki_f40f8b4c0c0a",
       "title": "Earth-828 (MCU Wiki)",
       "summary": "Cập nhật mới trên MCU Wiki về \"Earth-828\" (2026-12-16).",
       "url": "https://marvelcinematicuniverse.fandom.com/wiki/Earth-828",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T04:58:22.446Z"
-    },
-    {
-      "id": "mcuwiki_8d58d8cb29dc",
-      "title": "Earth-10005 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Earth-10005\" (2026-12-16).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Earth-10005",
       "sourceName": "MCU Wiki",
       "sourceType": "reference",
       "universe": "MCU",
@@ -995,7 +1127,7 @@
       "universe": "Marvel Comics",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "rss_33180f8a62d8",
@@ -1007,7 +1139,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "mcuwiki_d7eeddc59bd4",
@@ -1139,7 +1271,7 @@
       "universe": "MCU",
       "topic": "Easter Egg & Post-Credit",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18T01:59:46.003Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "rss_0250fa62dbdb",
@@ -1307,31 +1439,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "rss_f58674cce5ad",
-      "title": "'Avengers: Doomsday' is almost here: Everything to know about the film - ABC News - Breaking News, Latest News and Videos",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijwFBVV95cUxOT0JuWWI0VDBvTkhNSzJaUlh3aXNvZWlFTmRzTVlhVVlscEtPRkotYWhvMHM1REJpNmM2LUpJZWxVSk1wZV94ZE1GYWQtSnlacjdRMTUtaTljWTJ4ZktQVnpPSHJ5dTVyQ2xyOTFfOEEtQllSTzI0U1F3QUxuNnNDVTJFTEFNd2hxTWwwalJad9IBlAFBVV95cUxNWGZodTk3ODBoMlNLTjd3X3lVNmNySWU2X2h6U2N5U…",
-      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOT0JuWWI0VDBvTkhNSzJaUlh3aXNvZWlFTmRzTVlhVVlscEtPRkotYWhvMHM1REJpNmM2LUpJZWxVSk1wZV94ZE1GYWQtSnlacjdRMTUtaTljWTJ4ZktQVnpPSHJ5dTVyQ2xyOTFfOEEtQllSTzI0U1F3QUxuNnNDVTJFTEFNd2hxTWwwalJad9IBlAFBVV95cUxNWGZodTk3ODBoMlNLTjd3X3lVNmNySWU2X2h6U2N5UUY2WElNdVFldlFUU0htSlFRdE0yYj…",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "mcuwiki_512bc74b7c68",
-      "title": "Deadpool (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Deadpool\" (2026-12-15).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Deadpool",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "X-Men / Fox / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
+      "updatedAt": "2026-12-18T16:44:00.879Z"
     },
     {
       "id": "mcuwiki_249fa8e0293e",
@@ -1378,114 +1486,6 @@
       "sourceType": "reference",
       "universe": "MCU",
       "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "mcuwiki_edbd38947f78",
-      "title": "Claudia Sulewski (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Claudia Sulewski\" (2026-12-15).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Claudia_Sulewski",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "marveldatabase_b88eb82173cb",
-      "title": "Robert Herman (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Robert Herman (Earth-616)\" (2026-12-15).",
-      "url": "https://marvel.fandom.com/wiki/Robert_Herman_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "marveldatabase_0fe000164685",
-      "title": "Rutlings (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Rutlings\" (2026-12-15).",
-      "url": "https://marvel.fandom.com/wiki/Rutlings",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "marveldatabase_ee8841cecbb0",
-      "title": "David (Skinwalker) (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"David (Skinwalker) (Earth-616)\" (2026-12-15).",
-      "url": "https://marvel.fandom.com/wiki/David_(Skinwalker)_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "marveldatabase_91f0f2afd0ac",
-      "title": "Dormammu (Earth-199999) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Dormammu (Earth-199999)\" (2026-12-15).",
-      "url": "https://marvel.fandom.com/wiki/Dormammu_(Earth-199999)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "marveldatabase_204e7d8a79f7",
-      "title": "Den of Thorn and Flame (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Den of Thorn and Flame\" (2026-12-15).",
-      "url": "https://marvel.fandom.com/wiki/Den_of_Thorn_and_Flame",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "marveldatabase_f3ea6cba8a21",
-      "title": "Dormammu (Earth-91233) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Dormammu (Earth-91233)\" (2026-12-15).",
-      "url": "https://marvel.fandom.com/wiki/Dormammu_(Earth-91233)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "rss_ee5816eb9d92",
-      "title": "&#8216;The Hunger Games: Sunrise on the Reaping' Leads U.K., Ireland Box Office as &#8216;Avengers: Doomsday' and &#8216;Dune: Part Three' Loom",
-      "summary": "Lionsgate UK's dystopian prequel \"The Hunger Games: Sunrise on the Reaping\" retained the U.K. and Ireland box office crown for a fourth consecutive weekend, adding £1.5 million ($1.9 million) to propel its cumulative gross to £28.6 million ($36.7 million). Paramount's \"Ebenezer,\" directed by Ti Wes…",
-      "url": "https://variety.com/2026/film/box-office/uk-ireland-box-office-hunger-games-avengers-doomsday-dune-part-three-1236974956/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-15",
-      "updatedAt": "2026-12-15T08:24:08.262Z"
-    },
-    {
-      "id": "rss_82498678470d",
-      "title": "‘Avengers: Doomsday’ First Reactions: Marvel Delivers a ‘Nostalgia-Fueled,' ‘Action-Packed Spectacle’ as Robert Downey Jr. Returns for a ‘Genuinely Terrifying’ Turn as Doctor Doom",
-      "summary": "\"Avengers: Doomsday\" has finally premiered, and the first reactions to Marvel's latest tentpole are calling it a \"perfectly entertaining,\" \"action-packed spectacle,\" even if it does mostly consist of \"nostalgia-fueled fan service.\" Anticipation around the film is at a fever pitch given it marks Rob…",
-      "url": "https://variety.com/2026/film/news/avengers-doomsday-first-reactions-robert-downey-jr-1236973793/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "Fantastic Four / MCU",
-      "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-15",
       "updatedAt": "2026-12-15T08:24:08.262Z"
     }
