@@ -631,9 +631,9 @@ function camera(p,width,height) {
 
 // CSS and GL use the same camera. The DOM plane retains audio, origin,
 // permissions and iframe/video identity even when behind the camera.
-function project(screen,{eye,right,up,forward,f,solo}) {
+function project(screen,{eye,right,up,forward,f,solo},planeWidth=960) {
   const {width:screenWidth,top:screenTop}=screenSize(solo)
-  const unit=screenWidth/960
+  const unit=screenWidth/planeWidth
   const column=(x,y,z)=>{
     const dot=v=>v[0]*x+v[1]*y+v[2]*z
     return [f*dot(right),-f*dot(up),0,dot(forward)]
@@ -656,6 +656,8 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
   }
   const p=spawn(Boolean(onSeat)),keys=new Set(),events=new AbortController()
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Only the solo desktop movie plane uses Full HD; keep mobile and shared rooms lightweight.
+  const hdPlane=matchMedia('(min-width: 761px) and (pointer: fine)')
   let request=0,last=0,quality=min(devicePixelRatio,1.5),slow=0
   let suspended=false,disposed=false,dim=1,drag,joystick,jx=0,jy=0
   const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal})
@@ -708,7 +710,7 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
       const w=Math.round(width*scale),h=Math.round(height*scale)
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
       const cam=camera(p,width,height)
-      project(screen,cam)
+      project(screen,cam,p.solo && hdPlane.matches ? 1920 : 960)
       gpu.frame(p,cam,dim)
       if(distance||p.gait) schedule()
       else last=0
