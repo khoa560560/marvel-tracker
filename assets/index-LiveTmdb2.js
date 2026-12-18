@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.18-marvelhall.12";
+const _APP_VERSION="2026.12.19-marvelhall.18";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1301,7 +1301,9 @@ function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,pa
 
 function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:initT,direct,accountName:accName,onCinemaStateChange:_onCS}){
   const _initResolved=_resolveInviteParams(initR,initT);
-  const [step,setStep]=ve.useState(direct?"solo":"lobby");
+  const directMarvelInvite=Boolean(initR)&&_initResolved.theme==="marvel";
+  const [step,setStep]=ve.useState(direct?"solo":directMarvelInvite?"joining":"lobby");
+  const directJoinAttempt=ve.useRef(false);
   const [party,setParty]=ve.useState(Boolean(initR));
   const solo=step==="solo";
   const captureSession=ve.useRef(0);
@@ -1658,7 +1660,11 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   };
   const inviteFromSolo=()=>{
     if((streaming||ytId||extMedia)&&!window.confirm("Chuyển sang phòng chung sẽ dừng phim đang chiếu. Bạn có thể phát lại sau khi tạo phòng. Tiếp tục?"))return;
-    leaveSolo();setThemeId("marvel");themeRef.current="marvel";setRoomCode("");setLobbyErr("");setParty(true);
+    if(!_getWpClient()){_showKbToast("Chưa kết nối được dịch vụ phòng chung.");return;}
+    const code="MCU-"+(100000+Math.floor(Math.random()*900000));
+    setParty(true);setHostCode(code);setLightsOff(false);
+    enterRoom(code,true,"marvel","D06");
+    void copyInviteFor(code,"marvel");
   };
   ve.useEffect(()=>{
     if(o)return;
@@ -1782,7 +1788,9 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       setLobbyErr("⚠️ Mã phòng không hợp lệ — vui lòng nhập đúng định dạng MCU-XXXX hoặc T1-XXXX.");
       return;
     }
-    const cleanNick=(nick||"").trim()||(hostFlag?"Chủ rạp":"Fan "+Math.floor(10+Math.random()*89));
+    const savedNick=(nick||"").trim();
+    const identity=lockedTheme==="marvel"?(String(accName||"").trim()||(!hostFlag&&/^(Chủ phòng|Chủ rạp)$/i.test(savedNick)?"":savedNick)):savedNick;
+    const cleanNick=identity||(hostFlag?"Chủ rạp":"Fan "+Math.floor(10+Math.random()*89));
     const finalSeat=seatId||selectedSeat||"D06";
     cleanupRoom();
     try{localStorage.setItem("wp_nick_v1",cleanNick)}catch{}
@@ -1833,6 +1841,19 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(list.length>0){
         if(!list.some(m=>m.id===peerIdRef.current)){
           list.push({id:peerIdRef.current,name:nickRef.current||"Fan",host:isHostRef.current,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current});
+        }
+        // Instant invites reserve a seat without a picker. Resolve simultaneous
+        // reservations deterministically (host keeps priority) when presence arrives.
+        if(lockedTheme==="marvel"){
+          const me=list.find(m=>m.id===peerIdRef.current);
+          if(me){
+            const rivals=list.filter(m=>m.seat===me.seat).sort((a,b)=>Number(b.host)-Number(a.host)||(a.id<b.id?-1:a.id>b.id?1:0));
+            if(rivals.length>1&&rivals[0].id!==me.id){
+              const used=new Set(list.map(m=>m.seat));
+              const free=_SEAT_ROWS.flatMap(r=>_SEAT_COLS.map(c=>_fmtSeat(r,c))).find(id=>!used.has(id));
+              if(free){me.seat=free;seatRef.current=free;setSelectedSeat(free);ch.track({name:me.name,host:me.host,seat:free,oxy:me.oxy,av:me.av,of:me.of}).catch(()=>{});}
+            }
+          }
         }
         setMembers(list);
       }
@@ -2092,7 +2113,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(chRef.current!==ch)return;
       setRtStatus(st==="SUBSCRIBED"?"live":st==="CHANNEL_ERROR"||st==="TIMED_OUT"?"error":"connecting");
       if(st==="SUBSCRIBED"){
-        await ch.track({name:cleanNick,host:hostFlag,seat:finalSeat,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current});ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:cleanNick,host:hostFlag,seat:finalSeat,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});ch.send({type:"broadcast",event:"wp-who",payload:stamp({from:peerIdRef.current})});
+        await ch.track({name:cleanNick,host:hostFlag,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current});ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:cleanNick,host:hostFlag,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});ch.send({type:"broadcast",event:"wp-who",payload:stamp({from:peerIdRef.current})});
         setStatusTxt(hostFlag?"Rạp đã sẵn sàng — bấm Chiếu từ Tab phim hoặc dán link YouTube!":"Đã vào ghế "+finalSeat+"! Đang chờ chủ rạp bắt đầu chiếu...");
         if(!hostFlag){
           ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});
@@ -2105,6 +2126,17 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       }
     });
   };
+
+  ve.useEffect(()=>{
+    if(!o||step!=="joining"||directJoinAttempt.current)return;
+    directJoinAttempt.current=true;
+    const code=_initResolved.room;
+    if(_getRoomTheme(code)!=="marvel"){setLobbyErr("Link mời Marvel không hợp lệ.");return;}
+    if(!_getWpClient()){setLobbyErr("Chưa kết nối được dịch vụ phòng chung. Hãy mở lại link.");return;}
+    const seats=_SEAT_ROWS.flatMap(r=>_SEAT_COLS.map(c=>_fmtSeat(r,c))).filter(id=>id!=="D06");
+    const seat=seats[Math.floor(Math.random()*seats.length)];
+    enterRoom(code,false,"marvel",seat);
+  },[o,step,_initResolved.room]);
 
   const handleChangeSeat=async newSeat=>{
     const takenByOther=membersRef.current.some(m=>m.seat===newSeat&&m.id!==peerIdRef.current);
@@ -2520,10 +2552,10 @@ const handleHostTogglePause=()=>{
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-react",payload:_stampWp({emoji,seat:seatRef.current})});
   };
 
-  const handleCopyInvite=async()=>{
+  const copyInviteFor=async(code,tid)=>{
     const base="https://khoa560560.github.io/marvel-tracker/";
-    const effTheme=_getRoomTheme(roomCode)||themeId;
-    const link=`${base}?room=${encodeURIComponent(roomCode)}&theme=${effTheme}`;
+    const effTheme=_getRoomTheme(code)||tid;
+    const link=`${base}?room=${encodeURIComponent(code)}&theme=${effTheme}`;
     try{
       if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");
       await navigator.clipboard.writeText(link);
@@ -2531,6 +2563,14 @@ const handleHostTogglePause=()=>{
     }catch{window.prompt("Sao chép liên kết mời bạn:",link)}
   };
 
+  const handleCopyInvite=()=>copyInviteFor(roomCode,themeId);
+  const clearMarvelInvite=()=>{
+    try{const u=new URL(window.location.href);if(u.searchParams.has("room")&&_resolveInviteParams(u.searchParams.get("room"),u.searchParams.get("theme")).theme==="marvel"){u.searchParams.delete("room");u.searchParams.delete("theme");history.replaceState(history.state,"",u)}}catch{}
+  };
+  const leaveMarvelShared=close=>{
+    cleanupRoom();clearMarvelInvite();setRoomCode("");setParty(false);setLobbyErr("");
+    if(close){setIsHost(false);isHostRef.current=false;setStep("lobby");cl()}else enterSolo();
+  };
   _kbStateRef.current={isHost,ytId,extMedia,streaming,isPaused,themeId,onOxygen,handleHostTogglePause,handleHostSeek,toggleTrueFullscreen,handleToggleOxygen,setLightsOff};if(!o)return null;
   const th=_WP_THEMES[themeId]||_WP_THEMES.marvel;
   const lobbySeatMap=new Map();for(const lm of lobbyMembers){lobbySeatMap.set(lm.seat,lm)}const seatOccupants=new Map();
@@ -2716,6 +2756,7 @@ const handleHostTogglePause=()=>{
       })
     ]
   });
+  if(step==="joining")return C.jsx("div",{className:"mh-choose",role:"dialog","aria-modal":"true","aria-label":"Vào rạp Marvel",children:C.jsxs("section",{children:[C.jsx("h2",{children:lobbyErr?"Không vào được rạp":"Đang vào rạp Marvel…"}),C.jsx("p",{role:"status",children:lobbyErr||"Đang kết nối với phòng xem chung."}),C.jsx("button",{type:"button",className:"mh-party-link",onClick:()=>leaveMarvelShared(true),children:"Đóng"})]})});
   if(solo)return C.jsx(_SoloCinema,{
     children:player,focus:viewMode==="focus",fullscreen:toggleTrueFullscreen,exit:leaveSolo,invite:inviteFromSolo,
     media:extMedia||ytId,playingLive:streaming,paused:isPaused,pause:handleHostTogglePause,
@@ -2735,7 +2776,7 @@ const handleHostTogglePause=()=>{
         children:[C.jsx(_CinemaLogo,{id:t.id,size:"lg"}),C.jsx("strong",{children:t.name}),
           C.jsx("span",{children:t.id==="marvel"?"Vào rạp ngay":"Xem cùng bạn bè"})]
       },t.id))}),
-      C.jsx("button",{type:"button",className:"mh-party-link",onClick:()=>setParty(true),children:"Watch Party · Xem chung bằng mã phòng"})
+      C.jsx("button",{type:"button",className:"mh-party-link",onClick:inviteFromSolo,children:"Tạo phòng xem chung"})
     ]})
   });
   // FULLSCREEN OVERLAY
@@ -2765,7 +2806,7 @@ const handleHostTogglePause=()=>{
                 C.jsx("div",{className:"mt-4 grid grid-cols-2 gap-3",children:Object.values(_WP_THEMES).map(t=>{
                   const act=themeId===t.id;
                   return C.jsxs("button",{
-                    key:t.id,type:"button",onClick:()=>{if(t.id==="marvel"&&!party){enterSolo();return}setThemeId(t.id);setLobbyErr("")},
+                    key:t.id,type:"button",onClick:()=>{if(t.id==="marvel"){enterSolo();return}setThemeId(t.id);setLobbyErr("")},
                     style:{
                       border:act?"2px solid "+t.gold:"1px solid rgba(255,255,255,0.1)",
                       background:act?"rgba(228,0,43,0.18)":"rgba(255,255,255,0.03)"
@@ -2925,11 +2966,11 @@ const handleHostTogglePause=()=>{
                   C.jsx(_CinemaLogo,{id:th.id,size:"md"}),
                   C.jsxs("div",{children:[
                     C.jsx("h2",{className:"text-sm font-black tracking-wide text-white",children:th.title}),
-                    C.jsx("p",{style:{color:th.gold},className:"text-[11px] font-semibold",children:`${rtStatus==="live"?"🟢":rtStatus==="error"?"🔴":"🟡"} Phòng ${roomCode} · Ghế ${selectedSeat} · ${members.length||1} khán giả${themeId==="t1"&&oxyCount>0?` · 🫁 ${oxyCount} đang thở oxy!`:""}`})
+                    C.jsx("p",{style:{color:th.gold},className:"text-[11px] font-semibold",children:`${rtStatus==="live"?"🟢":rtStatus==="error"?"🔴":"🟡"} ${themeId==="marvel"?"Xem chung":"Phòng "+roomCode} · Ghế ${selectedSeat} · ${members.length||1} khán giả${themeId==="t1"&&oxyCount>0?` · 🫁 ${oxyCount} đang thở oxy!`:""}`})
                   ]})
                 ]}),
                 C.jsxs("div",{className:"flex flex-wrap items-center gap-2",children:[
-                  C.jsx("button",{
+                  themeId==="t1"&&C.jsx("button",{
                     type:"button",onClick:()=>{navigator.clipboard?.writeText(roomCode).catch(()=>{});setCopiedCode(!0);setTimeout(()=>setCopiedCode(!1),2000)},
                     style:{border:"1px solid "+th.cardBorder,background:copiedCode?"#10b981":"rgba(255,255,255,0.08)"},
                     className:"rounded-xl px-3 py-1.5 text-xs font-black text-white transition active:scale-95",
@@ -2939,15 +2980,15 @@ const handleHostTogglePause=()=>{
                     type:"button",onClick:handleCopyInvite,
                     style:{background:copied?"#10b981":th.accent},
                     className:"rounded-xl px-3.5 py-1.5 text-xs font-bold text-white shadow transition active:scale-95",
-                    children:copied?"✓ Đã copy link mời!":"🔗 Copy link mời bạn bè"
+                    children:themeId==="marvel"?(copied?"Đã sao chép link":"Mời bạn"):(copied?"✓ Đã copy link mời!":"🔗 Copy link mời bạn bè")
                   }),
                   C.jsx("button",{
-                    type:"button",onClick:()=>{cleanupRoom();setRoomCode("");setLobbyErr("");setStep("lobby")},
+                    type:"button",onClick:()=>{if(themeId==="marvel"){leaveMarvelShared(false);return}cleanupRoom();setRoomCode("");setLobbyErr("");setStep("lobby")},
                     className:"rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white",
-                    children:"Rời phòng / Đổi rạp"
+                    children:themeId==="marvel"?"Về rạp riêng":"Rời phòng / Đổi rạp"
                   }),
                   C.jsx("button",{
-                    type:"button","aria-label":themeId==="marvel"?"Thoát rạp":undefined,onClick:()=>{cleanupRoom();setRoomCode("");setLobbyErr("");setStep("lobby");cl()},
+                    type:"button","aria-label":themeId==="marvel"?"Thoát rạp":undefined,onClick:()=>{if(themeId==="marvel"){leaveMarvelShared(true);return}cleanupRoom();setRoomCode("");setLobbyErr("");setStep("lobby");cl()},
                     className:"rounded-xl p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white",
                     children:C.jsx(dy,{className:"h-5 w-5"})
                   })
