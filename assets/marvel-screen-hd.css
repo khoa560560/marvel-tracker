@@ -1,12 +1,12 @@
 /* Full HD movie plane only. Keep the existing world size, single DOM player
    and independent adaptive WebGL framebuffer. Phones retain 960 x 540. */
 @media (min-width: 761px) and (pointer: fine) {
-  .mh-solo .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-plane {
+  :is(.mh-solo,.mh-room) .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-plane {
     width:1920px;
     height:1080px;
   }
-  .mh-solo .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-idle {gap:32px}
-  .mh-solo .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-idle span {font-size:50px}
-  .mh-solo .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-idle strong {font-size:46px;margin-top:62px}
-  .mh-solo .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-idle p {font-size:32px}
+  :is(.mh-solo,.mh-room) .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-idle {gap:32px}
+  :is(.mh-solo,.mh-room) .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-idle span {font-size:50px}
+  :is(.mh-solo,.mh-room) .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-idle strong {font-size:46px;margin-top:62px}
+  :is(.mh-solo,.mh-room) .mh-hall[data-focus="false"]:not([data-state="error"]) .mh-idle p {font-size:32px}
 }

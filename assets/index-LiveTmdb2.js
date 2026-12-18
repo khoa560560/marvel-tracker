@@ -1156,11 +1156,14 @@ function _resolveInviteParams(rawRoom,rawTheme){
   if(/^\d{3,6}$/.test(cleanRaw))return{room:_normCode(cleanRaw,fallback),theme:fallback};
   return{room:cleanRaw.toUpperCase(),theme:fallback};
 }
-function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat}){
+function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSeat,reservedSeat}){
   const canvas=ve.useRef(null), screen=ve.useRef(null), stick=ve.useRef(null), scene=ve.useRef(null);
   const [attempt,retry]=ve.useState(0);
   const [state,setState]=ve.useState("loading");
-  const [help,setHelp]=ve.useState(true);
+  const [help,setHelp]=ve.useState(true),[physicalSeat,setPhysicalSeat]=ve.useState("");
+  const seatAction=ve.useRef(onSeat),seatCheck=ve.useRef(canSeat);
+  seatAction.current=onSeat;seatCheck.current=canSeat;
+  ve.useEffect(()=>{if(physicalSeat&&reservedSeat&&physicalSeat!==reservedSeat)scene.current?.toggleSeat()},[physicalSeat,reservedSeat]);
   ve.useEffect(()=>{if(playing)setHelp(false)},[playing]);
   ve.useEffect(()=>{
     let alive=true;
@@ -1175,7 +1178,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat}){
     const timeout=setTimeout(fail,12000);
     import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v=20261218hall12").then(({startHall})=>{
       if(!alive)return;
-      scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat);
+      scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false);
       if(controls)controls.current=scene.current;
       clearTimeout(timeout);
       setState("ready");
@@ -1188,6 +1191,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat}){
     C.jsx("canvas",{ref:canvas,"aria-label":"Không gian rạp và nhân vật của bạn"},attempt),
     C.jsx("div",{ref:stick,className:"mh-stick","aria-label":"Cần di chuyển",children:C.jsx("span",{})}),
     !controls&&!focus&&state==="ready"&&C.jsxs("div",{className:"mh-tools",children:[
+      onSeat&&C.jsx("button",{type:"button",onClick:()=>scene.current?.toggleSeat(),title:"Ngồi / đứng (F)","aria-keyshortcuts":"F",children:physicalSeat?"Đứng dậy":"Ngồi"}),
       C.jsx("button",{type:"button",onClick:()=>scene.current?.reset(),children:"↺ Về lối giữa"}),
       C.jsx("button",{type:"button","aria-label":"Đổi góc máy",title:"Đổi góc máy",onClick:()=>scene.current?.cycle(),children:"Góc máy"}),
       C.jsx("button",{type:"button","aria-label":"Hướng dẫn di chuyển","aria-expanded":help,onClick:()=>setHelp(!help),children:"?"})
@@ -1203,7 +1207,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat}){
 
 // The solo screen owns its controls, never a room, channel or host heartbeat.
 // Keep the projected player in one React slot across every view change.
-function _SoloCinema({children,focus,fullscreen,exit,media,playingLive,paused,pause,stop,
+function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,paused,pause,stop,
   share,shareAudio,play,url,setUrl,favorites,error,warning,ytFrame,lights,setLights}){
   const scene=ve.useRef(null),trigger=ve.useRef(null);
   const [open,setOpen]=ve.useState(false),[seat,setSeat]=ve.useState("");
@@ -1275,6 +1279,7 @@ function _SoloCinema({children,focus,fullscreen,exit,media,playingLive,paused,pa
           media?.kind!=="iframe"&&action(paused?"Phát tiếp":"Tạm dừng",pause),
           action(playingLive?"Dừng chiếu":"Dừng phát",stop)
         ]}),
+        action("Mời bạn / Xem chung",invite,{className:"mh-share"}),
         !playingLive&&action("Live Tab / Màn hình",share,{className:"mh-share"}),
         C.jsxs("div",{className:"mh-pair",children:[
           action(focus?"Thu nhỏ":"Phóng to",dismissAfter(fullscreen),{title:focus?"Thu nhỏ (V)":"Phóng to màn chiếu (V)","aria-keyshortcuts":"V"}),
@@ -1651,6 +1656,10 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     cleanupRoom();setIsHost(false);isHostRef.current=false;
     setLightsOff(false);setStep("lobby");
   };
+  const inviteFromSolo=()=>{
+    if((streaming||ytId||extMedia)&&!window.confirm("Chuyển sang phòng chung sẽ dừng phim đang chiếu. Bạn có thể phát lại sau khi tạo phòng. Tiếp tục?"))return;
+    leaveSolo();setThemeId("marvel");themeRef.current="marvel";setRoomCode("");setLobbyErr("");setParty(true);
+  };
   ve.useEffect(()=>{
     if(o)return;
     if(solo)leaveSolo();
@@ -1719,7 +1728,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     if(!stream||!ch)return;
     const old=pcsRef.current.get(targetPeer);
     const lastTs=offerTsRef.current.get(targetPeer)||0;
-    if(old&&(old.connectionState==="new"||old.connectionState==="connecting")&&Date.now()-lastTs<2500)return;
+    const marvelRoom=themeRef.current==="marvel";
+    if(old&&(old.connectionState==="new"||old.connectionState==="connecting"||(marvelRoom&&old.connectionState==="connected"))&&Date.now()-lastTs<(marvelRoom?8000:2500))return;
     offerTsRef.current.set(targetPeer,Date.now());
     if(old){try{old.close()}catch{}}
     pendingIceRef.current.delete(targetPeer);
@@ -1761,6 +1771,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     };
     const offer=await pc.createOffer();
     await pc.setLocalDescription(offer);
+    if(marvelRoom&&(pcsRef.current.get(targetPeer)!==pc||chRef.current!==ch))return;
     ch.send({type:"broadcast",event:"wp-offer",payload:_stampWp({from:peerIdRef.current,to:targetPeer,sdp:offer})});
   };
 
@@ -2307,7 +2318,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
           st.handleHostSeek(d,!1);
           _showKbToast(d<0?"⏪ Lùi 10s cả rạp":"⏩ Tua 10s cả rạp");
         }
-      }else if(solo?e.code==="KeyV":(k==="f"||k==="F")){
+      }else if(st.themeId==="marvel"?e.code==="KeyV":(k==="f"||k==="F")){
         e.preventDefault();
         if(!e.repeat)st.toggleTrueFullscreen();
       }else if(k==="o"||k==="O"){
@@ -2509,13 +2520,15 @@ const handleHostTogglePause=()=>{
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-react",payload:_stampWp({emoji,seat:seatRef.current})});
   };
 
-  const handleCopyInvite=()=>{
+  const handleCopyInvite=async()=>{
     const base="https://khoa560560.github.io/marvel-tracker/";
     const effTheme=_getRoomTheme(roomCode)||themeId;
     const link=`${base}?room=${encodeURIComponent(roomCode)}&theme=${effTheme}`;
-    navigator.clipboard?.writeText(link).catch(()=>{});
-    setCopied(!0);
-    setTimeout(()=>setCopied(!1),2200);
+    try{
+      if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");
+      await navigator.clipboard.writeText(link);
+      setCopied(!0);setTimeout(()=>setCopied(!1),2200);
+    }catch{window.prompt("Sao chép liên kết mời bạn:",link)}
   };
 
   _kbStateRef.current={isHost,ytId,extMedia,streaming,isPaused,themeId,onOxygen,handleHostTogglePause,handleHostSeek,toggleTrueFullscreen,handleToggleOxygen,setLightsOff};if(!o)return null;
@@ -2704,7 +2717,7 @@ const handleHostTogglePause=()=>{
     ]
   });
   if(solo)return C.jsx(_SoloCinema,{
-    children:player,focus:viewMode==="focus",fullscreen:toggleTrueFullscreen,exit:leaveSolo,
+    children:player,focus:viewMode==="focus",fullscreen:toggleTrueFullscreen,exit:leaveSolo,invite:inviteFromSolo,
     media:extMedia||ytId,playingLive:streaming,paused:isPaused,pause:handleHostTogglePause,
     stop:handleStopMedia,share:handleStartScreenShare,shareAudio:shareAudioOk,
     play:handlePlayYt,url:ytInput,setUrl:setYtInput,favorites:favSources,ytFrame:ytFrameRef,
@@ -2956,6 +2969,8 @@ const handleHostTogglePause=()=>{
                     themeId==="marvel"?C.jsx(_MarvelHall,{
                       focus:viewMode==="focus",countdown:mvCountdown,
                       playing:Boolean(streaming||remoteLive||ytId||extMedia),
+                      onSeat:id=>{if(id)handleChangeSeat(id)},reservedSeat:selectedSeat,
+                      canSeat:id=>!membersRef.current.some(m=>m.seat===id&&m.id!==peerIdRef.current),
                       dim:lightsOff ? .5 : (streaming||remoteLive||ytId||extMedia)&&!isPaused ? .74 : 1,
                       children:player
                     }):C.jsxs("div",{

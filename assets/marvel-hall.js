@@ -13,9 +13,9 @@ const seats=rows.flatMap((z,row)=>Array.from({length:10},(_,i)=>({
   x:Math.sign(i-4.5)*(1.5+.9*(abs(i-4.5)-.5)), z
 })))
 
-function nearestSeat(p) {
+function nearestSeat(p,canSeat=()=>true) {
   const distance=s=>hypot(s.x-p.x,s.z-p.z)
-  return seats.reduce((best,s)=>distance(s)<distance(best)?s:best)
+  return seats.filter(s=>canSeat(s.id)).reduce((best,s)=>!best||distance(s)<distance(best)?s:best,null)
 }
 
 // Cast a ray through the pointer and pick the first upholstered back or cushion.
@@ -657,7 +657,7 @@ function project(screen,{eye,right,up,forward,f,solo},planeWidth=960) {
   screen.style.transform='matrix3d('+matrix.join(',')+')'
 }
 
-export function startHall(canvas,screen,stick,fail,onSeat) {
+export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true) {
   // Avoid paying for multisampling on dense displays and smaller devices.
   const antialias=navigator.hardwareConcurrency>=8 && devicePixelRatio<=1
   const gl=canvas.getContext('webgl',{alpha:true,antialias})
@@ -670,7 +670,7 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
   }
   const p=spawn(Boolean(onSeat)),keys=new Set(),events=new AbortController()
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Only the solo desktop movie plane uses Full HD; keep mobile and shared rooms lightweight.
+  // Both premium Marvel desktop modes use Full HD; keep phones lightweight.
   const hdPlane=matchMedia('(min-width: 761px) and (pointer: fine)')
   let request=0,last=0,quality=min(devicePixelRatio,1.5),slow=0,motionUntil=0,restoreTimer=0
   let suspended=false,disposed=false,dim=1,drag,joystick,jx=0,jy=0
@@ -686,7 +686,8 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
       Object.assign(p,standing)
       standing=null
     }else{
-      const seat=target||nearestSeat(p)
+      const seat=target||nearestSeat(p,canSeat)
+      if(!seat||!canSeat(seat.id))return
       standing={...p,gait:0,step:0}
       Object.assign(p,{seat,x:seat.x,z:seat.z-.1,yaw:Math.atan2(-seat.x,seat.z),
         facing:0,tilt:0,zoom:0,gait:0,step:0})
@@ -785,7 +786,8 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
     if(drag?.id!==e.pointerId){
       if(onSeat&&!suspended&&!p.seat&&e.pointerType==='mouse'){
         const rect=canvas.getBoundingClientRect()
-        canvas.parentElement.style.cursor=seatAt(camera(p,rect.width,rect.height),e.clientX-rect.left,e.clientY-rect.top)?'pointer':''
+        const hit=seatAt(camera(p,rect.width,rect.height),e.clientX-rect.left,e.clientY-rect.top)
+        canvas.parentElement.style.cursor=hit?(canSeat(hit.id)?'pointer':'not-allowed'):''
       }
       return
     }
