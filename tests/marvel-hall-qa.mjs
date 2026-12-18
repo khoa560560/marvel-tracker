@@ -96,13 +96,13 @@ async function check(mobile){
   if(!mobile){
     await page.mouse.click(551,470)
     await page.locator('.mh-solo[data-seat="D05"]').waitFor()
-    await page.keyboard.press('e')
+    await page.keyboard.press('f')
     await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
   }
   if(mobile){
     await ensurePanel()
     await action('Ngồi')
-  }else await page.keyboard.press('e')
+  }else await page.keyboard.press('f')
   await page.locator('.mh-solo[data-seat="E05"]').waitFor()
   await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform!==t,initial)
   const seated=await transform()
@@ -113,7 +113,7 @@ async function check(mobile){
   if(mobile){
     await ensurePanel()
     await action('Đứng dậy · E05')
-  }else await page.keyboard.press('e')
+  }else await page.keyboard.press('f')
   await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
   assert.equal(await solo.getAttribute('data-seat'),'')
   if(mobile){
@@ -132,11 +132,13 @@ async function check(mobile){
     assert.notEqual(await transform(),moved)
   }else{
     await ensurePanel()
-    await page.locator('.mh-dock input').fill('wasde')
+    await page.locator('.mh-dock input').fill('wasdfv')
     await page.keyboard.press('w')
     assert.equal(await transform(),initial)
-    await page.keyboard.press('e')
+    await page.keyboard.press('f')
     assert.equal(await solo.getAttribute('data-seat'),'')
+    await page.keyboard.press('v')
+    assert.equal(await page.locator('.mh-hall').getAttribute('data-focus'),'false')
     await film.click()
     await page.keyboard.down('w')
     await page.waitForTimeout(750)
@@ -157,10 +159,11 @@ async function check(mobile){
   await action('Tắt đèn')
   assert.equal(await solo.getAttribute('data-lights'),'off')
   await action('Bật đèn')
-  await action('Phóng to')
+  if(mobile)await action('Phóng to')
+  else await page.keyboard.press('v')
   await page.locator('.mh-hall[data-focus=true]').waitFor()
-  await ensurePanel()
-  await action('Thu nhỏ')
+  if(mobile){await ensurePanel();await action('Thu nhỏ')}
+  else await page.keyboard.press('v')
   await canvas.waitFor()
   await page.waitForTimeout(500)
   const count=await page.evaluate(()=>window.draws)

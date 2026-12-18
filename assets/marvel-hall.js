@@ -464,9 +464,9 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
     schedule()
   }
   on(window,'keydown',e=>{
-    if(suspended||e.ctrlKey||e.altKey||e.metaKey||!/^Key[WASDE]$/.test(e.code)
+    if(suspended||e.ctrlKey||e.altKey||e.metaKey||!/^Key[WASDF]$/.test(e.code)
        ||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return
-    if(e.code==='KeyE'){
+    if(e.code==='KeyF'){
       if(onSeat&&!e.repeat){e.preventDefault();toggleSeat()}
       return
     }

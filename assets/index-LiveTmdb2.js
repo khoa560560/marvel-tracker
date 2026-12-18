@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.18-marvelhall.6";
+const _APP_VERSION="2026.12.18-marvelhall.7";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1277,7 +1277,7 @@ function _SoloCinema({children,focus,fullscreen,exit,media,playingLive,paused,pa
         ]}),
         !playingLive&&action("Live Tab / Màn hình",share,{className:"mh-share"}),
         C.jsxs("div",{className:"mh-pair",children:[
-          action(focus?"Thu nhỏ":"Phóng to",dismissAfter(fullscreen)),
+          action(focus?"Thu nhỏ":"Phóng to",dismissAfter(fullscreen),{title:focus?"Thu nhỏ (V)":"Phóng to màn chiếu (V)","aria-keyshortcuts":"V"}),
           action(lights?"Bật đèn":"Tắt đèn",()=>setLights(v=>!v))
         ]}),
         !focus&&C.jsxs("div",{className:"mh-pair",children:[
@@ -1287,9 +1287,9 @@ function _SoloCinema({children,focus,fullscreen,exit,media,playingLive,paused,pa
         ]}),
         !focus&&C.jsx("p",{children:matchMedia("(pointer:coarse)").matches
           ?"Dùng cần để đi, vuốt để nhìn quanh. Chạm ghế để ngồi."
-          :"WASD để đi · Kéo để xoay · Cuộn để thu phóng · E để ngồi hoặc đứng. Bạn cũng có thể bấm vào ghế."})
+          :"WASD để đi · Kéo để xoay · Cuộn để thu phóng · F để ngồi hoặc đứng · V để phóng to/thu nhỏ màn chiếu. Bạn cũng có thể bấm vào ghế."})
       ]}),
-      !focus&&!open&&action(seat?"Đứng dậy · "+seat:"Ngồi · E",()=>scene.current?.toggleSeat(),{className:"mh-seat-action","aria-label":seat?"Đứng dậy khỏi ghế":"Ngồi ghế gần nhất",title:seat?"Đứng dậy (E)":"Ngồi ghế gần nhất (E) hoặc bấm trực tiếp ghế trong rạp"}),
+      !focus&&!open&&action(seat?"Đứng dậy · F · "+seat:"Ngồi · F",()=>scene.current?.toggleSeat(),{className:"mh-seat-action","aria-label":seat?"Đứng dậy khỏi ghế":"Ngồi ghế gần nhất","aria-keyshortcuts":"F",title:seat?"Đứng dậy (F)":"Ngồi ghế gần nhất (F) hoặc bấm trực tiếp ghế trong rạp"}),
       action("🎬 Phim",()=>setOpen(v=>!v),{ref:trigger,className:"mh-film","aria-expanded":open,"aria-controls":"mh-film-panel"})
     ]});
 }
@@ -2307,9 +2307,9 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
           st.handleHostSeek(d,!1);
           _showKbToast(d<0?"⏪ Lùi 10s cả rạp":"⏩ Tua 10s cả rạp");
         }
-      }else if(k==="f"||k==="F"){
+      }else if(solo?e.code==="KeyV":(k==="f"||k==="F")){
         e.preventDefault();
-        st.toggleTrueFullscreen();
+        if(!e.repeat)st.toggleTrueFullscreen();
       }else if(k==="o"||k==="O"){
         if(st.themeId==="t1"){
           e.preventDefault();
