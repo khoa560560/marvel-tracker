@@ -107,6 +107,7 @@ async function runTheme(browser, baseUrl, theme) {
   try {
     await host.goto(baseUrl, { waitUntil: 'networkidle', timeout: 30000 });
     await host.getByRole('button', { name: /Rạp 3D/i }).click();
+    if (theme === 'marvel') await host.locator('.mh-party-link').click();
     if (theme === 't1') await host.locator('button', { hasText: /T1 Esports/i }).click();
     await host.locator('input[placeholder*="Fan"]').first().fill(`Host_${theme}`);
     await host.locator('button', { hasText: /Tạo phòng/i }).click();
@@ -188,7 +189,7 @@ async function runTheme(browser, baseUrl, theme) {
 const name = process.argv[2] || 'chrome';
 const execPath = name === 'coccoc'
   ? 'C:\\Program Files\\CocCoc\\Browser\\Application\\browser.exe'
-  : 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  : process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const server = await startServer(name === 'coccoc' ? 4194 : 4193);
 const browser = await chromium.launch({ executablePath: execPath, headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
 try {

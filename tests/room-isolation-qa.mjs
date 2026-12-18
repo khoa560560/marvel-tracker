@@ -109,6 +109,7 @@ async function openLobby(page, baseUrl, query = '') {
     const wpBtn = page.locator('button[title*="Rạp chiếu 3D"]').first();
     await wpBtn.waitFor({ timeout: 15000 });
     await wpBtn.click();
+    await page.locator('.mh-party-link').click();
   }
   await page.locator('text=Một chỗ ngồi đang chờ bạn.').waitFor({ timeout: 15000 });
 }
@@ -191,7 +192,7 @@ async function getVideoState(page) {
 async function main() {
   runStaticAndUnitChecks();
 
-  const exePath = BROWSER_PATHS[BROWSER_ARG];
+  const exePath = (BROWSER_ARG==='chrome' && process.env.CHROME_PATH) || BROWSER_PATHS[BROWSER_ARG];
   if (!exePath || !fs.existsSync(exePath)) {
     throw new Error(`Browser binary not found for ${BROWSER_ARG}: ${exePath}`);
   }

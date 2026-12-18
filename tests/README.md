@@ -38,3 +38,17 @@ node tests/marvel-hall-qa.mjs
 ```
 
 Đặt `CHROME_PATH` nếu Chromium nằm ngoài `/usr/bin/chromium`. Bài này kiểm tra va chạm, tải lại khi lỗi, điều khiển chuột/bàn phím và cảm ứng, đổi ghế, giải phóng WebGL và chuyển sang T1. Bài chạy trong phiên riêng, chặn kết nối Supabase và dùng danh mục tích hợp. Để kiểm tra truyền video giữa các máy, chạy thêm bộ Watch Party với quyền mạng phù hợp.
+
+## Rạp Marvel trực tiếp
+
+Mở `http://127.0.0.1:5173/?cinema=marvel` hoặc chọn **Rạp 3D → Marvel**. Để kiểm thử phòng có mã, chọn **Watch Party** riêng ở màn chọn rạp. Link mời có `room` luôn ưu tiên phòng đã chỉ định.
+
+Với máy chủ local trên cổng 5173, chạy từ thư mục gốc bằng Chrome desktop. Đặt biến môi trường `CHROME_PATH` trỏ tới tệp thực thi nếu cần. Bài đầu kiểm tra cả khung nhìn desktop và mô phỏng mobile. Bài thứ hai cần tệp WebM có hình và tiếng. Ví dụ tạo tệp tạm với FFmpeg trên Linux rồi kiểm thử như sau.
+
+```sh
+node tests/marvel-hall-qa.mjs
+ffmpeg -f lavfi -i testsrc2=size=480x270:rate=24 -f lavfi -i sine=frequency=440 -t 30 -c:v libvpx -c:a libopus /tmp/marvel-qa.webm
+node tests/marvel-playback-qa.mjs /tmp/marvel-qa.webm
+```
+
+Bài phát phim mở một tab video thử trong phiên Chrome tách biệt và dùng cờ tự chọn đúng tên tab ngẫu nhiên để kiểm tra `getDisplayMedia`. Bài này kiểm tra luồng cục bộ, không xác minh hộp thoại cấp quyền thủ công hay WebRTC giữa hai máy. Bài Watch Party riêng dùng Supabase, cho phép đặt `QA_WEBM_URL` thành URL HTTP của video kiểm thử nếu máy không truy cập được Wikimedia.

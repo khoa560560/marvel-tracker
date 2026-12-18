@@ -133,7 +133,7 @@ function runDataAndUnitTests() {
 async function main() {
   runDataAndUnitTests();
 
-  const exePath = BROWSER_PATHS[BROWSER_ARG];
+  const exePath = (BROWSER_ARG==='chrome' && process.env.CHROME_PATH) || BROWSER_PATHS[BROWSER_ARG];
   if (!exePath || !fs.existsSync(exePath)) throw new Error(`Missing browser binary: ${exePath}`);
 
   const { server, url: baseUrl } = await startStaticServer();
@@ -149,6 +149,7 @@ async function main() {
   });
   await page.route('https://image.tmdb.org/**', (route) => route.abort());
   await page.route('https://cdn.marvel.com/**', (route) => route.abort());
+  await page.route('https://static.tvmaze.com/**', (route) => route.abort());
 
   page.on('pageerror', (e) => consoleErrors.push(`[pageerror] ${e.message}`));
   page.on('console', (m) => {
@@ -276,6 +277,7 @@ async function main() {
 
     // 7. Watch Party Room Isolation quick regression
     await page.locator('button[title*="Rạp chiếu 3D"]').first().click();
+    await page.locator('.mh-party-link').click();
     await page.locator('text=Một chỗ ngồi đang chờ bạn.').waitFor({ timeout: 10000 });
     await page.locator('div[role="dialog"] button', { hasText: 'Marvel' }).first().click();
     await page.locator('div[role="dialog"] input[placeholder*="VD:"]').first().fill('T1-1083');

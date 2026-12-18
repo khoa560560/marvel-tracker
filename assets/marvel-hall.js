@@ -4,11 +4,44 @@ const clamp = (n, lo, hi) => max(lo, min(n, hi))
 const slope = .105, screenWidth = 12.2, screenTop = 8.32
 const rows = [5, 6.9, 8.8, 10.7, 12.6]
 const sides = [-1, 1]
-const spawn = () => ({x:0, z:8.8, zoom:0, yaw:0, tilt:0, facing:0, step:0, gait:0})
+const spawn = (solo) => ({x:0, z:solo ? 13.35 : 8.8, solo, seat:null, zoom:0, yaw:0, tilt:0, facing:0, step:0, gait:0})
+
+// Physical seats only. These coordinates never reserve a Watch Party seat.
+const seats=rows.flatMap((z,row)=>Array.from({length:10},(_,i)=>({
+  id:'ABCDE'[row]+String(i+1).padStart(2,'0'),
+  x:Math.sign(i-4.5)*(1.5+.9*(abs(i-4.5)-.5)), z
+})))
+
+function nearestSeat(p) {
+  const distance=s=>hypot(s.x-p.x,s.z-p.z)
+  return seats.reduce((best,s)=>distance(s)<distance(best)?s:best)
+}
+
+// Cast a ray through the pointer and pick the first upholstered back or cushion.
+function seatAt(cam,x,y) {
+  const {eye,forward,right,up,f,width,height}=cam
+  const ray=forward.map((v,i)=>v+right[i]*(x-width/2)/f-up[i]*(y-height/2)/f)
+  let hit=null,depth=Infinity
+  for(const seat of seats) {
+    const floor=seat.z*slope
+    for(const [z,lo,hi,r] of [[seat.z+.26,.49,1.32,.18],[seat.z-.05,.3,.54,.39]]){
+      let near=.05,far=depth
+      const center=[seat.x,floor+(lo+hi)/2,z], half=[.38,(hi-lo)/2,r]
+      for(let i=0;i<3;i++) {
+        const a=(center[i]-half[i]-eye[i])/(ray[i]||1e-9)
+        const b=(center[i]+half[i]-eye[i])/(ray[i]||1e-9)
+        near=max(near,min(a,b));far=min(far,max(a,b))
+      }
+      if(near<far){depth=near;hit=seat}
+    }
+  }
+  return hit
+}
 
 // Minkowski expansion by the walker's radius. Resolve each axis separately
 // so the walker slides along a row, including on low frame rate devices.
 export function walk(p, dx, dz) {
+  if(p.seat)return 0
   const blocked = (x,z) => abs(x) > .72 && abs(x) < 5.86 &&
     rows.some(row => abs(z-row) < .76)
   const steps = max(1, Math.ceil(hypot(dx,dz)/.08))
@@ -143,7 +176,7 @@ function hall() {
 
 function person(p) {
   const {data,form}=mesh()
-  const c=cos(p.facing),s=sin(p.facing), bob=-.035*p.gait*abs(sin(p.step))
+  const c=cos(p.facing),s=sin(p.facing), bob=p.seat ? -.28 : -.035*p.gait*abs(sin(p.step))
   function part(x,y,z,rings,color,angle=0) {
     form(0,0,0,rings,color,1,10,(u,v,w)=>{
       const a=x+u,b=z+w*cos(angle)+v*sin(angle)
@@ -164,19 +197,19 @@ function person(p) {
     // Triangle wave for a planted foot, smooth return with toe clearance.
     // Solve the two leg segments from hip to target ankle on the ramp.
     const stride=side*Math.asin(sin(p.step))/4.45*p.gait
-    const fz=-stride
-    const foot=.049+slope*c*fz+.135*max(0,side*cos(p.step))*p.gait
+    const fz=p.seat ? -.42 : -stride
+    const foot=p.seat ? .11 : .049+slope*c*fz+.135*max(0,side*cos(p.step))*p.gait
     const hip=.916+bob
     const reach=hip-foot-.086
     const bend=Math.acos(clamp(hypot(stride,reach)/.844,0,1))
-    const a=Math.atan2(stride,reach)+bend
-    const knee=a-2*bend
+    const a=p.seat ? 1.5 : Math.atan2(stride,reach)+bend
+    const knee=p.seat ? 0 : a-2*bend
     part(side*.1,hip,0,[[-.458,.071,.07],[-.19,.092,.094],[0,.098,.102],[.04,.08,.08]],denim,a)
     const kz=-.422*sin(a), ky=hip-.422*cos(a)
     part(side*.1,ky,kz,[[-.43,.05,.05],[-.21,.069,.071],[0,.074,.074],[.046,.067,.066]],0x353039,knee)
     part(side*.1,foot,fz,[[-.03,.072,.14,-.04],[.014,.075,.145,-.04],[.02,0,0]],0xc9d1de)
     part(side*.1,foot,fz,[[.012,.072,.14,-.04],[.073,.065,.106,-.023],[.105,.052,.06]],0x182133)
-    const arm=-stride*1.05, elbow=arm+.23
+    const arm=p.seat ? .18 : -stride*1.05, elbow=p.seat ? 1.42 : arm+.23
     part(side*.243,top-.06,0,[[-.31,.068,.068],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
     part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
     const ey=top-.06-.29*cos(arm), ez=-.29*sin(arm)
@@ -284,15 +317,27 @@ function renderer(gl) {
 function camera(p,width,height) {
   const s=sin(p.yaw),c=cos(p.yaw)
   // Shorten the boom at a wall, looking down to keep the walker in frame.
-  const distance=min(6.3-3.2*p.zoom, (6.96+Math.sign(s)*p.x)/max(.001,abs(s)),
+  const distance=min(p.seat ? 3.1 : 6.3-3.2*p.zoom, (6.96+Math.sign(s)*p.x)/max(.001,abs(s)),
     (c>0 ? 17.94-p.z : p.z-.35)/max(.001,abs(c)))
   // Zoom towards the screen, tilting up from a walking shot to a seated view.
   // On a high orbit, lift the eye instead of losing the avatar below the frame.
   const lift=max(0,p.tilt)
   const zoom=max(0,p.zoom)
-  const f=min(height*(1.06+.14*zoom),width*(1.08-.19*zoom))
-  const rise=3.48-1.12*p.zoom+lift*3.6
-  const angle=Math.atan2(rise,distance)-.392-.32*zoom+p.tilt-.38*lift
+  let f=min(height*(1.06+.14*zoom),width*(1.08-.19*zoom))
+  let rise=3.48-1.12*p.zoom+lift*3.6
+  let angle=Math.atan2(rise,distance)-.392-.32*zoom+p.tilt-.38*lift
+  if(p.solo){
+    const range=hypot(p.x,p.z)+distance
+    if(p.seat){
+      rise=2.22+lift*2
+      // Frame the screen from the selected seat, including seats near the sides.
+      f=min(height*.105,width*.063)*(range-abs(s)*screenWidth*.5)*(1+.32*p.zoom)
+      angle=Math.atan2(p.z*slope+rise-4.05,range)+p.tilt
+    }else{
+      f=min(height*(.97+.12*zoom),width*(1.32-.28*zoom))
+      angle=Math.atan2(rise,distance)-.433-.23*zoom+.05*min(p.zoom,0)+p.tilt-.38*lift
+    }
+  }
   const cp=cos(angle),sp=sin(angle)
   return {width,height,f,eye:[p.x-s*distance,p.z*slope+rise,p.z+c*distance],
     right:[c,0,s],up:[s*sp,cp,-c*sp],forward:[s*cp,-sp,-c*cp]}
@@ -311,7 +356,7 @@ function project(screen,{eye,right,up,forward,f}) {
   screen.style.transform='matrix3d('+matrix.join(',')+')'
 }
 
-export function startHall(canvas,screen,stick,fail) {
+export function startHall(canvas,screen,stick,fail,onSeat) {
   // Avoid paying for multisampling on dense displays and smaller devices.
   const antialias=navigator.hardwareConcurrency>=8 && devicePixelRatio<=1
   const gl=canvas.getContext('webgl',{alpha:true,antialias})
@@ -322,13 +367,29 @@ export function startHall(canvas,screen,stick,fail) {
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
     throw error
   }
-  const p=spawn(),keys=new Set(),events=new AbortController()
+  const p=spawn(Boolean(onSeat)),keys=new Set(),events=new AbortController()
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   let request=0,last=0,quality=min(devicePixelRatio,1.5),slow=0
   let suspended=false,disposed=false,dim=1,drag,joystick,jx=0,jy=0
   const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal})
   const schedule=()=>{
     if(!request&&!disposed&&!suspended&&!document.hidden) request=requestAnimationFrame(frame)
+  }
+  let standing=null
+  function toggleSeat(target) {
+    if(!onSeat||suspended)return
+    if(p.seat){
+      // Restore the known clear standing position instead of clipping a row.
+      Object.assign(p,standing)
+      standing=null
+    }else{
+      const seat=target||nearestSeat(p)
+      standing={...p,gait:0,step:0}
+      Object.assign(p,{seat,x:seat.x,z:seat.z-.1,yaw:Math.atan2(-seat.x,seat.z),
+        facing:0,tilt:0,zoom:0,gait:0,step:0})
+    }
+    onSeat(p.seat?.id||'')
+    release()
   }
   function frame(now) {
     request=0
@@ -344,7 +405,7 @@ export function startHall(canvas,screen,stick,fail) {
       const dx=(x*cos(p.yaw)-z*sin(p.yaw))*speed
       const dz=(x*sin(p.yaw)+z*cos(p.yaw))*speed
       const distance=walk(p,dx,dz)
-      if(x||z) {
+      if(!p.seat&&(x||z)) {
         const turn=Math.atan2(dx,-dz)-p.facing
         p.facing+=Math.atan2(sin(turn),cos(turn))*(reduced?1:min(1,dt*15))
       }
@@ -374,8 +435,13 @@ export function startHall(canvas,screen,stick,fail) {
     schedule()
   }
   on(window,'keydown',e=>{
-    if(suspended||e.ctrlKey||e.altKey||e.metaKey||!/^Key[WASD]$/.test(e.code)
+    if(suspended||e.ctrlKey||e.altKey||e.metaKey||!/^Key[WASDE]$/.test(e.code)
        ||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return
+    if(e.code==='KeyE'){
+      if(onSeat&&!e.repeat){e.preventDefault();toggleSeat()}
+      return
+    }
+    if(p.seat)return
     e.preventDefault()
     keys.add(e.code)
     schedule()
@@ -415,6 +481,12 @@ export function startHall(canvas,screen,stick,fail) {
     drag.x=e.clientX;drag.y=e.clientY
     schedule()
   })
+  on(canvas.parentElement,'pointerup',e=>{
+    if(!onSeat||suspended||drag?.id!==e.pointerId||drag.moved||p.seat)return
+    const rect=canvas.getBoundingClientRect()
+    const seat=seatAt(camera(p,rect.width,rect.height),e.clientX-rect.left,e.clientY-rect.top)
+    if(seat)toggleSeat(seat)
+  })
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
     on(window,event,e=>{if(e.pointerId===drag?.id){drag=null;schedule()}})
   }
@@ -430,7 +502,8 @@ export function startHall(canvas,screen,stick,fail) {
   schedule()
   return {
     cycle(){p.zoom=p.zoom>.5?-.55:p.zoom<0?0:1;schedule()},
-    reset(){Object.assign(p,spawn());release()},
+    toggleSeat,
+    reset(){Object.assign(p,spawn(p.solo));standing=null;onSeat?.('');release()},
     update(focus,light){suspended=focus;dim=light;if(focus)release();else schedule()},
     dispose(){
       disposed=true
