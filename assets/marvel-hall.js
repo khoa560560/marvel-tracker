@@ -2,6 +2,7 @@
 const {sin, cos, abs, min, max, hypot, PI} = Math
 const clamp = (n, lo, hi) => max(lo, min(n, hi))
 const slope = .105, screenWidth = 12.2, screenTop = 8.32
+const screenSize=solo=>solo?{width:13.8,top:8.8}:{width:screenWidth,top:screenTop}
 const rows = [5, 6.9, 8.8, 10.7, 12.6]
 const sides = [-1, 1]
 const spawn = (solo) => ({x:0, z:solo ? 13.35 : 8.8, solo, seat:null, zoom:0, yaw:0, tilt:0, facing:0, step:0, gait:0})
@@ -47,8 +48,9 @@ export function walk(p, dx, dz) {
   const steps = max(1, Math.ceil(hypot(dx,dz)/.08))
   let distance = 0
   for (let i=0; i<steps; i++) {
-    const x = clamp(p.x+dx/steps,-6.65,6.65)
-    const z = clamp(p.z+dz/steps,1.15,15.7)
+    const sideLimit=p.solo?8.4:6.65, rearLimit=p.solo?19.4:15.7
+    const x = clamp(p.x+dx/steps,-sideLimit,sideLimit)
+    const z = clamp(p.z+dz/steps,1.15,rearLimit)
     const ox = p.x, oz = p.z
     if (!blocked(x,p.z)) p.x=x
     if (!blocked(p.x,z)) p.z=z
@@ -96,34 +98,37 @@ function mesh() {
   return {data,quad,box,form}
 }
 
-function hall() {
+function hall(solo=false) {
   const {data,quad,box,form}=mesh()
+  const extra=solo?1.75:0, depth=solo?23.6:19, rear=solo?23.1:18.5
+  const wall=(s,x)=>s*(x+extra)
   const strip=(x,w,start,end,color,h=.008)=>{
     const pt=(u,z)=>[x+u*w/2,slope*z+h,z]
     quad(pt(-1,start),pt(1,start),pt(1,end),pt(-1,end),color)
   }
-  strip(0,15,-1,19,0x30171a,0)
-  strip(0,1.93,1,17,0x341017)
-  box(0,9.35,9,15,.2,19,0x130f11)
-  box(0,5,18.5,15,10,.2,0x372223)
-  box(0,4.6,-.4,15,9.6,.1,0x1b1011)
+  strip(0,15+2*extra,-1,depth,solo?0x22252c:0x30171a,0)
+  strip(0,1.93,1,rear-.9,solo?0x302328:0x341017)
+  box(0,9.35,depth/2-.5,15+2*extra,.2,depth+1,solo?0x161a22:0x130f11)
+  box(0,5,rear,15+2*extra,10,.2,solo?0x242a34:0x372223)
+  box(0,4.6,-.4,15+2*extra,9.6,.1,solo?0x151920:0x1b1011)
   // Timber acoustic fins, brass sconces and recessed ceiling lights.
-  for(let i=0;i<8;i++) {
+  for(let i=0;i<(solo?10:8);i++) {
     const z=1.15+i*2.3
-    box(0,9.15,z,14.8,.16,2.26,0x1a1313)
+    box(0,9.15,z,14.8+2*extra,.16,2.26,solo?0x1e2530:0x1a1313)
+    if(solo) box(0,9.04,z-1.08,11.5,.055,.075,0x838d9d)
     for(const s of sides) {
-      box(s*7.36,4.6,z,.25,9.6,2.3,0x271512)
-      box(s*7.18,1.15,z,.18,2.3,2.28,0x281719)
+      box(wall(s,7.36),4.6,z,.25,9.6,2.3,solo?0x252b35:0x271512)
+      box(wall(s,7.18),1.15,z,.18,2.3,2.28,solo?0x151b23:0x281719)
       for(let j=-6;j<=6;j++){
         const u=z+j*.17
-        box(s*7.18,5.5,u,.12,6.98,.136,0x683523)
+        box(wall(s,7.18),5.5,u,.12,6.98,.136,solo?0x37424e:0x683523)
       }
-      box(s*7.08,5.5,z,.14,7.04,.19,0x331d17)
-      box(s*6.99,4.9,z,.05,1.45,.16,0xb5723b)
-      box(s*6.95,4.9,z,.05,1.25,.11,0xffdf97)
-      box(s*7.08,2.02,z,.09,.036,2.3,0xa06239)
-      box(s*7.09,8.92,z,.085,.062,2.3,0xffd087)
-      box(s*6.98,slope*z+.15,z,.09,.036,2.24,0xffbb67)
+      box(wall(s,7.08),5.5,z,.14,7.04,.19,solo?0x202733:0x331d17)
+      box(wall(s,6.99),4.9,z,.05,1.45,.16,0xb5723b)
+      box(wall(s,6.95),4.9,z,.05,1.25,.11,0xffdf97)
+      box(wall(s,7.08),2.02,z,.09,.036,2.3,0xa06239)
+      box(wall(s,7.09),8.92,z,.085,.062,2.3,0xffd087)
+      box(wall(s,6.98),slope*z+.15,z,.09,.036,2.24,0xffbb67)
       for(const x of [2.3,5.6]){
         form(s*x,9.04,z,[[0,0,0],[0,.15,.15],[.045,.17,.17]],0x73533c)
         form(s*x,9.03,z,[[0,0,0],[0,.11,.11]],0xffedae)
@@ -131,14 +136,15 @@ function hall() {
     }
   }
   for(const s of sides) {
-    box(s*3.6,3.5,18.2,2.5,3.2,.3,0x160e11)
-    box(s*3.6,5.38,18.14,.68,.23,.04,0x7aca93)
+    box(s*3.6,3.5,rear-.3,2.5,3.2,.3,0x160e11)
+    box(s*3.6,5.38,rear-.36,.68,.23,.04,0x7aca93)
     for(const x of [.94,5.64]) {
-      strip(s*x,.072,1,17,0x120d0e,.014)
-      strip(s*x,.018,1,17,0xe8a657,.017)
+      strip(s*x,.072,1,rear-.9,0x120d0e,.014)
+      strip(s*x,.018,1,rear-.9,0xe8a657,.017)
     }
-    for(let i=0;i<6;i++) box(s*(6.34+i*.14),4.5,-.11,.10,8.8,.22,0x9e5733)
+    for(let i=0;i<6;i++) box(s*((solo?7.18:6.34)+i*.14),4.5,-.11,.10,8.8,.22,solo?0x424d5e:0x9e5733)
   }
+  const {width:screenWidth,top:screenTop}=screenSize(solo)
   const w=screenWidth/2, h=screenTop-9*w/8, mid=(screenTop+h)/2
   box(0,mid,-.16,screenWidth+.52,screenTop-h+.52,.24,0x0b0808)
   for(const s of sides) {
@@ -219,7 +225,7 @@ function person(p) {
   return new Float32Array(data)
 }
 
-function renderer(gl) {
+function renderer(gl,solo) {
   const program=gl.createProgram()
   function shader(type,source) {
     const sh=gl.createShader(type)
@@ -247,7 +253,7 @@ function renderer(gl) {
     varying vec4 paint;
     varying vec3 world;
     uniform vec2 walker, viewport;
-    uniform float dim;
+    uniform float dim, wallShift;
     void main(){
       vec3 light=paint.rgb;
       float y=world.y-world.z*.105;
@@ -262,10 +268,10 @@ function renderer(gl) {
         light*=1.-.78/(1.+dot(gap,gap)*2.7);
         light*=1.-.72*exp(-length((world.xz-walker)*vec2(3.,2.)));
       }
-      if(x>6.7)light+=vec3(.65,.39,.18)*exp(-rail*3.-max(0.,abs(world.y-4.9)-.65)*1.9);
+      if(x>6.7+wallShift)light+=vec3(.65,.39,.18)*exp(-rail*3.-max(0.,abs(world.y-4.9)-.65)*1.9);
       if(y>.03 && y<1.38)light*=.66+.34*smoothstep(.15,1.34,y);
       light+=vec3(.12,.068,.039)*exp(-abs(world.z)*.52);
-      light+=vec3(.18,.09,.043)*exp(-abs(x-6.94)*2.)*smoothstep(7.,9.,world.y);
+      light+=vec3(.18,.09,.043)*exp(-abs(x-6.94-wallShift)*2.)*smoothstep(7.,9.,world.y);
       light*=1.-.16*smoothstep(.6,1.4,length(gl_FragCoord.xy/viewport*2.-1.));
       gl_FragColor=vec4(light*dim*paint.a,paint.a);
     }`)
@@ -277,11 +283,11 @@ function renderer(gl) {
   gl.useProgram(program)
   gl.enable(gl.DEPTH_TEST)
   const uniforms={}
-  for(const name of ['eye','right','up','forward','scale','walker','viewport','dim']) uniforms[name]=gl.getUniformLocation(program,name)
+  for(const name of ['eye','right','up','forward','scale','walker','viewport','dim','wallShift']) uniforms[name]=gl.getUniformLocation(program,name)
   const pos=gl.getAttribLocation(program,'point'),color=gl.getAttribLocation(program,'color')
   gl.enableVertexAttribArray(pos)
   gl.enableVertexAttribArray(color)
-  const room=gl.createBuffer(),avatar=gl.createBuffer(),geometry=hall()
+  const room=gl.createBuffer(),avatar=gl.createBuffer(),geometry=hall(solo)
   gl.bindBuffer(gl.ARRAY_BUFFER,room)
   gl.bufferData(gl.ARRAY_BUFFER,geometry,gl.STATIC_DRAW)
   function draw(n) {
@@ -298,6 +304,7 @@ function renderer(gl) {
       gl.uniform2f(uniforms.walker,p.x,p.z)
       gl.uniform2f(uniforms.viewport,gl.drawingBufferWidth,gl.drawingBufferHeight)
       gl.uniform1f(uniforms.dim,dim)
+      gl.uniform1f(uniforms.wallShift,solo?1.75:0)
       gl.bindBuffer(gl.ARRAY_BUFFER,room)
       draw(geometry.length)
       const body=person(p)
@@ -317,8 +324,9 @@ function renderer(gl) {
 function camera(p,width,height) {
   const s=sin(p.yaw),c=cos(p.yaw)
   // Shorten the boom at a wall, looking down to keep the walker in frame.
-  const distance=min(p.seat ? 3.1 : 6.3-3.2*p.zoom, (6.96+Math.sign(s)*p.x)/max(.001,abs(s)),
-    (c>0 ? 17.94-p.z : p.z-.35)/max(.001,abs(c)))
+  const wallLimit=p.solo?8.71:6.96, rearLimit=p.solo?22.54:17.94
+  const distance=min(p.seat ? 3.1 : (p.solo?8.2:6.3)-3.2*p.zoom, (wallLimit+Math.sign(s)*p.x)/max(.001,abs(s)),
+    (c>0 ? rearLimit-p.z : p.z-.35)/max(.001,abs(c)))
   // Zoom towards the screen, tilting up from a walking shot to a seated view.
   // On a high orbit, lift the eye instead of losing the avatar below the frame.
   const lift=max(0,p.tilt)
@@ -331,21 +339,23 @@ function camera(p,width,height) {
     if(p.seat){
       rise=2.22+lift*2
       // Frame the screen from the selected seat, including seats near the sides.
-      f=min(height*.105,width*.063)*(range-abs(s)*screenWidth*.5)*(1+.32*p.zoom)
+      f=min(height*.105,width*.063)*(range-abs(s)*screenSize(true).width*.5)*(1+.32*p.zoom)*screenWidth/screenSize(true).width
       angle=Math.atan2(p.z*slope+rise-4.05,range)+p.tilt
     }else{
-      f=min(height*(.97+.12*zoom),width*(1.32-.28*zoom))
-      angle=Math.atan2(rise,distance)-.433-.23*zoom+.05*min(p.zoom,0)+p.tilt-.38*lift
+      rise=4.05-1.1*p.zoom+lift*3.6
+      f=min(height*(.86+.13*zoom+.10*min(p.zoom,0)),width*(1.05-.14*zoom))
+      angle=Math.atan2(rise,distance)-.30-.18*zoom+p.tilt-.38*lift
     }
   }
   const cp=cos(angle),sp=sin(angle)
-  return {width,height,f,eye:[p.x-s*distance,p.z*slope+rise,p.z+c*distance],
+  return {width,height,f,solo:p.solo,eye:[p.x-s*distance,p.z*slope+rise,p.z+c*distance],
     right:[c,0,s],up:[s*sp,cp,-c*sp],forward:[s*cp,-sp,-c*cp]}
 }
 
 // CSS and GL use the same camera. The DOM plane retains audio, origin,
 // permissions and iframe/video identity even when behind the camera.
-function project(screen,{eye,right,up,forward,f}) {
+function project(screen,{eye,right,up,forward,f,solo}) {
+  const {width:screenWidth,top:screenTop}=screenSize(solo)
   const unit=screenWidth/960
   const column=(x,y,z)=>{
     const dot=v=>v[0]*x+v[1]*y+v[2]*z
@@ -362,7 +372,7 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
   const gl=canvas.getContext('webgl',{alpha:true,antialias})
   canvas.dataset.renderer=gl?'WebGL':'CPU'
   let gpu
-  try { gpu=gl ? renderer(gl) : softwareHall(canvas) }
+  try { gpu=gl ? renderer(gl,Boolean(onSeat)) : softwareHall(canvas,Boolean(onSeat)) }
   catch (error) {
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
     throw error
@@ -517,8 +527,8 @@ export function startHall(canvas,screen,stick,fail,onSeat) {
 }
 
 // For desktops without WebGL, rasterize the same world coordinates when WebGL is unavailable.
-function softwareHall(canvas) {
-  const ctx=canvas.getContext('2d'), room=hall()
+function softwareHall(canvas,solo) {
+  const ctx=canvas.getContext('2d'), room=hall(solo)
   let image, depth, width, height
   function triangle(a,b,c,r,g,blue,alpha) {
     if(a[1]>b[1]) [a,b]=[b,a]
@@ -592,7 +602,7 @@ function softwareHall(canvas) {
         const x=eye[0]+d*(rx+dx*right[0]), z=eye[2]+d*(rz+dx*right[2])
         const y=eye[1]+d*ry,h=y-z*slope
         let gain=1,warm=0
-        if(abs(x)>6.7){
+        if(abs(x)>6.7+(solo?1.75:0)){
           const edge=z-2.3*(Math.floor(z/2.3)+.5)
           const lamp=max(0,abs(y-4.9)-.6)
           warm=155/(1+edge*edge*15+lamp*lamp*8)+70/(1+(9-y)**2*6)

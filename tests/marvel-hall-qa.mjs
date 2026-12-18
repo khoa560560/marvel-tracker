@@ -19,7 +19,14 @@ for (const sign of [-1, 1]) {
   walk(p,0,30)
   assert(p.z>14 && p.z<16,'stay inside the rear wall')
 }
-console.log('PASS: both aisles, row gaps, front and rear bounds')
+for (const sign of [-1,1]) {
+  const p={x:0,z:14,solo:true}
+  walk(p,sign*20,0)
+  assert(Math.abs(p.x)>8 && Math.abs(p.x)<=8.4,'solo side aisle should be wider and bounded')
+  walk(p,0,30)
+  assert(p.z>=19 && p.z<=19.4,'solo rear concourse should be accessible and bounded')
+}
+console.log('PASS: both aisles, row gaps, front and rear bounds, expanded solo concourse')
 
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium'})
 console.log('Testing',browser.version())
@@ -82,7 +89,7 @@ async function check(mobile){
   await action('Về lối giữa')
   await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
   if(!mobile){
-    await page.mouse.click(520,600)
+    await page.mouse.click(583,522)
     await page.locator('.mh-solo[data-seat="D05"]').waitFor()
     await page.keyboard.press('e')
     await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)

@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.18-marvelhall.3";
+const _APP_VERSION="2026.12.18-marvelhall.4";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
