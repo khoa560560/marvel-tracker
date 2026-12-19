@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.19-marvelhall.22";
+const _APP_VERSION="2026.12.19-marvelhall.23";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1418,7 +1418,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     let hlsInst=null,cancelled=!1;
     setMediaErr("");setMediaLoading(!0);
     const safePlay=el=>{
-      if(!el||cancelled)return;
+      if(!el||cancelled||(extMedia.groupStart&&rtStatus==="live"))return;
       el.play().catch(()=>{
         if(cancelled||!el)return;
         el.muted=!0;setRemoteMuted(!0);
@@ -1719,10 +1719,50 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     const send=(event,data)=>{
       if(ch===chRef.current)ch.send({type:"broadcast",event,payload:_stampWp({from:me,media,...data})}).catch(()=>{});
     };
-    const probe=()=>{
-      if(isHost||now()-lastProbe<400)return;
+    // The initial barrier only applies to files started with viewers present.
+    // Joining an existing session never stops the film for the host.
+    const waiting=new Set(membersRef.current.map(m=>m.id).filter(id=>id!==me));
+    let barrier=!!(isHost&&video&&extMedia?.groupStart&&video.paused&&video.currentTime<.01);
+    let actionTimer=0,startTimer=0,lastAction=-Infinity;
+    const samples=[],leadByViewer=new Map();
+    const scheduleAction=(paused,at,sec)=>{
+      if(!Number.isFinite(at)||at<=lastAction)return;
+      lastAction=at;
+      clearTimeout(actionTimer);
+      const wait=isHost?at-now():offset===null?0:at-(now()+offset);
+      actionTimer=setTimeout(()=>{
+        actionTimer=0;
+        if(ch!==chRef.current||isHost!==isHostRef.current)return;
+        latest=null;resetRate();
+        if(Number.isFinite(sec)){lastSeek=now();applyLocalSeek(sec)}
+        else applyLocalPauseState(paused);
+      },Math.max(0,Math.min(350,wait)));
+    };
+    const command=(paused,sec)=>{
+      if(!isHost||membersRef.current.length<2)return false;
+      if(barrier||actionTimer)return true;
+      // Schedule one shared deadline. A departed viewer cannot keep the
+      // room waiting. A slow link can never add more than 300ms per control.
+      let lead=80;
+      for(const member of membersRef.current){
+        if(member.id!==me)lead=Math.max(lead,leadByViewer.get(member.id)??230);
+      }
+      const at=now()+lead;
+      if(Number.isFinite(sec))send("wp-seek",{at,sec});
+      else send("wp-pause",{at,paused});
+      scheduleAction(paused,at,sec);
+      return true;
+    };
+    const launch=(force=false)=>{
+      if(!barrier||(!force&&(waiting.size||video.readyState<3)))return;
+      barrier=false;clearTimeout(startTimer);
+      if(!command(false))applyLocalPauseState(false);
+    };
+    const probe=(ready=false)=>{
+      if(isHost||(!ready&&now()-lastProbe<350))return;
       lastProbe=pending=now();
-      send("wp-clock",{echo:pending});
+      const rtt=samples.length?Math.min(...samples.map(s=>s.rtt)):null;
+      send("wp-clock",{echo:pending,rtt,ready:!!(video&&video.readyState>=3)});
     };
     const position=()=>{
       if(video)return video.readyState>=1&&Number.isFinite(video.currentTime)?video.currentTime:null;
@@ -1730,20 +1770,20 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       return yt.sec+(ytState===1?(now()-yt.at)*.001:0);
     };
     const transmit=(request)=>{
-      if(!isHost||!isHostRef.current||video?.seeking)return;
+      if(!isHost||!isHostRef.current||video?.seeking||(!request&&actionTimer))return;
       const sec=position();
-      if(sec===null||(!request&&now()-lastSent<35&&video&&!video.paused&&video.readyState<3))return;
+      if((sec===null&&!barrier)||(!request&&now()-lastSent<35&&video&&!video.paused&&video.readyState<3))return;
       lastSent=now();
       const paused=video?video.paused:ytState===2||ytState===0||isPausedRef.current;
       const running=video?!paused&&!video.seeking&&video.readyState>=3:!paused&&ytState===1;
-      send("wp-sync",{sec,paused,running,clock:lastSent,...(request?{to:request.from,echo:request.echo}:{})});
+      send("wp-sync",{sec:sec??0,paused,running,clock:lastSent,...(request?{to:request.from,echo:request.echo}:{})});
     };
     const resetRate=()=>{
       clearTimeout(rateTimer);
       if(video&&video.playbackRate!==1)video.playbackRate=1;
     };
     const align=()=>{
-      if(!latest||isHostRef.current||ch!==chRef.current)return;
+      if(!latest||actionTimer||isHostRef.current||ch!==chRef.current)return;
       const {packet:p,at}=latest,t=now(),sec=position();
       if(sec===null||t-at>2800||video?.seeking)return;
       const age=offset===null?t-at:t+offset-p.clock;
@@ -1764,7 +1804,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         if(!hold&&video.paused&&!video.ended)video.play().catch(()=>{});
         // Large offsets require one seek. Smooth small differences with a
         // bounded rate adjustment that expires even on loss of connection.
-        if(err>(p.paused ? .045:.38)&&(!video.ended||p.paused||target<video.duration-.4)){
+        if(err>(p.paused ? .018:.32)&&(!video.ended||p.paused||target<video.duration-.4)){
           resetRate();
           if(p.paused||t-lastSeek>1100){
             lastSeek=t;
@@ -1773,16 +1813,16 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
             try{video.currentTime=Math.min(target+lead,video.duration||Infinity)}catch{}
             if(!hold&&video.paused)video.play().catch(()=>{});
           }
-        }else if(p.running&&err>.065&&!video.ended&&video.readyState>=3){
-          const rate=1+Math.max(-.07,Math.min(.07,diff*.7));
+        }else if(p.running&&err>.023&&!video.ended&&video.readyState>=3){
+          const rate=1+Math.max(-.075,Math.min(.075,diff*1.25));
           if(Math.abs(video.playbackRate-rate)>.003)video.playbackRate=rate;
-          clearTimeout(rateTimer);rateTimer=setTimeout(resetRate,1600);
+          clearTimeout(rateTimer);rateTimer=setTimeout(resetRate,Math.min(1100,Math.max(120,1000*Math.abs(diff/(rate-1)))));
         }else resetRate();
       }else if(yt&&ytState!==3){
         if(p.paused!==isPausedRef.current||(p.paused&&ytState===1)||(!p.paused&&ytState===2)){
           isPausedRef.current=p.paused;applyLocalPauseState(p.paused);
         }
-        if(err>(p.paused ? .15:.55)&&t-lastSeek>2200){
+        if(err>(p.paused ? .06:.35)&&t-lastSeek>2200){
           lastSeek=t;applyLocalSeek(target);
         }
       }
@@ -1790,17 +1830,22 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     const receive=p=>{
       if(isHost||p.to&&p.to!==me||!Number.isFinite(p.sec)||p.sec<0)return;
       if(p.media!==undefined&&p.media!==media)return;
-      if(previousHost!==p.from){previousHost=p.from;latest=null;offset=null}
+      if(previousHost!==p.from){previousHost=p.from;latest=null;offset=null;samples.length=0;lastAction=-Infinity}
       const t=now();
       if(!Number.isFinite(p.clock)){
         // Older hosts only announce their position every five seconds.
         p={...p,clock:t,running:!p.paused};
       }
       if(p.to===me&&pending>=0&&p.echo===pending){
-        if(t-pending<2500)offset=p.clock-(pending+t)/2;
+        if(t-pending<2000){
+          // Use the least congested recent exchange to estimate clock skew.
+          samples.push({rtt:t-pending,offset:p.clock-(pending+t)/2});
+          if(samples.length>5)samples.shift();
+          offset=samples.reduce((a,b)=>a.rtt<b.rtt?a:b).offset;
+        }
         pending=-1;
       }
-      if(latest&&p.clock<latest.packet.clock)return;
+      if(p.clock<lastAction||latest&&p.clock<latest.packet.clock)return;
       latest={packet:p,at:t};
       align();
     };
@@ -1818,13 +1863,27 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         }
       }catch{}
     });
-    filmClock.current={receive,answer:p=>{
-      if(p.media===media&&typeof p.from==="string"&&Number.isFinite(p.echo))transmit(p);
+    filmClock.current={receive,command,schedule:p=>{
+      if(p.media===media&&Number.isFinite(p.at))scheduleAction(p.paused,p.at,p.sec);
+    },answer:p=>{
+      if(p.media!==media||typeof p.from!=="string"||!Number.isFinite(p.echo))return;
+      if(Number.isFinite(p.rtt)&&p.rtt>=0&&membersRef.current.some(m=>m.id===p.from)){
+        leadByViewer.set(p.from,Math.min(300,Math.ceil(p.rtt/2+52)));
+      }
+      transmit(p);
+      if(barrier&&p.ready){waiting.delete(p.from);launch()}
     }};
     if(isHost){
+      if(barrier){
+        listen(video,"canplay",()=>launch());
+        startTimer=setTimeout(()=>launch(true),2500);
+        launch();
+      }
       for(const event of ["playing","pause","waiting","seeked","ended"])listen(video,event,()=>transmit());
       transmit();
     }else{
+      let reported=false;
+      listen(video,"canplay",()=>{if(!reported){reported=true;probe(true)}});
       listen(video,"loadedmetadata",align);
       listen(video,"playing",()=>{
         const elapsed=now()-lastSeek;
@@ -1833,9 +1892,15 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       });
       listen(document,"visibilitychange",()=>{if(!document.hidden)probe()});
       probe();
+      for(const ms of [600,1800]){const id=setTimeout(()=>probe(),ms);abort.signal.addEventListener("abort",()=>clearTimeout(id),{once:true})}
     }
-    const timer=setInterval(isHost?()=>transmit():probe,isHost?1000:8000);
-    return()=>{abort.abort();clearInterval(timer);if(!isHost)resetRate();filmClock.current=null};
+    const timer=setInterval(isHost?()=>transmit():probe,isHost?750:8000);
+    return()=>{
+      abort.abort();clearInterval(timer);clearTimeout(actionTimer);clearTimeout(startTimer);
+      if(!isHost)resetRate();
+      if(barrier&&video&&isHostRef.current&&ch===chRef.current&&extVideoRef.current===video)video.play().catch(()=>{});
+      filmClock.current=null;
+    };
   },[o,step,themeId,rtStatus,isHost,ytId,extMedia]);
 
 
@@ -1927,7 +1992,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     pc.onicecandidate=e=>{
       if(e.candidate){
         iceBuf.push(e.candidate);
-        if(!iceTimer)iceTimer=setTimeout(flushIceOut,120);
+        if(!iceTimer)iceTimer=setTimeout(flushIceOut,marvelRoom?20:120);
       }else{
         if(iceTimer){clearTimeout(iceTimer);iceTimer=null;}
         flushIceOut();
@@ -2096,11 +2161,15 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     });
     ch.on("broadcast",{event:"wp-pause"},({payload:p})=>{
       if(!isValidEvent(p)||!isFromHost(p))return;
-      if(typeof p?.paused==="boolean")applyLocalPauseState(p.paused);
+      if(typeof p?.paused!=="boolean")return;
+      if(lockedTheme==="marvel"&&filmClock.current&&Number.isFinite(p.at))filmClock.current.schedule(p);
+      else applyLocalPauseState(p.paused);
     });
     ch.on("broadcast",{event:"wp-seek"},({payload:p})=>{
       if(!isValidEvent(p)||!isFromHost(p))return;
-      if(typeof p?.sec==="number")applyLocalSeek(p.sec);
+      if(!Number.isFinite(p?.sec))return;
+      if(lockedTheme==="marvel"&&filmClock.current&&Number.isFinite(p.at))filmClock.current.schedule(p);
+      else applyLocalSeek(p.sec);
     });
     if(lockedTheme==="marvel")ch.on("broadcast",{event:"wp-clock"},({payload:p})=>{
       if(isValidEvent(p)&&p?.from&&isHostRef.current)filmClock.current?.answer(p);
@@ -2160,7 +2229,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:nickRef.current||"Fan",host:isHostRef.current,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});
       if(isHostRef.current){
         if(ytIdRef.current||extMediaRef.current){
-          ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current,paused:isPausedRef.current,...(lockedTheme==="marvel"?{snapshot:true}:{})})});
+          ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current?.groupStart?{...extMediaRef.current,groupStart:false}:extMediaRef.current,paused:isPausedRef.current,...(lockedTheme==="marvel"?{snapshot:true}:{})})});
           if(lockedTheme!=="marvel")setTimeout(()=>{
             if(chRef.current!==ch||!isHostRef.current)return;
             const curSec=extVideoRef.current?Math.floor(extVideoRef.current.currentTime||0):ytPosRef.current;
@@ -2187,8 +2256,18 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         setRtcState("connecting");
         const assembledStream=new MediaStream();
         pc.ontrack=ev=>{
+          if(lockedTheme==="marvel"){
+            if(chRef.current!==ch||pcsRef.current.get(p.from)!==pc)return;
+            // Let the decoder adapt to network jitter without adding a fixed
+            // playout floor. Apply the same preference to audio and video.
+            const rx=ev.receiver;
+            try{
+              if(rx&&"jitterBufferTarget" in rx)rx.jitterBufferTarget=0;
+              else if(rx&&"playoutDelayHint" in rx)rx.playoutDelayHint=0;
+            }catch{}
+          }
           if(ev.track&&!assembledStream.getTracks().some(t=>t.id===ev.track.id))assembledStream.addTrack(ev.track);
-          const st=(ev.streams&&ev.streams[0])||assembledStream;
+          const st=lockedTheme==="marvel"?assembledStream:(ev.streams&&ev.streams[0])||assembledStream;
           if(st){
             remoteStreamRef.current=st;
             setYtId(null);setExtMedia(null);setMediaErr("");
@@ -2216,7 +2295,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         pc.onicecandidate=e=>{
           if(e.candidate){
             vIceBuf.push(e.candidate);
-            if(!vIceTimer)vIceTimer=setTimeout(flushVIceOut,120);
+            if(!vIceTimer)vIceTimer=setTimeout(flushVIceOut,lockedTheme==="marvel"?20:120);
           }else{
             if(vIceTimer){clearTimeout(vIceTimer);vIceTimer=null;}
             flushVIceOut();
@@ -2478,7 +2557,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         const st=chRef.current.presenceState();
         const allPids=new Set([...Object.keys(st),...membersRef.current.map(m=>m.id)]);
         const pidList=[...allPids].filter(pid=>pid&&pid!==peerIdRef.current&&!pid.startsWith("preview_"));
-        pidList.forEach((pid,idx)=>setTimeout(()=>{if(localStreamRef.current)createHostOfferFor(pid)},idx*250));
+        pidList.forEach((pid,idx)=>setTimeout(()=>{if(localStreamRef.current)createHostOfferFor(pid)},idx*(themeId==="marvel"?50:250)));
         setTimeout(()=>{if(localStreamRef.current&&chRef.current)chRef.current.send({type:"broadcast",event:"wp-live-ready",payload:_stampWp({from:peerIdRef.current})});},2200);
       }
     }catch(e){
@@ -2528,7 +2607,13 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     }
     if(extVideoRef.current){
       if(paused)extVideoRef.current.pause();
-      else extVideoRef.current.play().catch(()=>{});
+      else {
+        const v=extVideoRef.current;
+        v.play().catch(e=>{
+          if(e?.name!=="NotAllowedError"||v!==extVideoRef.current||isPausedRef.current)return;
+          v.muted=true;setRemoteMuted(true);v.play().catch(()=>{});
+        });
+      }
     }
   };
   
@@ -2609,6 +2694,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
 const handleHostTogglePause=()=>{
     if(!isHostRef.current)return;
     const next=!isPaused;
+    if(themeId==="marvel"&&filmClock.current?.command(next))return;
     applyLocalPauseState(next);
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-pause",payload:_stampWp({from:peerIdRef.current,paused:next})});
   };
@@ -2626,6 +2712,7 @@ const handleHostTogglePause=()=>{
     if(!isHostRef.current)return;
     const current=themeId==="marvel"&&extVideoRef.current?extVideoRef.current.currentTime:ytPosRef.current;
     const target=isAbs?Math.max(0,val):Math.max(0,current+val);
+    if(themeId==="marvel"&&filmClock.current?.command(null,target))return;
     applyLocalSeek(target);
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-seek",payload:_stampWp({from:peerIdRef.current,sec:target})});
   };
@@ -2662,9 +2749,11 @@ const handleHostTogglePause=()=>{
       setStatusTxt("Đang phát YouTube đồng bộ cho cả rạp!");
       if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:_stampWp({from:peerIdRef.current,ytId:parsed.id,extMedia:null})});
     }else{
-      setYtId(null);setExtMedia(parsed);
+      const film=themeId==="marvel"&&parsed.kind==="video"&&step==="room"&&rtStatus==="live"&&membersRef.current.some(m=>m.id!==peerIdRef.current)
+        ?{...parsed,groupStart:true}:parsed;
+      setYtId(null);setExtMedia(film);
       setStatusTxt(parsed.kind==="iframe"?("Đang mở "+parsed.label+" trên màn chiếu! (Nếu web chặn nhúng, bấm 📺 Live Tab)"):("Đang phát "+parsed.label+" đồng bộ cho cả rạp!"));
-      if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:_stampWp({from:peerIdRef.current,ytId:null,extMedia:parsed})});
+      if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:_stampWp({from:peerIdRef.current,ytId:null,extMedia:film})});
     }
   };
   const handleViewerReconnect=()=>{
@@ -2858,7 +2947,7 @@ const handleHostTogglePause=()=>{
         style:{width:"100%",height:"100%",border:0,pointerEvents:"none"}
       }),C.jsx("div",{onClick:()=>{if(isHost){handleHostTogglePause();_showKbToast(isPaused?"▶ Phát tiếp cả rạp":"⏸ Tạm dừng cả rạp")}},onContextMenu:e=>e.preventDefault(),title:solo?"Phát hoặc tạm dừng (Space)":isHost?"Bấm màn hình hoặc phím Space để Phát / Tạm dừng cả rạp":"",style:{position:"absolute",inset:0,zIndex:5,background:"transparent",cursor:isHost?"pointer":"default"}})]}),
         !streaming&&!remoteLive&&!ytId&&extMedia&&(extMedia.kind==="video"||extMedia.kind==="hls")&&C.jsxs("div",{style:{position:"relative",width:"100%",height:"100%"},children:[
-          C.jsx("video",{ref:extVideoRef,autoPlay:!0,playsInline:!0,controls:!1,disablePictureInPicture:!0,onContextMenu:e=>e.preventDefault(),onTimeUpdate:e=>{if(isHost)ytPosRef.current=Math.floor(e.currentTarget.currentTime||0)},onEnded:()=>{if(isHost&&watchQueue.length>0){const [nxt,...rest]=watchQueue;setWatchQueue(rest);handlePlayYt(null,nxt.url);}},style:{width:"100%",height:"100%",objectFit:"contain",background:"#000",pointerEvents:"none"}}),
+          C.jsx("video",{ref:extVideoRef,autoPlay:!extMedia?.groupStart,playsInline:!0,controls:!1,disablePictureInPicture:!0,onContextMenu:e=>e.preventDefault(),onTimeUpdate:e=>{if(isHost)ytPosRef.current=Math.floor(e.currentTarget.currentTime||0)},onEnded:()=>{if(isHost&&watchQueue.length>0){const [nxt,...rest]=watchQueue;setWatchQueue(rest);handlePlayYt(null,nxt.url);}},style:{width:"100%",height:"100%",objectFit:"contain",background:"#000",pointerEvents:"none"}}),
           C.jsx("div",{onClick:()=>{if(isHost){handleHostTogglePause();_showKbToast(isPaused?"▶ Phát tiếp cả rạp":"⏸ Tạm dừng cả rạp")}},onContextMenu:e=>e.preventDefault(),title:solo?"Phát hoặc tạm dừng (Space)":isHost?"Bấm màn hình hoặc phím Space để Phát / Tạm dừng cả rạp":"",style:{position:"absolute",inset:0,zIndex:5,background:"transparent",cursor:isHost?"pointer":"default"}}),
           mediaLoading&&!mediaErr&&C.jsx("div",{style:{pointerEvents:"none",position:"absolute",inset:0,zIndex:10,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,0.45)"},children:C.jsx("span",{className:"rounded-xl border border-white/15 bg-black/80 px-4 py-2 text-xs font-bold text-zinc-200",children:"⏳ Đang tải nguồn video..."})}),
           mediaErr&&C.jsxs("div",{style:{position:"absolute",inset:0,zIndex:14,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"1.25rem",textAlign:"center",background:"rgba(8,8,12,0.92)"},children:[
