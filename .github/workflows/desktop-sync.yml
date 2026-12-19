@@ -1,0 +1,27 @@
+name: Desktop release check
+on:
+  push:
+    branches: [main, feat/marvel-hall-v2]
+    paths: ['desktop/**', 'tests/desktop-sync.mjs', 'version.json', 'index.html', 'assets/**', '.github/workflows/desktop-sync.yml']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate package and synchronize two versions
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath desktop/MarvelTracker-Sync.zip -DestinationPath "$env:RUNNER_TEMP/mt-test"
+          foreach ($f in 'Cai-dong-bo.cmd','install-sync.mjs','server.mjs','start-marvel-tracker.vbs') {
+            $packed = (Get-Content -Raw -LiteralPath "$env:RUNNER_TEMP/mt-test/$f").Replace("`r`n","`n")
+            $source = (Get-Content -Raw -LiteralPath "desktop/$f").Replace("`r`n","`n")
+            if ($source -cne $packed) { throw "Stale desktop package file $f" }
+          }
+          node --check assets/index-LiveTmdb2.js
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          node tests/desktop-sync.mjs

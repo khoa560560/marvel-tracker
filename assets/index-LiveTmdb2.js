@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.19-marvelhall.26";
+const _APP_VERSION="2026.12.20-marvelhall.27";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -5052,20 +5052,27 @@ function m1(){const [_acc]=ve.useState(()=>_readCurrentAcc()),[_authOpen,_setAut
   const _hideMain=_wpOpen&&_inSoloRoom,_soloPaneScroll=ve.useRef(null);
   ve.useLayoutEffect(()=>{if(!_hideMain&&_soloPaneScroll.current!==null){const pane=document.querySelector(".app-main-pane");if(pane){pane.scrollTop=_soloPaneScroll.current;_soloPaneScroll.current=null}}},[_hideMain]);
   ve.useEffect(()=>{
-    let alive=!0;
+    // Never interrupt playback, a room or a form. Check in the foreground
+    // and stage the release for the next open. Keep the user's current origin.
+    if(_wpOpen)return;
+    let alive=true,busy=false;
+    const ctrl=new AbortController();
     const chk=async()=>{
+      if(busy||document.visibilityState!=="visible")return;
+      busy=true;
       try{
-        const r=await fetch("./version.json?t="+Date.now(),{cache:"no-store"});
-        if(!r.ok)return;
+        const r=await fetch("./version.json?check="+Date.now(),{cache:"no-store",signal:ctrl.signal});
+        if(!r.ok||r.headers.get("X-Marvel-Build")==="local")return;
         const d=await r.json();
-        if(alive&&d&&d.version&&d.version!==_APP_VERSION)_setUpdVer(String(d.version));
-      }catch{}
+        if(alive&&typeof d?.version==="string"&&d.version!==_APP_VERSION)_setUpdVer(d.version);
+      }catch{}finally{busy=false}
     };
-    const t=setTimeout(chk,2500);
-    const onVis=()=>{if(document.visibilityState==="visible")chk()};
-    document.addEventListener("visibilitychange",onVis);
-    return()=>{alive=!1;clearTimeout(t);document.removeEventListener("visibilitychange",onVis)};
-  },[]);
+    const t=setTimeout(chk,2500),poll=setInterval(chk,120000);
+    document.addEventListener("visibilitychange",chk);
+    window.addEventListener("online",chk);
+    return()=>{alive=false;ctrl.abort();clearTimeout(t);clearInterval(poll);
+      document.removeEventListener("visibilitychange",chk);window.removeEventListener("online",chk)};
+  },[_wpOpen]);
   ve.useEffect(()=>{
     const onGlobalKey=e=>{
       const t=e.target;

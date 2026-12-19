@@ -19,13 +19,14 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261219hall13" />
     <title>Marvel Tracker — MCU Watchlist</title>
     <script type="module">
-      // Resolve a shared Marvel room at open time, even with a cached index.
+      // Resolve the published entry for both normal web visits and shared rooms.
       const params = new URLSearchParams(location.search);
       const room = (params.get("room") || "").trim();
       const invited = /^MCU-?\d{3,6}$/i.test(room) ||
         (/^\d{3,6}$/.test(room) && params.get("theme") !== "t1");
-      const entry = "./assets/index-LiveTmdb2.js?v=20261219hall26";
-      if (!invited) {
+      const entry = "./assets/index-LiveTmdb2.js?v=20261220hall27";
+      const productionWeb = location.origin === "https://khoa560560.github.io";
+      if (!invited && !productionWeb) {
         await import(entry);
       } else {
         const controller = new AbortController();
@@ -63,7 +64,7 @@
         }
       }
     </script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D_ZjDGD4.css?v=20261219hall26">
+    <link rel="stylesheet" crossorigin href="./assets/index-D_ZjDGD4.css?v=20261220hall27">
   <link rel="stylesheet" href="./assets/marvel-screen-hd.css?v=20261219hall17" />
   <link rel="manifest" href="./manifest.webmanifest?v=20261219hall13"></head>
   <body class="bg-[#0f1014] text-zinc-100 antialiased selection:bg-[#e62429] selection:text-white">
