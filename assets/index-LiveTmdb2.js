@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.19-marvelhall.25";
+const _APP_VERSION="2026.12.19-marvelhall.26";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1207,8 +1207,123 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
 
 // The solo screen owns its controls, never a room, channel or host heartbeat.
 // Keep the projected player in one React slot across every view change.
+
+// Playback actions belong to the host. Sound, subtitles and rendition stay local.
+function _mhRate(n) {
+  return Number.isFinite(n)&&n>=.25&&n<=4?n:1;
+}
+function _mhTracks(v) {
+  const h=v._mhHls;
+  if(h?.subtitleTracks?.length){
+    const list=h.subtitleTracks.map((t,i)=>({id:i,label:t.name||t.lang||("Phụ đề "+(i+1)),lang:t.lang||""}));
+    return {list,active:h.subtitleDisplay===false?-1:h.subtitleTrack,set(i){
+      h.subtitleDisplay=i!==-1;
+      h.subtitleTrack=i;
+    }};
+  }
+  const tracks=Array.from(v.textTracks||[]).filter(t=>["subtitles","captions"].includes(t.kind));
+  return {list:tracks.map((t,i)=>({id:i,label:t.label||t.language||("Phụ đề "+(i+1)),lang:t.language||""})),
+    active:tracks.findIndex(t=>t.mode==="showing"),set(i){
+      tracks.forEach((t,j)=>{t.mode=i===j?"showing":"disabled"});
+    }};
+}
+function _mhStamp(t) {
+  if(!Number.isFinite(t))return "0:00";
+  const n=Math.max(0,Math.floor(t)),m=Math.floor(n/60),pad=x=>String(x).padStart(2,"0");
+  return (m>=60?Math.floor(m/60)+":"+pad(m%60):m)+":"+pad(n%60);
+}
+function _MarvelTransport({video,host,controls,toggle,seek,focus,expand,lights,light,muted,notify}) {
+  const last=ve.useRef(null),timer=ve.useRef(),draft=ve.useRef(null);
+  const [ui,setUI]=ve.useState({paused:true,pos:0,dur:0,vol:1,rate:1,tracks:[],cc:-1,levels:[],quality:-1});
+  const [visible,setVisible]=ve.useState(true),[panel,setPanel]=ve.useState(""),[preview,setPreview]=ve.useState(null);
+  const wake=()=>{
+    setVisible(true);clearTimeout(timer.current);
+    timer.current=setTimeout(()=>setVisible(false),3000);
+  };
+  const refresh=()=>{
+    const v=video.current;if(!v)return;
+    const h=v._mhHls,t=_mhTracks(v);
+    setUI({pos:v.currentTime||0,dur:v.duration,paused:v.paused,vol:v.muted?0:v.volume,
+      rate:_mhRate(v.playbackRate),cc:t.active,tracks:t.list,quality:h?.autoLevelEnabled?-1:h?.manualLevel??h?.loadLevel??-1,
+      levels:(h?.levels||[]).map((l,i)=>({id:i,label:l.height?l.height+"p":Math.round(l.bitrate/1000)+" kb/s"}))});
+  };
+  function captions(i){
+    const v=video.current;if(!v)return;
+    const t=_mhTracks(v);
+    if(!t.list.length){setPanel("cc");wake();notify("Nguồn này không có phụ đề rời. Chữ có sẵn trong hình không thể tắt.");return;}
+    const vi=t.list.find(x=>/^(vi|vie)(-|$)/i.test(x.lang)||/việt|vietnamese/i.test(x.label));
+    const next=i??(t.active>=0?-1:last.current??vi?.id??0);
+    if(next>=0&&!t.list[next])return;
+    if(next>=0)last.current=next;else if(t.active>=0)last.current=t.active;
+    t.set(next);refresh();setPanel("");wake();
+  }
+  function volume(value){
+    const v=video.current;if(!v)return;
+    if(value===undefined){v.muted=!v.muted;if(!v.muted&&!v.volume)v.volume=.7}
+    else {v.volume=Math.min(1,Math.max(0,value));v.muted=v.volume===0}
+    muted(v.muted);refresh();wake();
+  }
+  ve.useEffect(()=>{
+    const v=video.current;if(!v)return;
+    const abort=new AbortController();
+    for(const name of ["loadedmetadata","durationchange","timeupdate","play","pause","ended","ratechange","volumechange","mh-tracks"])
+      v.addEventListener(name,refresh,{signal:abort.signal});
+    for(const name of ["change","addtrack","removetrack"])v.textTracks?.addEventListener(name,refresh,{signal:abort.signal});
+    controls.current={captions,volume};
+    refresh();wake();
+    return()=>{abort.abort();clearTimeout(timer.current);controls.current=null};
+  },[video]);
+  const canSeek=Number.isFinite(ui.dur)&&ui.dur>0;
+  const show=visible||ui.paused||panel||preview!==null;
+  const btn=(label,content,onClick,props={})=>C.jsx("button",{type:"button",title:label,"aria-label":label,onClick,children:content,...props});
+  const menu=name=>{setPanel(old=>old===name?"":name);wake()};
+  const choose=(items,active,action)=>items.map(it=>C.jsx("button",{type:"button","aria-pressed":active===it.id,
+    onClick:()=>{action(it.id);setPanel("");wake()},children:it.label},it.id));
+  const finishSeek=()=>{
+    const val=draft.current;draft.current=null;setPreview(null);
+    if(host&&Number.isFinite(val))seek(val,true);
+    wake();
+  };
+  const when=preview??ui.pos;
+  return C.jsxs("div",{className:"mh-watch","data-show":!!show,
+    onPointerMove:wake,onPointerDown:wake,onFocus:wake,
+    onKeyDown:e=>{if(e.key==="Escape"&&panel){e.preventDefault();e.stopPropagation();setPanel("");wake()}},
+    children:[
+      C.jsx("div",{className:"mh-watch-hit",onClick:()=>{
+        wake();if(panel){setPanel("");return}
+        if(host)toggle();
+      },style:{cursor:host?"pointer":"default"}}),
+      C.jsxs("div",{className:"mh-watch-bar",children:[
+        panel&&C.jsx("div",{className:"mh-watch-menu",children:panel==="cc"?
+          ui.tracks.length?choose([{id:-1,label:"Tắt phụ đề"},...ui.tracks],ui.cc,captions):
+          C.jsx("p",{children:"Không có phụ đề rời. Nếu chữ đã nằm trong hình, hãy chọn nguồn phim khác."}):
+          C.jsxs(ve.Fragment,{children:[
+            host&&C.jsxs(ve.Fragment,{children:[C.jsx("strong",{children:"Tốc độ cả phòng"}),
+              choose([.5,.75,1,1.25,1.5,2].map(n=>({id:n,label:n+"×"})),ui.rate,n=>{video.current.playbackRate=n})]}),
+            C.jsx("strong",{children:"Chất lượng trên máy bạn"}),
+            ui.levels.length?choose([{id:-1,label:"Tự động"},...ui.levels],ui.quality,n=>{
+              const h=video.current?._mhHls;if(h){h.nextLevel=n;refresh()}
+            }):C.jsx("p",{children:"Theo nguồn phát"})
+          ]})}),
+        canSeek&&C.jsx("input",{type:"range",className:"mh-watch-time","aria-label":"Tua phim",min:0,max:ui.dur,step:.1,
+          disabled:!host,value:Math.min(when,ui.dur),onChange:e=>{draft.current=Number(e.target.value);setPreview(draft.current)},
+          onPointerDown:e=>e.currentTarget.setPointerCapture?.(e.pointerId),onPointerUp:e=>{finishSeek();e?.currentTarget.blur()},onKeyUp:finishSeek,onBlur:finishSeek,onPointerCancel:()=>{draft.current=null;setPreview(null)}}),
+        C.jsxs("div",{className:"mh-watch-row",children:[
+          host&&btn(ui.paused?"Phát tiếp":"Tạm dừng",ui.paused?"▶":"❚❚",toggle),
+          btn(ui.vol?"Tắt tiếng":"Bật tiếng",ui.vol?"🔊":"🔇",()=>volume()),
+          C.jsx("input",{type:"range",min:0,max:1,step:.01,"aria-label":"Âm lượng",value:ui.vol,onPointerUp:e=>e.currentTarget.blur(),onChange:e=>volume(Number(e.target.value))}),
+          C.jsx("span",{children:ui.dur===Infinity?"Trực tiếp":_mhStamp(when)+(canSeek?" / "+_mhStamp(ui.dur):"")}),
+          btn("Phụ đề (C)","CC",()=>menu("cc"),{"aria-expanded":panel==="cc","aria-pressed":ui.cc>=0}),
+          btn("Cài đặt","⚙",()=>menu("settings"),{"aria-expanded":panel==="settings"}),
+          btn(lights?"Bật đèn":"Tắt đèn",lights?"☀":"☾",()=>light(x=>!x)),
+          btn(focus?"Thu nhỏ":"Phóng to",focus?"⤢":"⛶",expand)
+        ]})
+      ]})
+    ]});
+}
+
 function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,paused,pause,stop,
-  share,shareAudio,play,url,setUrl,favorites,error,warning,ytFrame,lights,setLights,
+  share,shareAudio,play,url,setUrl,favorites,error,warning,ytFrame,toast,lights,setLights,
   scene,shared,host,copied,connection,connectionIssue,memberCount,onPhysicalSeat,canSeat,reservedSeat,reconnect,reconnectRoom}){
   const trigger=ve.useRef(null);
   const [open,setOpen]=ve.useState(false),[seat,setSeat]=ve.useState("");
@@ -1297,8 +1412,9 @@ function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,pa
         ]}),
         !focus&&C.jsx("p",{children:matchMedia("(pointer:coarse)").matches
           ?"Dùng cần để đi, vuốt để nhìn quanh. Chạm ghế để ngồi."
-          :"WASD để đi · Kéo để xoay · Cuộn để thu phóng · F để ngồi hoặc đứng · V để phóng to/thu nhỏ màn chiếu. Bạn cũng có thể bấm vào ghế."})
+          :"C bật/tắt phụ đề rời · YouTube dùng nút CC · ← → tua 5 giây · WASD để đi · Kéo để xoay · Cuộn để thu phóng · F để ngồi hoặc đứng · V để phóng to/thu nhỏ màn chiếu. Bạn cũng có thể bấm vào ghế."})
       ]}),
+      toast&&C.jsx("div",{role:"status",className:"mh-watch-toast",children:toast}),
       !focus&&!open&&action(seat?"Đứng dậy · F · "+seat:"Ngồi · F",()=>scene.current?.toggleSeat(),{className:"mh-seat-action","aria-label":seat?"Đứng dậy khỏi ghế":"Ngồi ghế gần nhất","aria-keyshortcuts":"F",title:seat?"Đứng dậy (F)":"Ngồi ghế gần nhất (F) hoặc bấm trực tiếp ghế trong rạp"}),
       action("🎬 Phim",()=>setOpen(v=>!v),{ref:trigger,className:"mh-film","aria-expanded":open,"aria-controls":"mh-film-panel"})
     ]});
@@ -1412,6 +1528,31 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   const lastBytesRef=ve.useRef({bytes:0,ts:0});
   const [ytInput,setYtInput]=ve.useState("");
   const [ytId,setYtId]=ve.useState(null);const [extMedia,setExtMedia]=ve.useState(null);const extMediaRef=ve.useRef(null);ve.useEffect(()=>{extMediaRef.current=extMedia},[extMedia]);const extVideoRef=ve.useRef(null);const [isPaused,setIsPaused]=ve.useState(!1);const isPausedRef=ve.useRef(!1);ve.useEffect(()=>{isPausedRef.current=isPaused},[isPaused]);const [mediaErr,setMediaErr]=ve.useState("");const [mediaLoading,setMediaLoading]=ve.useState(!1);const ytFrameRef=ve.useRef(null);const ytPosRef=ve.useRef(0);const ytTickRef=ve.useRef(null);
+  const transportRef=ve.useRef(null),ytVolume=ve.useRef(100);
+  // Follow native YouTube controls even in a private hall, before inviting anyone.
+  ve.useEffect(()=>{
+    if(!o||themeId!=="marvel"||!ytId)return;
+    const frame=ytFrameRef.current;
+    if(!frame)return;
+    const read=e=>{
+      if(e.source!==frame.contentWindow||e.origin!=="https://www.youtube.com")return;
+      try{
+        const data=typeof e.data==="string"?JSON.parse(e.data):e.data;
+        const i=data?.info;
+        if(typeof i?.muted==="boolean")_ytMutedRef.current=i.muted;
+        if(Number.isFinite(i?.volume))ytVolume.current=i.volume;
+        if(!isHostRef.current)return;
+        if(Number.isFinite(i?.currentTime))ytPosRef.current=i.currentTime;
+        const state=data?.event==="onStateChange"?i:i?.playerState;
+        if([0,1,2].includes(state)&&isPausedRef.current!==(state!==1)){
+          isPausedRef.current=state!==1;setIsPaused(state!==1);
+        }
+      }catch{}
+    };
+    window.addEventListener("message",read);
+    return()=>window.removeEventListener("message",read);
+  },[o,themeId,ytId]);
+
   ve.useEffect(()=>{
     const v=extVideoRef.current;
     if(!v||!extMedia||(extMedia.kind!=="video"&&extMedia.kind!=="hls")){setMediaErr("");setMediaLoading(!1);return;}
@@ -1444,6 +1585,13 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
           v.src=extMedia.url;v.load();safePlay(v);
         }else if(window.Hls&&window.Hls.isSupported()){
           hlsInst=new window.Hls();
+          if(themeId==="marvel"){
+            v._mhHls=hlsInst;
+            for(const name of ["MANIFEST_PARSED","LEVEL_SWITCHED","SUBTITLE_TRACKS_UPDATED","SUBTITLE_TRACK_SWITCH"]){
+              const event=window.Hls.Events[name];
+              if(event)hlsInst.on(event,()=>{if(!cancelled)v.dispatchEvent(new Event("mh-tracks"))});
+            }
+          }
           hlsInst.on(window.Hls.Events.ERROR,(_,d)=>{
             if(d&&d.fatal&&!cancelled){
               setMediaLoading(!1);
@@ -1459,6 +1607,13 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
           sc.onload=()=>{
             if(!cancelled&&window.Hls&&window.Hls.isSupported()&&extVideoRef.current){
               hlsInst=new window.Hls();
+          if(themeId==="marvel"){
+            v._mhHls=hlsInst;
+            for(const name of ["MANIFEST_PARSED","LEVEL_SWITCHED","SUBTITLE_TRACKS_UPDATED","SUBTITLE_TRACK_SWITCH"]){
+              const event=window.Hls.Events[name];
+              if(event)hlsInst.on(event,()=>{if(!cancelled)v.dispatchEvent(new Event("mh-tracks"))});
+            }
+          }
               hlsInst.on(window.Hls.Events.ERROR,(_,d)=>{
                 if(d&&d.fatal&&!cancelled){
                   setMediaLoading(!1);
@@ -1482,13 +1637,14 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       v.removeEventListener("playing",onPlay);
       v.removeEventListener("canplay",onPlay);
       v.removeEventListener("waiting",onWait);
+      if(hlsInst&&v._mhHls===hlsInst)delete v._mhHls;
       if(hlsInst){try{hlsInst.destroy()}catch{}}
       try{v.pause();v.removeAttribute("src");v.load();}catch{}
     };
   },[extMedia]);
   ve.useEffect(()=>{
     if(ytTickRef.current)clearInterval(ytTickRef.current);
-    if((themeId!=="marvel"||step!=="room")&&ytId&&!isPaused){
+    if((themeId!=="marvel")&&ytId&&!isPaused){
       ytTickRef.current=setInterval(()=>{ytPosRef.current+=1},1000);
     }
     return()=>{if(ytTickRef.current)clearInterval(ytTickRef.current)};
@@ -1716,6 +1872,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     const listen=(el,name,fn)=>el?.addEventListener(name,fn,{signal:abort.signal});
     let seekCost=.145,pending=-1,offset=null,latest=null,lastSeek=-Infinity,lastProbe=-Infinity;
     let yt=null,ytState=-1,rateTimer,lastSent=-Infinity,previousHost="";
+    let ytRate=1,baseRate=1,lastYtRate=-Infinity;
     const send=(event,data)=>{
       if(ch===chRef.current)ch.send({type:"broadcast",event,payload:_stampWp({from:me,media,...data})}).catch(()=>{});
     };
@@ -1766,21 +1923,21 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     };
     const position=()=>{
       if(video)return video.readyState>=1&&Number.isFinite(video.currentTime)?video.currentTime:null;
-      if(!yt||now()-yt.at>2000)return null;
-      return yt.sec+(ytState===1?(now()-yt.at)*.001:0);
+      if(!yt||ytState===1&&now()-yt.at>2000)return null;
+      return yt.sec+(ytState===1?(now()-yt.at)*.001*ytRate:0);
     };
     const transmit=(request)=>{
       if(!isHost||!isHostRef.current||video?.seeking||(!request&&actionTimer))return;
       const sec=position();
       if((sec===null&&!barrier)||(!request&&now()-lastSent<35&&video&&!video.paused&&video.readyState<3))return;
       lastSent=now();
-      const paused=video?video.paused:ytState===2||ytState===0||isPausedRef.current;
+      const paused=video?video.paused:ytState===1?false:ytState===2||ytState===0||isPausedRef.current;
       const running=video?!paused&&!video.seeking&&video.readyState>=3:!paused&&ytState===1;
-      send("wp-sync",{sec:sec??0,paused,running,clock:lastSent,...(request?{to:request.from,echo:request.echo}:{})});
+      send("wp-sync",{sec:sec??0,paused,running,rate:video?_mhRate(video.playbackRate):ytRate,clock:lastSent,...(request?{to:request.from,echo:request.echo}:{})});
     };
     const resetRate=()=>{
       clearTimeout(rateTimer);
-      if(video&&video.playbackRate!==1)video.playbackRate=1;
+      if(video&&video.playbackRate!==baseRate)video.playbackRate=baseRate;
     };
     const align=()=>{
       if(!latest||actionTimer||isHostRef.current||ch!==chRef.current)return;
@@ -1788,7 +1945,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(sec===null||t-at>2800||video?.seeking)return;
       const age=offset===null?t-at:t+offset-p.clock;
       if(age>3500||age< -500)return;
-      let target=p.sec+(p.running&&!p.paused?Math.max(0,age)*.001:0);
+      baseRate=_mhRate(p.rate);
+      let target=p.sec+(p.running&&!p.paused?Math.max(0,age)*.001*baseRate:0);
       if(video){
         if(Number.isFinite(video.duration))target=Math.min(video.duration,target);
         if(video.seekable.length){
@@ -1809,20 +1967,25 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
           if(p.paused||t-lastSeek>1100){
             lastSeek=t;
             // The decoder spends time finding a keyframe after a seek.
-            const lead=p.running&&!p.paused?seekCost:0;
+            const lead=p.running&&!p.paused?seekCost*baseRate:0;
             try{video.currentTime=Math.min(target+lead,video.duration||Infinity)}catch{}
             if(!hold&&video.paused)video.play().catch(()=>{});
           }
         }else if(p.running&&err>.023&&!video.ended&&video.readyState>=3){
-          const rate=1+Math.max(-.075,Math.min(.075,diff*1.25));
+          const rate=baseRate+Math.max(-.075,Math.min(.075,diff*1.25));
           if(Math.abs(video.playbackRate-rate)>.003)video.playbackRate=rate;
-          clearTimeout(rateTimer);rateTimer=setTimeout(resetRate,Math.min(1100,Math.max(120,1000*Math.abs(diff/(rate-1)))));
+          clearTimeout(rateTimer);rateTimer=setTimeout(resetRate,Math.min(1100,Math.max(120,1000*Math.abs(diff/(rate-baseRate)))));
         }else resetRate();
       }else if(yt&&ytState!==3){
-        if(p.paused!==isPausedRef.current||(p.paused&&ytState===1)||(!p.paused&&ytState===2)){
-          isPausedRef.current=p.paused;applyLocalPauseState(p.paused);
+        if(ytRate!==baseRate&&t-lastYtRate>800){
+          lastYtRate=t;
+          frame.contentWindow?.postMessage(JSON.stringify({event:"command",func:"setPlaybackRate",args:[baseRate]}),"https://www.youtube.com");
         }
-        if(err>(p.paused ? .06:.35)&&t-lastSeek>2200){
+        const hold=p.paused||p.running===false;
+        if(hold!==isPausedRef.current||(hold&&ytState===1)||(!hold&&ytState===2)){
+          isPausedRef.current=hold;applyLocalPauseState(hold);
+        }
+        if(err>(p.paused ? .06:.35)&&t-lastSeek>(p.paused?220:850)){
           lastSeek=t;applyLocalSeek(target);
         }
       }
@@ -1854,13 +2017,33 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       try{
         const data=typeof e.data==="string"?JSON.parse(e.data):e.data;
         const info=data?.info;
-        if(typeof info?.playerState==="number")ytState=info.playerState;
-        if(data?.event==="onStateChange"&&typeof info==="number")ytState=info;
-        if(Number.isFinite(info?.currentTime)){
-          const first=!yt;yt={sec:info.currentTime,at:now()};
-          ytPosRef.current=yt.sec;
-          if(first){if(isHost)transmit();else align()}
+      const oldState=ytState,oldRate=ytRate,expected=position();
+      const state=typeof info?.playerState==="number"?info.playerState:
+        data?.event==="onStateChange"&&typeof info==="number"?info:oldState;
+      const speed=info?.playbackRate??(data?.event==="onPlaybackRateChange"?info:null);
+      if(Number.isFinite(speed))ytRate=_mhRate(speed);
+      const sec=Number.isFinite(info?.currentTime)?info.currentTime:null;
+      const jump=sec!==null&&expected!==null&&Math.abs(sec-expected)>.55;
+      const changed=state!==oldState||ytRate!==oldRate;
+      ytState=state;
+      if(sec!==null||changed&&expected!==null){
+        const first=!yt;yt={sec:sec??expected,at:now()};
+        ytPosRef.current=yt.sec;
+        if(isHost&&(state===1||state===2||state===0)){
+          const paused=state!==1;
+          if(isPausedRef.current!==paused){isPausedRef.current=paused;setIsPaused(paused)}
         }
+        if(first||changed||jump){
+          if(isHost)transmit();
+          else align();
+        }
+      }
+
+
+
+
+
+
       }catch{}
     });
     filmClock.current={receive,command,schedule:p=>{
@@ -1879,7 +2062,14 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         startTimer=setTimeout(()=>launch(true),2500);
         launch();
       }
-      for(const event of ["playing","pause","waiting","seeked","ended"])listen(video,event,()=>transmit());
+      if(video){
+        const reflect=()=>{
+          if(barrier||!isHostRef.current||video.seeking)return;
+          isPausedRef.current=video.paused;setIsPaused(video.paused);
+        };
+        for(const name of ["playing","pause","ended"])listen(video,name,reflect);
+      }
+      for(const event of ["playing","pause","waiting","seeked","ended","ratechange"])listen(video,event,()=>transmit());
       transmit();
     }else{
       let reported=false;
@@ -2635,6 +2825,28 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       const st=_kbStateRef.current;
       const k=e.key;
       const isSyncVid=Boolean(st.ytId||(st.extMedia&&(st.extMedia.kind==="video"||st.extMedia.kind==="hls")));
+    if(st.themeId==="marvel"&&isSyncVid){
+      if(t?.closest?.(".mh-watch button")&&(k===" "||k==="Enter"))return;
+      const ctl=transportRef.current;
+      if(k==="c"||k==="C"){
+        e.preventDefault();
+        if(e.repeat)return;
+        if(ctl)ctl.captions();
+        else if(st.ytId){ytFrameRef.current?.focus();_showKbToast("Bấm CC trên YouTube để bật hoặc tắt phụ đề")}
+        return;
+      }
+      if((k==="m"||k==="M")&&ctl){e.preventDefault();if(!e.repeat)ctl.volume();return}
+      if(k==="ArrowUp"||k==="ArrowDown"){
+        e.preventDefault();
+        const d=k==="ArrowUp"?5:-5;
+        if(ctl&&extVideoRef.current)ctl.volume((extVideoRef.current.muted?0:extVideoRef.current.volume)+d/100);
+        else if(st.ytId){
+          ytVolume.current=Math.min(100,Math.max(0,ytVolume.current+d));
+          ytFrameRef.current?.contentWindow?.postMessage(JSON.stringify({event:"command",func:"setVolume",args:[ytVolume.current]}),"https://www.youtube.com");
+        }
+        return;
+      }
+    }
       if(k===" "){
         if(st.isHost&&(isSyncVid||st.streaming)){
           e.preventDefault();
@@ -2647,9 +2859,9 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       }else if(k==="ArrowLeft"||k==="ArrowRight"){
         if(st.isHost&&isSyncVid){
           e.preventDefault();
-          const d=k==="ArrowLeft"?-10:10;
+          const d=(k==="ArrowLeft"?-1:1)*(st.themeId==="marvel"?5:10);
           st.handleHostSeek(d,!1);
-          _showKbToast(d<0?"⏪ Lùi 10s cả rạp":"⏩ Tua 10s cả rạp");
+        _showKbToast((d<0?"⏪ Lùi ":"⏩ Tua ")+Math.abs(d)+"s cả rạp");
         }
       }else if(st.themeId==="marvel"?e.code==="KeyV":(k==="f"||k==="F")){
         e.preventDefault();
@@ -2693,7 +2905,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   },[o,step]);
 const handleHostTogglePause=()=>{
     if(!isHostRef.current)return;
-    const next=!isPaused;
+    const next=themeId==="marvel"&&extVideoRef.current?!extVideoRef.current.paused:!isPaused;
     if(themeId==="marvel"&&filmClock.current?.command(next))return;
     applyLocalPauseState(next);
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-pause",payload:_stampWp({from:peerIdRef.current,paused:next})});
@@ -2942,13 +3154,15 @@ const handleHostTogglePause=()=>{
       streaming&&C.jsx("video",{ref:el=>{localVideoRef.current=el;if(el&&localStreamRef.current&&el.srcObject!==localStreamRef.current){el.srcObject=localStreamRef.current;el.muted=!0;el.play().catch(()=>{})}},onLoadedMetadata:e=>{e.currentTarget.muted=!0;e.currentTarget.play().catch(()=>{})},autoPlay:!0,playsInline:!0,muted:!0,controls:!1,style:{width:"100%",height:"100%",objectFit:"contain",pointerEvents:"none",transform:"translateZ(0)"}}),
       !streaming&&remoteLive&&C.jsx("video",{ref:remoteVideoRef,autoPlay:!0,playsInline:!0,controls:!1,disablePictureInPicture:!0,onContextMenu:e=>e.preventDefault(),style:{width:"100%",height:"100%",objectFit:"contain",pointerEvents:"none"}}),
       !streaming&&!remoteLive&&ytId&&C.jsxs("div",{style:{position:"relative",width:"100%",height:"100%"},children:[C.jsx("iframe",{
-        ref:ytFrameRef,src:`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&enablejsapi=1&controls=0&origin=${encodeURIComponent(window.location.origin)}`,onLoad:()=>{try{ytFrameRef.current&&ytFrameRef.current.contentWindow&&ytFrameRef.current.contentWindow.postMessage(JSON.stringify({event:"listening",id:1}),"*")}catch{}},
+        title:"YouTube",ref:ytFrameRef,src:`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&enablejsapi=1&controls=${themeId==="marvel"?1:0}&origin=${encodeURIComponent(window.location.origin)}`,onLoad:()=>{try{ytFrameRef.current&&ytFrameRef.current.contentWindow&&ytFrameRef.current.contentWindow.postMessage(JSON.stringify({event:"listening",id:1}),"https://www.youtube.com");if(themeId==="marvel")for(const name of ["onStateChange","onPlaybackRateChange"])ytFrameRef.current?.contentWindow?.postMessage(JSON.stringify({event:"command",func:"addEventListener",args:[name]}),"https://www.youtube.com")}catch{}},
         allow:"autoplay; fullscreen; encrypted-media",allowFullScreen:!0,
-        style:{width:"100%",height:"100%",border:0,pointerEvents:"none"}
-      }),C.jsx("div",{onClick:()=>{if(isHost){handleHostTogglePause();_showKbToast(isPaused?"▶ Phát tiếp cả rạp":"⏸ Tạm dừng cả rạp")}},onContextMenu:e=>e.preventDefault(),title:solo?"Phát hoặc tạm dừng (Space)":isHost?"Bấm màn hình hoặc phím Space để Phát / Tạm dừng cả rạp":"",style:{position:"absolute",inset:0,zIndex:5,background:"transparent",cursor:isHost?"pointer":"default"}})]}),
+        style:{width:"100%",height:"100%",border:0,pointerEvents:themeId==="marvel"?"auto":"none"}
+      }),themeId!=="marvel"&&C.jsx("div",{onClick:()=>{if(isHost){handleHostTogglePause();_showKbToast(isPaused?"▶ Phát tiếp cả rạp":"⏸ Tạm dừng cả rạp")}},onContextMenu:e=>e.preventDefault(),title:solo?"Phát hoặc tạm dừng (Space)":isHost?"Bấm màn hình hoặc phím Space để Phát / Tạm dừng cả rạp":"",style:{position:"absolute",inset:0,zIndex:5,background:"transparent",cursor:isHost?"pointer":"default"}})]}),
         !streaming&&!remoteLive&&!ytId&&extMedia&&(extMedia.kind==="video"||extMedia.kind==="hls")&&C.jsxs("div",{style:{position:"relative",width:"100%",height:"100%"},children:[
           C.jsx("video",{ref:extVideoRef,autoPlay:!extMedia?.groupStart,playsInline:!0,controls:!1,disablePictureInPicture:!0,onContextMenu:e=>e.preventDefault(),onTimeUpdate:e=>{if(isHost)ytPosRef.current=Math.floor(e.currentTarget.currentTime||0)},onEnded:()=>{if(isHost&&watchQueue.length>0){const [nxt,...rest]=watchQueue;setWatchQueue(rest);handlePlayYt(null,nxt.url);}},style:{width:"100%",height:"100%",objectFit:"contain",background:"#000",pointerEvents:"none"}}),
-          C.jsx("div",{onClick:()=>{if(isHost){handleHostTogglePause();_showKbToast(isPaused?"▶ Phát tiếp cả rạp":"⏸ Tạm dừng cả rạp")}},onContextMenu:e=>e.preventDefault(),title:solo?"Phát hoặc tạm dừng (Space)":isHost?"Bấm màn hình hoặc phím Space để Phát / Tạm dừng cả rạp":"",style:{position:"absolute",inset:0,zIndex:5,background:"transparent",cursor:isHost?"pointer":"default"}}),
+          themeId==="marvel"?C.jsx(_MarvelTransport,{video:extVideoRef,controls:transportRef,host:isHost,
+            toggle:handleHostTogglePause,seek:handleHostSeek,focus:viewMode==="focus",expand:toggleTrueFullscreen,
+            lights:lightsOff,light:setLightsOff,muted:setRemoteMuted,notify:_showKbToast},extMedia.url):C.jsx("div",{onClick:()=>{if(isHost){handleHostTogglePause();_showKbToast(isPaused?"▶ Phát tiếp cả rạp":"⏸ Tạm dừng cả rạp")}},onContextMenu:e=>e.preventDefault(),title:solo?"Phát hoặc tạm dừng (Space)":isHost?"Bấm màn hình hoặc phím Space để Phát / Tạm dừng cả rạp":"",style:{position:"absolute",inset:0,zIndex:5,background:"transparent",cursor:isHost?"pointer":"default"}}),
           mediaLoading&&!mediaErr&&C.jsx("div",{style:{pointerEvents:"none",position:"absolute",inset:0,zIndex:10,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,0.45)"},children:C.jsx("span",{className:"rounded-xl border border-white/15 bg-black/80 px-4 py-2 text-xs font-bold text-zinc-200",children:"⏳ Đang tải nguồn video..."})}),
           mediaErr&&C.jsxs("div",{style:{position:"absolute",inset:0,zIndex:14,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"1.25rem",textAlign:"center",background:"rgba(8,8,12,0.92)"},children:[
             C.jsx("p",{className:"text-sm font-black text-red-400",children:"⚠️ Không thể phát video"}),
@@ -2983,7 +3197,7 @@ const handleHostTogglePause=()=>{
           C.jsx("p",{className:"mt-2.5 max-w-md text-[11px] text-zinc-400",children:themeId==="t1"?"Chủ rạp dán link YouTube/MP4/HLS hoặc bấm Chiếu từ tab Chrome (nhớ bật Chia sẻ âm thanh thẻ).":"Bấm 📺 Chiếu từ Tab phim bên dưới (nhớ tích Chia sẻ âm thanh) hoặc dán link YouTube để chiếu lên rạp 3D!"})
         ]
       })),
-      themeId!=="marvel"&&viewMode==="focus"&&C.jsx("button",{type:"button",onClick:toggleTrueFullscreen,style:{position:"absolute",top:"0.85rem",left:"0.85rem",zIndex:30,background:"rgba(0,0,0,0.55)",border:"1px solid rgba(255,255,255,0.22)",opacity:0.75},className:"rounded-lg px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:opacity-100 hover:bg-[#e62429]",children:"✕ Thoát toàn màn hình (ESC)"}),isPaused&&(remoteLive||ytId||streaming)&&C.jsx("div",{style:{pointerEvents:"none",position:"absolute",inset:0,zIndex:12,background:"rgba(0,0,0,0.45)",display:"flex",alignItems:"center",justifyContent:"center"},children:C.jsx("div",{style:{background:"rgba(15,16,20,0.9)",border:"1px solid rgba(255,255,255,0.2)"},className:"rounded-2xl px-5 py-2.5 text-sm font-black text-white shadow-xl",children:solo?"Tạm dừng":"⏸ Chủ rạp đang tạm dừng"})}),(remoteLive||(extMedia&&(extMedia.kind==="video"||extMedia.kind==="hls")))&&remoteMuted&&C.jsx("button",{
+      themeId!=="marvel"&&viewMode==="focus"&&C.jsx("button",{type:"button",onClick:toggleTrueFullscreen,style:{position:"absolute",top:"0.85rem",left:"0.85rem",zIndex:30,background:"rgba(0,0,0,0.55)",border:"1px solid rgba(255,255,255,0.22)",opacity:0.75},className:"rounded-lg px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:opacity-100 hover:bg-[#e62429]",children:"✕ Thoát toàn màn hình (ESC)"}),isPaused&&(remoteLive||ytId&&themeId!=="marvel"||streaming)&&C.jsx("div",{style:{pointerEvents:"none",position:"absolute",inset:0,zIndex:12,background:"rgba(0,0,0,0.45)",display:"flex",alignItems:"center",justifyContent:"center"},children:C.jsx("div",{style:{background:"rgba(15,16,20,0.9)",border:"1px solid rgba(255,255,255,0.2)"},className:"rounded-2xl px-5 py-2.5 text-sm font-black text-white shadow-xl",children:solo?"Tạm dừng":"⏸ Chủ rạp đang tạm dừng"})}),(remoteLive||themeId!=="marvel"&&(extMedia&&(extMedia.kind==="video"||extMedia.kind==="hls")))&&remoteMuted&&C.jsx("button",{
         type:"button",
         onClick:()=>{const vid=remoteVideoRef.current||extVideoRef.current;if(vid){vid.muted=!1;vid.play().catch(()=>{});setRemoteMuted(!1)}},
         style:{position:"absolute",top:"0.75rem",right:"0.75rem",zIndex:20,background:th.accent},
@@ -3071,7 +3285,7 @@ const handleHostTogglePause=()=>{
     media:extMedia||ytId,playingLive:streaming||remoteLive,paused:isPaused,pause:handleHostTogglePause,
     stop:handleStopMedia,share:handleStartScreenShare,shareAudio:shareAudioOk,
     play:handlePlayYt,url:ytInput,setUrl:setYtInput,favorites:favSources,ytFrame:ytFrameRef,
-    lights:lightsOff,setLights:setLightsOff,
+    toast:_kbToast,lights:lightsOff,setLights:setLightsOff,
     error:mediaErr||(!["valid","idle"].includes(linkStatus.state)?linkStatus.msg:""),
     warning:extMedia?.kind==="iframe"?linkStatus.msg:!streaming&&cinemaErrors[0]?.msg
   });

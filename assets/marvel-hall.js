@@ -1033,7 +1033,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   })
   on(canvas.parentElement,'pointerdown',e=>{
     if(suspended||e.button!==0)return
-    if(e.target.closest('button,input,select,.mh-stick'))return
+    if(e.target.closest('button,input,select,.mh-stick,.mh-watch'))return
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
   })
   on(canvas.parentElement,'pointermove',e=>{
@@ -1074,7 +1074,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
     on(window,event,e=>{if(e.pointerId===drag?.id){drag=null;schedule()}})
   }
   on(canvas.parentElement,'wheel',e=>{
-    if(suspended||e.ctrlKey||e.metaKey)return
+    if(suspended||e.ctrlKey||e.metaKey||e.target.closest?.('.mh-watch-menu'))return
     e.preventDefault()
     p.zoom=clamp(p.zoom-e.deltaY*(e.deltaMode ? .045 : .0015),-.55,1)
     schedule()

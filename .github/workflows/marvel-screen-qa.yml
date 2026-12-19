@@ -1,0 +1,20 @@
+name: Marvel screen controls QA
+on:
+  push:
+    branches: [feat/marvel-hall-v2]
+    paths: ['assets/index-LiveTmdb2.js', 'assets/marvel-hall.js', 'tests/marvel-*.cjs', '.github/workflows/marvel-screen-qa.yml']
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tests/marvel-controls.cjs && node tests/marvel-seat-framing.mjs
+      - name: Chrome screen controls
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.56.1
+          CHROME_PATH="$(command -v google-chrome)" node tests/marvel-screen-chrome.cjs

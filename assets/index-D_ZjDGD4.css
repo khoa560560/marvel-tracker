@@ -914,3 +914,31 @@ body:has(.mh-solo .mh-dock) .jarvis-fab.jarvis-in-cinema {top:12px;left:12px;rig
 .mh-solo .mh-seat-action:hover {background:#394a5f}
 @media(hover:hover) and (pointer:fine){.mh-solo .mh-seat-action{display:none}}
 @media(max-width:370px){.mh-solo .mh-seat-action{right:var(--edge);bottom:calc(var(--foot) + 58px)}}
+
+/* Controls live in the same perspective plane as the film. */
+.mh-watch{position:absolute;inset:0;z-index:5;color:white;container-type:inline-size;line-height:1.25}
+.mh-watch-hit{position:absolute;inset:0}
+.mh-watch-bar{position:absolute;bottom:0;left:0;right:0;padding:3.5% 2.2% 1%;font-size:clamp(15px,1.75cqw,34px);background:linear-gradient(transparent,#070609c9 50%,#070609f5);transition:opacity .2s;cursor:default}
+.mh-watch[data-show=false] .mh-watch-bar{opacity:0;pointer-events:none}
+.mh-watch-row{display:flex;align-items:center;gap:.44em}
+.mh-watch-row span{font-size:.83em;flex:1;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.mh-watch button{display:inline-grid;place-items:center;min-width:2.25em;min-height:2.25em;color:#fff;font:inherit;font-weight:700;border:0;border-radius:.46em;background:transparent}
+.mh-watch button:hover,.mh-watch button:focus-visible,.mh-watch button[aria-expanded=true]{background:#ffffff2d}
+.mh-watch button[aria-pressed=true]{box-shadow:inset 0 -.13em #ff3649;background:#a3162cbc}
+.mh-watch input[type=range]{display:block;min-width:0;width:13%;accent-color:#f2243c;height:1.05em;cursor:pointer;touch-action:none}
+.mh-watch input.mh-watch-time{width:100%;margin:0 0 .15em}
+.mh-watch input:disabled{cursor:default}
+.mh-watch-menu{position:absolute;right:2%;bottom:88%;width:min(23em,90%);max-height:35cqw;padding:.65em;border:1px solid #ffffff2d;background:#120f13f7;border-radius:.8em;overflow:auto;box-shadow:0 .35em 2em #0009;touch-action:pan-y}
+.mh-watch-menu strong,.mh-watch-menu p{display:block;font-size:.9em;padding:.45em}
+.mh-watch-menu button{padding:.4em .65em;font-size:.9em;margin:.12em;overflow-wrap:anywhere}
+.mh-solo:has(.mh-hall[data-focus=true] :is(.mh-watch,iframe)) .mh-film{bottom:auto;top:var(--edge)}
+.mh-solo:has(.mh-hall[data-focus=true] :is(.mh-watch,iframe)) .mh-dock{bottom:auto;top:calc(var(--edge) + 60px)}
+@container (max-width:600px){
+ .mh-watch-row{gap:.1em}
+ .mh-watch-row input{display:none!important}
+ .mh-watch-row span{font-size:.75em}
+ .mh-watch-menu{max-height:34cqw}
+}
+@container (max-width:350px){.mh-watch-row span{display:none}.mh-watch-row{justify-content:space-between}}
+
+.mh-watch-toast{position:absolute;left:50%;top:var(--edge);transform:translateX(-50%);padding:9px 14px;border-radius:12px;background:#100e12ee;font-size:14px;text-align:center;max-width:70%;pointer-events:none}
