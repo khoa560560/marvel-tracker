@@ -10,7 +10,27 @@ const counts=[{},{}];
 async function open(browser,index,url){
  const ctx=await browser.newContext({viewport:{width:1366,height:820},locale:'en-US'});
  if(!index)await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin});
- const p=await ctx.newPage();p.setDefaultTimeout(18000);
+ const p=await ctx.newPage();
+ const codes={};
+ p.on('response',r=>{
+   const u=new URL(r.url());
+   if(u.hostname.endsWith('googlevideo.com')||u.hostname.endsWith('youtube.com')&&/youtubei\/v1\/player|\/embed\//.test(u.pathname)){
+     const kind=u.hostname.endsWith("googlevideo.com")?"media":u.pathname.includes("youtubei")?"player":"embed";
+     const key=kind+'-'+r.status();
+     if(!codes[key]){codes[key]=true;log("status "+index,key)}
+   }
+ });
+ await p.addInitScript(()=>{
+   window.reportYT=[];
+   window.addEventListener("message",e=>{
+     if(e.origin!=="https://www.youtube.com")return;
+     try{
+       const d=JSON.parse(e.data);
+       const val=d.event==="onError"?["error",d.info]:typeof d.info?.playerState==="number"?[d.info.playerState,d.info.duration]:null;
+       if(val&&window.reportYT.length<10)window.reportYT.push(val)
+     }catch{}
+   })
+ });p.setDefaultTimeout(18000);
  p.on('websocket',ws=>{
    if(!ws.url().includes('.supabase.co/realtime/v1/'))return;
    const stats=counts[index];
@@ -73,7 +93,7 @@ async function read(frame,yt=true){
 }
 async function playback(pair,yt=true){
  const snap=async()=>Promise.all(pair.map(p=>read(p,yt)));
- const end=Date.now()+23500;
+ const end=Date.now()+10000;
  let last;
  while(Date.now()<end){
    last=await snap();
@@ -136,17 +156,39 @@ async function exercise(pair,yt){
    pages=await makeRoom(browser);
    const [host,guest]=pages;
    let ytOK=false;
-   const id="M7lc1UVf-VE";
+   const id="aqz-KE-bpKQ";
    try{
      await movie(host,'https://www.youtube.com/watch?v='+id);
      await Promise.all(pages.map(p=>p.locator('.mh-player iframe[src*="/embed/'+id+'"]').waitFor()));
      log('youtube embed',{id,both:true});
      await sleep(2400);
      const frames=await Promise.all(pages.map(p=>ytFrame(p,id)));
+     await sleep(3700);
+     const probe=async(tag)=>{
+       for(let k=0;k<2;k++){
+         const detail=await frames[k].evaluate(()=>({
+           text:(document.body.innerText||'').replace(/\\s+/g,' ').slice(0,240),
+           state:document.querySelector('.html5-video-player')?.className?.slice(0,150),
+           play:document.querySelector('.ytp-play-button')?.title,
+           width:document.querySelector('video')?.videoWidth
+         }));
+         log(tag+' '+k,{...detail,info:await pages[k].evaluate(()=>window.reportYT)});
+       }
+     };
+     await probe("pre-play");
+     for(const f of frames){
+       const v=await read(f);
+       if(v.paused&&!v.width){
+         const b=f.locator('.ytp-large-play-button:visible, .ytp-play-button:visible').first();
+         if(await b.isVisible())await b.click({timeout:3500}).catch(()=>{});
+       }
+     }
+     await sleep(3800);
+     await probe("post-play");
      ytOK=await exercise(frames,true);
    }catch(e){log('YouTube unavailable',safe(e.message))}
    log('after YouTube',counts);
-   if(!ytOK){
+   if(!ytOK&&process.env.CONTROL_FILE){
      // Independent diagnostic only. Never count a file test as YouTube.
      try{
        await movie(host,'https://media.w3.org/2010/05/sintel/trailer.mp4');
