@@ -12,6 +12,16 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
       to.ws.send(JSON.stringify(to.array?[to.join||null,ref,topic,event,payload]:{topic,event,payload,ref}));
     }
     ws.onMessage(raw=>{
+      // Supabase encodes user broadcasts as a 7-byte header followed by UTF-8 fields.
+      if(Buffer.isBuffer(raw)&&raw[0]===3){
+        assert.equal(raw[6],1);
+        const start=7+raw[1]+raw[2],end=start+raw[3],body=end+raw[4];
+        const topic=raw.toString("utf8",start,end),event=raw.toString("utf8",end,body);
+        const payload=JSON.parse(raw.toString("utf8",body+raw[5]));
+        events.push(event);
+        for(const peer of sockets)if(peer!==c&&peer.topic===topic)send(peer,topic,"broadcast",{type:"broadcast",event,payload});
+        return;
+      }
       const d=JSON.parse(raw);c.array=Array.isArray(d);
       const {topic,event,payload,ref}=c.array?{topic:d[2],event:d[3],payload:d[4],ref:d[1]}:d;
       if(event==="phx_join"){c.topic=topic;c.join=ref;c.key=payload.config?.presence?.key}
@@ -92,11 +102,13 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
   await page.waitForFunction(()=>window.invitation);
   const invite=new URL(await page.evaluate(()=>window.invitation));
   await page.locator(".mh-film").click();
+  console.log("Invite issued");
   const guest=await cinema();
   await guest.route("**/film.webm",movie);
   await guest.goto("http://localhost:5173/"+invite.search);
   await guest.locator(".mh-solo[data-host=false] .mh-player video").waitFor();
   await guest.waitForFunction(()=>document.querySelector(".mh-player video")?.readyState>=2);
+  console.log("Viewer received movie");
   assert.ok(events.includes("wp-yt"));
   await guest.waitForFunction(()=>document.querySelector(".mh-player video").paused);
   await guest.locator(".mh-player video").evaluate(v=>{v.addTextTrack("captions","Việt","vi").mode="showing"});
@@ -104,6 +116,7 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
   assert.equal(await guest.locator(".mh-player video").evaluate(v=>v.textTracks[0].mode),"disabled");
   assert.equal(await mode(),"showing");
   assert.equal(await guest.locator('.mh-watch button[aria-label="Phát tiếp"]').count(),0);
+  console.log("Viewer paused, captions independent");
   await screen.locator(".mh-watch-hit").click();
   await guest.waitForFunction(()=>{const v=document.querySelector(".mh-player video");return !v.paused&&v.currentTime>.5});
   await screen.locator(".mh-watch-hit").click();
