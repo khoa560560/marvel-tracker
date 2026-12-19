@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T20:59:16.243Z",
+  "updatedAt": "2026-12-19T01:56:40.059Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "wiki_c1c3678ffbc2",
@@ -106,8 +106,8 @@
       "sourceType": "reference",
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "wiki_7076f83fcce5",
@@ -118,8 +118,176 @@
       "sourceType": "reference",
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "wiki_d7eeddc59bd4",
+      "title": "Spider-Man: Brand New Day",
+      "summary": "Spider-Man: Brand New Day is a 2026 American superhero film based on the Marvel Comics character Spider-Man. Produced by Columbia Pictures, Marvel Studios, and Pascal Pictures, and distributed by Sony Pictures Releasing, it is the 38th film in the Marvel Cinematic Universe (MCU) and the fourth film in the MCU Spider-Man film series following Spider-Man: No …",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man%3A_Brand_New_Day",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Comics",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "marveldatabase_f40f8b4c0c0a",
+      "title": "Earth-828 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Earth-828\" (2026-12-19).",
+      "url": "https://marvel.fandom.com/wiki/Earth-828",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "wiki_cff27a559d30",
+      "title": "Multiverse (Marvel Cinematic Universe)",
+      "summary": "The multiverse is a setting within the Marvel Cinematic Universe (MCU) media franchise. Based on the setting of the same name from the Marvel Comics, it is a collection of infinitely many alternate realities and dimensions. First explored in the film Doctor Strange (2016), it is revisited in the film Avengers: Endgame (2019) before playing a key role in Pha…",
+      "url": "https://en.wikipedia.org/wiki/Multiverse_(Marvel_Cinematic_Universe)",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Lịch phát hành",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "mcuwiki_31154cdcded1",
+      "title": "Christine Palmer/Earth-838 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Palmer/Earth-838\" (2026-12-19).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Palmer%2FEarth-838",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "mcuwiki_7fa6009234ae",
+      "title": "Christine Palmer/Earth-617 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Palmer/Earth-617\" (2026-12-19).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Palmer%2FEarth-617",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "mcuwiki_e34cb9cd34fb",
+      "title": "Christine Palmer (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Palmer\" (2026-12-19).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Palmer",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "mcuwiki_1babbd55b8a1",
+      "title": "Christine Everhart/Vibranium Inventor Tony Stark (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Everhart/Vibranium Inventor Tony Stark\" (2026-12-19).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Everhart%2FVibranium_Inventor_Tony_Stark",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "mcuwiki_a11ae1bc8dc4",
+      "title": "Christine Everhart/Stark Expo Ex-Wife Missile Explosion (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Everhart/Stark Expo Ex-Wife Missile Explosion\" (2026-12-19).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Everhart%2FStark_Expo_Ex-Wife_Missile_Explosion",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "mcuwiki_e025ee060369",
+      "title": "Christine Everhart/S.H.I.E.L.D. Helicopter-Destroyer Hawkeye (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Everhart/S.H.I.E.L.D. Helicopter-Destroyer Hawkeye\" (2026-12-19).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Everhart%2FS.H.I.E.L.D._Helicopter-Destroyer_Hawkeye",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "marveldatabase_cd708ce6c45c",
+      "title": "Sentinels (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Sentinels\" (2026-12-19).",
+      "url": "https://marvel.fandom.com/wiki/Sentinels",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "marveldatabase_31678ce056ed",
+      "title": "City of Judgment (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"City of Judgment\" (2026-12-19).",
+      "url": "https://marvel.fandom.com/wiki/City_of_Judgment",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "marveldatabase_c824e2f14370",
+      "title": "Richard Rider (Earth-30847) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Richard Rider (Earth-30847)\" (2026-12-19).",
+      "url": "https://marvel.fandom.com/wiki/Richard_Rider_(Earth-30847)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "marveldatabase_a62835db74c4",
+      "title": "Earth-TRN1884 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Earth-TRN1884\" (2026-12-19).",
+      "url": "https://marvel.fandom.com/wiki/Earth-TRN1884",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "marveldatabase_b09a821452a2",
+      "title": "Downfall (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Downfall (Earth-616)\" (2026-12-19).",
+      "url": "https://marvel.fandom.com/wiki/Downfall_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "mcuwiki_c1c3678ffbc2",
@@ -276,18 +444,6 @@
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-18",
       "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "wiki_d7eeddc59bd4",
-      "title": "Spider-Man: Brand New Day",
-      "summary": "Spider-Man: Brand New Day is a 2026 American superhero film based on the Marvel Comics character Spider-Man. Produced by Columbia Pictures, Marvel Studios, and Pascal Pictures, and distributed by Sony Pictures Releasing, it is the 38th film in the Marvel Cinematic Universe (MCU) and the fourth film in the MCU Spider-Man film series following Spider-Man: No …",
-      "url": "https://en.wikipedia.org/wiki/Spider-Man%3A_Brand_New_Day",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Comics",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
     },
     {
       "id": "mcuwiki_1b8d624d3079",
@@ -575,7 +731,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "rss_2e0684d119a8",
@@ -647,7 +803,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "mcuwiki_7c9212c1c273",
@@ -734,18 +890,6 @@
       "updatedAt": "2026-12-18T20:59:16.243Z"
     },
     {
-      "id": "marveldatabase_f40f8b4c0c0a",
-      "title": "Earth-828 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Earth-828\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Earth-828",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
-    },
-    {
       "id": "marveldatabase_6c67ac5717fb",
       "title": "Equinox Blade (Marvel Database)",
       "summary": "Cập nhật mới trên Marvel Database về \"Equinox Blade\" (2026-12-18).",
@@ -792,6 +936,42 @@
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-18",
       "updatedAt": "2026-12-18T20:59:16.243Z"
+    },
+    {
+      "id": "wiki_3ae801103f8f",
+      "title": "List of Marvel Cinematic Universe films",
+      "summary": "The Marvel Cinematic Universe (MCU) centers on American superhero films produced by Marvel Studios, based on characters from Marvel Comics publications. The MCU is the shared universe in which all of the films are set. Marvel Studios has released 39 films since 2008 and has at least seven more in various stages of development.",
+      "url": "https://en.wikipedia.org/wiki/List_of_Marvel_Cinematic_Universe_films",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Comics",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "rss_f58674cce5ad",
+      "title": "'Avengers: Doomsday' is here: Everything to know about the film - ABC News - Breaking News, Latest News and Videos",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijwFBVV95cUxOT0JuWWI0VDBvTkhNSzJaUlh3aXNvZWlFTmRzTVlhVVlscEtPRkotYWhvMHM1REJpNmM2LUpJZWxVSk1wZV94ZE1GYWQtSnlacjdRMTUtaTljWTJ4ZktQVnpPSHJ5dTVyQ2xyOTFfOEEtQllSTzI0U1F3QUxuNnNDVTJFTEFNd2hxTWwwalJad9IBlAFBVV95cUxNWGZodTk3ODBoMlNLTjd3X3lVNmNySWU2X2h6U2N5U…",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOT0JuWWI0VDBvTkhNSzJaUlh3aXNvZWlFTmRzTVlhVVlscEtPRkotYWhvMHM1REJpNmM2LUpJZWxVSk1wZV94ZE1GYWQtSnlacjdRMTUtaTljWTJ4ZktQVnpPSHJ5dTVyQ2xyOTFfOEEtQllSTzI0U1F3QUxuNnNDVTJFTEFNd2hxTWwwalJad9IBlAFBVV95cUxNWGZodTk3ODBoMlNLTjd3X3lVNmNySWU2X2h6U2N5UUY2WElNdVFldlFUU0htSlFRdE0yYj…",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
+    },
+    {
+      "id": "rss_0ac17f1c56a5",
+      "title": "Samuel L. Jackson Grills Marvel After Nick Fury Misses Out on &#8216;Avengers: Doomsday,' &#8216;Endgame' and More: &#8216;How the F&#8212; Did I Miss That?'",
+      "summary": "Samuel L. Jackson gave rise to the birth of the Avengers on the big screen when he made his Marvel debut as S.H.I.E.L.D. director Nick Fury in the credits scene of 2008's \"Iron Man,\" where his character approaches Robert Downey Jr.'s Tony Stark to discuss the \"Avengers Initiative.\" But for as pivot…",
+      "url": "https://variety.com/2026/film/news/samuel-l-jackson-marvel-avengers-doomsday-endgame-missing-nick-fury-1236979425/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "mcuwiki_cea677615b2f",
@@ -1082,18 +1262,6 @@
       "updatedAt": "2026-12-17T20:59:42.359Z"
     },
     {
-      "id": "wiki_3ae801103f8f",
-      "title": "List of Marvel Cinematic Universe films",
-      "summary": "The Marvel Cinematic Universe (MCU) centers on American superhero films produced by Marvel Studios, based on characters from Marvel Comics publications. The MCU is the shared universe in which all of the films are set. Marvel Studios has released 38 films since 2008 and has at least eight more in various stages of development.",
-      "url": "https://en.wikipedia.org/wiki/List_of_Marvel_Cinematic_Universe_films",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Comics",
-      "publishedAt": "2026-12-17",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
-    },
-    {
       "id": "rss_740ffeaad9b8",
       "title": "‘Avengers: Doomsday’ Cameos: 14 Surprise Heroes From ‘X-Men,’ the MCU and Beyond",
       "summary": "SPOILER ALERT: This article contains major spoilers for \"Avengers: Doomsday,\" now playing in theaters. The MCU's Multiverse Saga has been bringing heroes in from different dimensions, and \"Avengers: Doomsday\" is no different. The major characters brought into the mainline MCU world are from Fox's \"…",
@@ -1116,6 +1284,18 @@
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-17",
       "updatedAt": "2026-12-18T01:59:46.003Z"
+    },
+    {
+      "id": "rss_6ee40c454caa",
+      "title": "'Avengers: Doomsday' ruins 'Endgame's legacy (spoiler-free review) - Mashable",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifEFVX3lxTE92d3BvWWwyTkNUUGpCMjFGSFdlektWa2JtVFdYQklaM1hicWxvNnJha0d0V19IMlJ1R1RfUlktX1hScWx0dXgxdVczWnBocVdPNFpiaHlUTGJid2JJMzVLeF9GbUVRMmVKLVVDYTJjYU5PTkJrQ20xQU1yc1k?oc=5\" target=\"_blank\">'Avengers: Doomsday' ruins 'Endgame's legacy (spoiler-free …",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE92d3BvWWwyTkNUUGpCMjFGSFdlektWa2JtVFdYQklaM1hicWxvNnJha0d0V19IMlJ1R1RfUlktX1hScWx0dXgxdVczWnBocVdPNFpiaHlUTGJid2JJMzVLeF9GbUVRMmVKLVVDYTJjYU5PTkJrQ20xQU1yc1k?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "mcuwiki_f40f8b4c0c0a",
@@ -1250,18 +1430,6 @@
       "updatedAt": "2026-12-17T20:59:42.359Z"
     },
     {
-      "id": "wiki_cff27a559d30",
-      "title": "Multiverse (Marvel Cinematic Universe)",
-      "summary": "The multiverse is a setting within the Marvel Cinematic Universe (MCU) media franchise. Based on the setting of the same name from the Marvel Comics, it is a collection of infinitely many alternate realities and dimensions. First explored in the film Doctor Strange (2016), it is revisited in the film Avengers: Endgame (2019) before playing a key role in Pha…",
-      "url": "https://en.wikipedia.org/wiki/Multiverse_(Marvel_Cinematic_Universe)",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Lịch phát hành",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
-    },
-    {
       "id": "rss_33180f8a62d8",
       "title": "‘Avengers: Doomsday’ Review: Everything the Russo Brothers Learned on the Unexpectedly Satisfying ‘Endgame’ Has Been Discarded in Another Universe - The Hollywood Reporter",
       "summary": "<a href=\"https://news.google.com/rss/articles/CBMivAFBVV95cUxPd1FkMXZGeWFUQ2JwUEtpdFNsT0stSHJObURlS2FFYUFGRkFrY2hjTFZvRmtuS1FOUHFpZVIzZXRMcnd3dENVUmx0ZlROUnBFNHdYTC1LRV9tWmxFdGMxOXZZUWZuZ0FSX29mbl9Ham9VVUZHTDg0VjVROGl0UDF6blBzaXJaR2lYdGFFWENueVFaWTd5OVFJcFVxSUtZeTdyczY2cVktemJrRkVUbWh2ZmNNcURQQmFsU…",
@@ -1271,7 +1439,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
+      "updatedAt": "2026-12-19T01:56:40.059Z"
     },
     {
       "id": "mcuwiki_d7eeddc59bd4",
@@ -1320,174 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-16",
       "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "marveldatabase_f52cd2d0697b",
-      "title": "X-Factor Vol 1 112 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"X-Factor Vol 1 112\" (2026-12-16).",
-      "url": "https://marvel.fandom.com/wiki/X-Factor_Vol_1_112",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "marveldatabase_ee52268df3be",
-      "title": "Wanda Maximoff (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Wanda Maximoff (Earth-616)\" (2026-12-16).",
-      "url": "https://marvel.fandom.com/wiki/Wanda_Maximoff_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "marveldatabase_5199e66f7ee1",
-      "title": "Captain Brazil (Earth-91119) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Captain Brazil (Earth-91119)\" (2026-12-16).",
-      "url": "https://marvel.fandom.com/wiki/Captain_Brazil_(Earth-91119)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "marveldatabase_b8ea1821f687",
-      "title": "Odin Borson (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Odin Borson (Earth-616)\" (2026-12-16).",
-      "url": "https://marvel.fandom.com/wiki/Odin_Borson_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "marveldatabase_1087e3ba1ea8",
-      "title": "Zayla (Earth-18878) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Zayla (Earth-18878)\" (2026-12-16).",
-      "url": "https://marvel.fandom.com/wiki/Zayla_(Earth-18878)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "marveldatabase_026b771fe1bd",
-      "title": "Weather-Controlling Satellite (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Weather-Controlling Satellite\" (2026-12-16).",
-      "url": "https://marvel.fandom.com/wiki/Weather-Controlling_Satellite",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "rss_97a99e684ddf",
-      "title": "Disney Confirms Avengers: Doomsday Post-Credits Scene Limited Only to Infinity Vision Screenings - IGN",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirAFBVV95cUxNaVNVVk9nVEwyYl9Pd3BRTnlObWNlQjZVa1BFak4zYXNxVEU1dFZlN2ZHeUplNXJUTkRRMWNmUFBJbmlxWXFNY3hUYzdaNXVSRnh0Qzg5ODB3Um9NU1JMWC1qNk5NcmtoTzlHOHJVSWdVMlVieUxWSEVxV1ZVN1U5dXRkWXRRU3Z5UHdDNlc1VC13dEsxWTJ1dVk5bm9pbEstUkFnaTBXdEc1VlhL?oc=5\" target=\"_b…",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNaVNVVk9nVEwyYl9Pd3BRTnlObWNlQjZVa1BFak4zYXNxVEU1dFZlN2ZHeUplNXJUTkRRMWNmUFBJbmlxWXFNY3hUYzdaNXVSRnh0Qzg5ODB3Um9NU1JMWC1qNk5NcmtoTzlHOHJVSWdVMlVieUxWSEVxV1ZVN1U5dXRkWXRRU3Z5UHdDNlc1VC13dEsxWTJ1dVk5bm9pbEstUkFnaTBXdEc1VlhL?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Easter Egg & Post-Credit",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18T20:59:16.243Z"
-    },
-    {
-      "id": "rss_0250fa62dbdb",
-      "title": "‘Avengers: Doomsday’ Negative Reviews Raise Concerns From Wall Street Analyst: ‘This Much Money and Talent Should Have Yielded a Better Result’",
-      "summary": "Marvel's \"Avengers: Doomsday\" has pulled in one of the lowest Rotten Tomatoes critics scores of all 39 MCU movies &#8212; and that has prompted at least one Wall Street analyst warning that the bad buzz could \"further diminish the Marvel brand.\" \"Doomsday\" had an estimated production budget of $400…",
-      "url": "https://variety.com/2026/film/news/avengers-doomsday-bad-rotten-tomatoes-reviews-concerns-wall-street-analyst-1236976551/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "rss_e6308341fbca",
-      "title": "&#8216;Dunesday' Frenzy: &#8216;Avengers: Doomsday' and &#8216;Dune 3' Have Fans Flying Cross Country for Double Features as Fear of Spoilers Drives Demand",
-      "summary": "On Friday, 25-year-old New Yorker Josh Sanchez is getting up bright and early for a 6 a.m. screening of “Dune: Part Three” at AMC Lincoln Square, which houses the largest Imax screen in the country. After bidding adieu to the sandworms and spices on Arrakis, he’ll dash home to grab his suitcase bef…",
-      "url": "https://variety.com/2026/film/box-office/dunesday-fans-theaters-avengers-doomsday-dune-3-1236974476/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T15:54:48.806Z"
-    },
-    {
-      "id": "mcuwiki_385b043751f3",
-      "title": "The Weekly Bugle (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"The Weekly Bugle\" (2026-12-16).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/The_Weekly_Bugle",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "mcuwiki_c2f0272a108d",
-      "title": "List of Character Deaths (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"List of Character Deaths\" (2026-12-16).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/List_of_Character_Deaths",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "mcuwiki_e917206649ec",
-      "title": "Crescent Dart (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Crescent Dart\" (2026-12-16).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Crescent_Dart",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "mcuwiki_000e96a82641",
-      "title": "Khonshu's Staff (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Khonshu's Staff\" (2026-12-16).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Khonshu's_Staff",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
-    },
-    {
-      "id": "marveldatabase_a5fb77fcf384",
-      "title": "Victor von Doom (Earth-828) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Victor von Doom (Earth-828)\" (2026-12-16).",
-      "url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-828)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16T23:22:23.775Z"
     }
   ]
 }
