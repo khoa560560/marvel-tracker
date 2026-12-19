@@ -94,3 +94,24 @@ try{
   assert.equal((await fetch(base+'/../launcher/server.mjs')).status,404);
   console.log('PASS active server uses next release without a restart, stale release ignored, local build protected');
 }finally{app.server.close()}
+
+// Read the real, published site into a fresh temporary folder. Never execute the
+// downloaded code. Matching releases must not have different runtime files.
+if(process.env.GITHUB_ACTIONS==='true'){
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'Marvel Pages QA '));
+  fs.mkdirSync(path.join(folder,'launcher'));
+  const live=desktop(folder);
+  const outcome=await live.sync(30000);
+  console.log('Pages download on Windows:',outcome);
+  assert.match(outcome,/^Updated/);
+  const release=live.version();
+  assert.equal((await live.sync(30000)),'Current '+release);
+  if(release===prod.version){
+    const clean=file=>fs.readFileSync(file,'utf8').replaceAll('\r\n','\n');
+    for(const f of prod.assets.filter(p=>/\.(?:js|css|html)$/.test(p))){
+      assert.ok(clean(f)===clean(path.join(folder,'dist',f)),'Version reused with different '+f);
+    }
+    console.log('PASS published application and Windows files match');
+  }
+  console.log('PASS real network check and second open',release);
+}
