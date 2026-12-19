@@ -1,10 +1,12 @@
 Set WshShell = CreateObject("WScript.Shell")
 Set FSO = CreateObject("Scripting.FileSystemObject")
 
-Dim serverPath
-serverPath = WshShell.ExpandEnvironmentStrings("%LocalAppData%\MarvelTracker\launcher\server.mjs")
-WshShell.Run "node """ & serverPath & """", 0, False
-WScript.Sleep 400
+Dim serverPath, updateResult
+serverPath = FSO.BuildPath(FSO.GetParentFolderName(WScript.ScriptFullName), "server.mjs")
+' Run on every open. The previous local server may still own port 5173.
+updateResult = WshShell.Run("node """ & serverPath & """ --prepare", 0, True)
+WshShell.Run "node """ & serverPath & """ --prepared", 0, False
+WScript.Sleep 600
 
 Dim chromePaths(3)
 chromePaths(0) = WshShell.ExpandEnvironmentStrings("%ProgramFiles%\Google\Chrome\Application\chrome.exe")
