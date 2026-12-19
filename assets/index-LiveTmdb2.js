@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.19-marvelhall.23";
+const _APP_VERSION="2026.12.19-marvelhall.24";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1176,7 +1176,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
       setState("error");
     };
     const timeout=setTimeout(fail,12000);
-    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v=20261219hall22").then(({startHall})=>{
+    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v="+encodeURIComponent(_APP_VERSION)).then(({startHall})=>{
       if(!alive)return;
       scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false,guestSpawn);
       if(controls)controls.current=scene.current;
@@ -2861,7 +2861,7 @@ const handleHostTogglePause=()=>{
   const copyInviteFor=async(code,tid)=>{
     const base="https://khoa560560.github.io/marvel-tracker/";
     const effTheme=_getRoomTheme(code)||tid;
-    const link=`${base}?room=${encodeURIComponent(code)}&theme=${effTheme}`;
+    const link=`${base}?room=${encodeURIComponent(code)}&theme=${effTheme}${effTheme==="marvel"?"&latest=1":""}`;
     try{
       if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");
       await navigator.clipboard.writeText(link);
@@ -2871,7 +2871,7 @@ const handleHostTogglePause=()=>{
 
   const handleCopyInvite=()=>copyInviteFor(roomCode,themeId);
   const clearMarvelInvite=()=>{
-    try{const u=new URL(window.location.href);if(u.searchParams.has("room")&&_resolveInviteParams(u.searchParams.get("room"),u.searchParams.get("theme")).theme==="marvel"){u.searchParams.delete("room");u.searchParams.delete("theme");history.replaceState(history.state,"",u)}}catch{}
+    try{const u=new URL(window.location.href);if(u.searchParams.has("room")&&_resolveInviteParams(u.searchParams.get("room"),u.searchParams.get("theme")).theme==="marvel"){u.searchParams.delete("room");u.searchParams.delete("theme");u.searchParams.delete("latest");history.replaceState(history.state,"",u)}}catch{}
   };
   const leaveMarvelShared=close=>{
     cleanupRoom();clearMarvelInvite();setRoomCode("");setParty(false);setLobbyErr("");

@@ -18,7 +18,51 @@
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon-64.png?v=20261219hall14" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261219hall13" />
     <title>Marvel Tracker — MCU Watchlist</title>
-    <script type="module" crossorigin src="./assets/index-LiveTmdb2.js?v=20261219hall23"></script>
+    <script type="module">
+      // Resolve a shared Marvel room at open time, even with a cached index.
+      const params = new URLSearchParams(location.search);
+      const room = (params.get("room") || "").trim();
+      const invited = /^MCU-?\d{3,6}$/i.test(room) ||
+        (/^\d{3,6}$/.test(room) && params.get("theme") !== "t1");
+      const entry = "./assets/index-LiveTmdb2.js?v=20261219hall24";
+      if (!invited) {
+        await import(entry);
+      } else {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 2500);
+        const nonce = Date.now();
+        let release = "open-" + nonce;
+        try {
+          const response = await fetch("./version.json?invite=" + nonce, {
+            cache: "no-store", signal: controller.signal
+          });
+          if (response.ok) {
+            const {version} = await response.json();
+            if (typeof version === "string" && /^[a-z0-9._-]{1,96}$/i.test(version)) release = version;
+          }
+        } catch {
+          // A failed version check still gets one cache-busted attempt.
+        } finally {
+          clearTimeout(timeout);
+        }
+        const url = new URL(entry, document.baseURI);
+        url.searchParams.set("v", release);
+        for (const sheet of document.querySelectorAll('link[rel="stylesheet"]')) {
+          const css = new URL(sheet.href);
+          if (css.origin === location.origin && css.pathname.includes("/assets/")) {
+            css.searchParams.set("v", release);
+            sheet.href = css.href;
+          }
+        }
+        try {
+          await import(url.href);
+        } catch (error) {
+          // Only retry a failed module download, never an app that has mounted.
+          if (!(error instanceof TypeError) || document.getElementById("root").hasChildNodes()) throw error;
+          await import(entry);
+        }
+      }
+    </script>
     <link rel="stylesheet" crossorigin href="./assets/index-D_ZjDGD4.css?v=20261219hall13">
   <link rel="stylesheet" href="./assets/marvel-screen-hd.css?v=20261219hall17" />
   <link rel="manifest" href="./manifest.webmanifest?v=20261219hall13"></head>
