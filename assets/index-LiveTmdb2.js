@@ -1307,11 +1307,11 @@ function _MarvelTransport({video,host,controls,toggle,seek,focus,expand,lights,l
           ]})}),
         canSeek&&C.jsx("input",{type:"range",className:"mh-watch-time","aria-label":"Tua phim",min:0,max:ui.dur,step:.1,
           disabled:!host,value:Math.min(when,ui.dur),onChange:e=>{draft.current=Number(e.target.value);setPreview(draft.current)},
-          onPointerDown:e=>e.currentTarget.setPointerCapture?.(e.pointerId),onPointerUp:finishSeek,onKeyUp:finishSeek,onBlur:finishSeek,onPointerCancel:()=>{draft.current=null;setPreview(null)}}),
+          onPointerDown:e=>e.currentTarget.setPointerCapture?.(e.pointerId),onPointerUp:e=>{finishSeek();e?.currentTarget.blur()},onKeyUp:finishSeek,onBlur:finishSeek,onPointerCancel:()=>{draft.current=null;setPreview(null)}}),
         C.jsxs("div",{className:"mh-watch-row",children:[
           host&&btn(ui.paused?"Phát tiếp":"Tạm dừng",ui.paused?"▶":"❚❚",toggle),
           btn(ui.vol?"Tắt tiếng":"Bật tiếng",ui.vol?"🔊":"🔇",()=>volume()),
-          C.jsx("input",{type:"range",min:0,max:1,step:.01,"aria-label":"Âm lượng",value:ui.vol,onChange:e=>volume(Number(e.target.value))}),
+          C.jsx("input",{type:"range",min:0,max:1,step:.01,"aria-label":"Âm lượng",value:ui.vol,onPointerUp:e=>e.currentTarget.blur(),onChange:e=>volume(Number(e.target.value))}),
           C.jsx("span",{children:ui.dur===Infinity?"Trực tiếp":_mhStamp(when)+(canSeek?" / "+_mhStamp(ui.dur):"")}),
           btn("Phụ đề (C)","CC",()=>menu("cc"),{"aria-expanded":panel==="cc","aria-pressed":ui.cc>=0}),
           btn("Cài đặt","⚙",()=>menu("settings"),{"aria-expanded":panel==="settings"}),
@@ -2905,7 +2905,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   },[o,step]);
 const handleHostTogglePause=()=>{
     if(!isHostRef.current)return;
-    const next=!isPaused;
+    const next=themeId==="marvel"&&extVideoRef.current?!extVideoRef.current.paused:!isPaused;
     if(themeId==="marvel"&&filmClock.current?.command(next))return;
     applyLocalPauseState(next);
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-pause",payload:_stampWp({from:peerIdRef.current,paused:next})});
