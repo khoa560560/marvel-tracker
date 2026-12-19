@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.19-marvelhall.20";
+const _APP_VERSION="2026.12.19-marvelhall.22";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1176,7 +1176,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
       setState("error");
     };
     const timeout=setTimeout(fail,12000);
-    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v=20261219hall21").then(({startHall})=>{
+    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v=20261219hall22").then(({startHall})=>{
       if(!alive)return;
       scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false,guestSpawn);
       if(controls)controls.current=scene.current;
@@ -1488,11 +1488,11 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   },[extMedia]);
   ve.useEffect(()=>{
     if(ytTickRef.current)clearInterval(ytTickRef.current);
-    if(ytId&&!isPaused){
+    if((themeId!=="marvel"||step!=="room")&&ytId&&!isPaused){
       ytTickRef.current=setInterval(()=>{ytPosRef.current+=1},1000);
     }
     return()=>{if(ytTickRef.current)clearInterval(ytTickRef.current)};
-  },[ytId,isPaused]);
+  },[themeId,step,ytId,isPaused]);
   const [statusTxt,setStatusTxt]=ve.useState("");const [rtStatus,setRtStatus]=ve.useState("connecting");
   const [rtIssue,setRtIssue]=ve.useState("");const roomRetryRef=ve.useRef(false);
   const [viewMode,setViewMode]=ve.useState("cinema3d"); // "cinema3d" | "focus"
@@ -1700,9 +1700,148 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     sendPose();const timer=setInterval(sendPose,160);return()=>clearInterval(timer);
   },[o,step,themeId,rtStatus,members.length]);
 
+  // Each browser has its own monotonic time origin. Match the host clock
+  // with a targeted round trip instead of assuming matching system clocks.
+  const filmClock=ve.useRef(null);
+  ve.useEffect(()=>{
+    if(!o||step!=="room"||themeId!=="marvel"||rtStatus!=="live")return;
+    const video=extVideoRef.current,frame=ytFrameRef.current;
+    if(!(ytId&&frame)&&!(video&&["video","hls"].includes(extMedia?.kind)))return;
+    const ch=chRef.current,me=peerIdRef.current;
+    if(!ch)return;
+    // A compact media discriminator keeps old snapshots off the next film.
+    let media=0;
+    for(const c of (ytId||extMedia.url))media=(Math.imul(media,31)+c.charCodeAt(0))|0;
+    const now=()=>performance.now(),abort=new AbortController();
+    const listen=(el,name,fn)=>el?.addEventListener(name,fn,{signal:abort.signal});
+    let seekCost=.145,pending=-1,offset=null,latest=null,lastSeek=-Infinity,lastProbe=-Infinity;
+    let yt=null,ytState=-1,rateTimer,lastSent=-Infinity,previousHost="";
+    const send=(event,data)=>{
+      if(ch===chRef.current)ch.send({type:"broadcast",event,payload:_stampWp({from:me,media,...data})}).catch(()=>{});
+    };
+    const probe=()=>{
+      if(isHost||now()-lastProbe<400)return;
+      lastProbe=pending=now();
+      send("wp-clock",{echo:pending});
+    };
+    const position=()=>{
+      if(video)return video.readyState>=1&&Number.isFinite(video.currentTime)?video.currentTime:null;
+      if(!yt||now()-yt.at>2000)return null;
+      return yt.sec+(ytState===1?(now()-yt.at)*.001:0);
+    };
+    const transmit=(request)=>{
+      if(!isHost||!isHostRef.current||video?.seeking)return;
+      const sec=position();
+      if(sec===null||(!request&&now()-lastSent<35&&video&&!video.paused&&video.readyState<3))return;
+      lastSent=now();
+      const paused=video?video.paused:ytState===2||ytState===0||isPausedRef.current;
+      const running=video?!paused&&!video.seeking&&video.readyState>=3:!paused&&ytState===1;
+      send("wp-sync",{sec,paused,running,clock:lastSent,...(request?{to:request.from,echo:request.echo}:{})});
+    };
+    const resetRate=()=>{
+      clearTimeout(rateTimer);
+      if(video&&video.playbackRate!==1)video.playbackRate=1;
+    };
+    const align=()=>{
+      if(!latest||isHostRef.current||ch!==chRef.current)return;
+      const {packet:p,at}=latest,t=now(),sec=position();
+      if(sec===null||t-at>2800||video?.seeking)return;
+      const age=offset===null?t-at:t+offset-p.clock;
+      if(age>3500||age< -500)return;
+      let target=p.sec+(p.running&&!p.paused?Math.max(0,age)*.001:0);
+      if(video){
+        if(Number.isFinite(video.duration))target=Math.min(video.duration,target);
+        if(video.seekable.length){
+          const ranges=video.seekable;
+          target=Math.max(ranges.start(0),Math.min(ranges.end(ranges.length-1),target));
+        }
+      }
+      const diff=target-sec,err=Math.abs(diff);
+      if(video){
+        if(p.paused!==isPausedRef.current){isPausedRef.current=p.paused;setIsPaused(p.paused)}
+        const hold=p.paused||!p.running;
+        if(hold&&!video.paused)video.pause();
+        if(!hold&&video.paused&&!video.ended)video.play().catch(()=>{});
+        // Large offsets require one seek. Smooth small differences with a
+        // bounded rate adjustment that expires even on loss of connection.
+        if(err>(p.paused ? .045:.38)&&(!video.ended||p.paused||target<video.duration-.4)){
+          resetRate();
+          if(p.paused||t-lastSeek>1100){
+            lastSeek=t;
+            // The decoder spends time finding a keyframe after a seek.
+            const lead=p.running&&!p.paused?seekCost:0;
+            try{video.currentTime=Math.min(target+lead,video.duration||Infinity)}catch{}
+            if(!hold&&video.paused)video.play().catch(()=>{});
+          }
+        }else if(p.running&&err>.065&&!video.ended&&video.readyState>=3){
+          const rate=1+Math.max(-.07,Math.min(.07,diff*.7));
+          if(Math.abs(video.playbackRate-rate)>.003)video.playbackRate=rate;
+          clearTimeout(rateTimer);rateTimer=setTimeout(resetRate,1600);
+        }else resetRate();
+      }else if(yt&&ytState!==3){
+        if(p.paused!==isPausedRef.current||(p.paused&&ytState===1)||(!p.paused&&ytState===2)){
+          isPausedRef.current=p.paused;applyLocalPauseState(p.paused);
+        }
+        if(err>(p.paused ? .15:.55)&&t-lastSeek>2200){
+          lastSeek=t;applyLocalSeek(target);
+        }
+      }
+    };
+    const receive=p=>{
+      if(isHost||p.to&&p.to!==me||!Number.isFinite(p.sec)||p.sec<0)return;
+      if(p.media!==undefined&&p.media!==media)return;
+      if(previousHost!==p.from){previousHost=p.from;latest=null;offset=null}
+      const t=now();
+      if(!Number.isFinite(p.clock)){
+        // Older hosts only announce their position every five seconds.
+        p={...p,clock:t,running:!p.paused};
+      }
+      if(p.to===me&&pending>=0&&p.echo===pending){
+        if(t-pending<2500)offset=p.clock-(pending+t)/2;
+        pending=-1;
+      }
+      if(latest&&p.clock<latest.packet.clock)return;
+      latest={packet:p,at:t};
+      align();
+    };
+    if(frame)listen(window,"message",e=>{
+      if(e.source!==frame.contentWindow||e.origin!=="https://www.youtube.com")return;
+      try{
+        const data=typeof e.data==="string"?JSON.parse(e.data):e.data;
+        const info=data?.info;
+        if(typeof info?.playerState==="number")ytState=info.playerState;
+        if(data?.event==="onStateChange"&&typeof info==="number")ytState=info;
+        if(Number.isFinite(info?.currentTime)){
+          const first=!yt;yt={sec:info.currentTime,at:now()};
+          ytPosRef.current=yt.sec;
+          if(first){if(isHost)transmit();else align()}
+        }
+      }catch{}
+    });
+    filmClock.current={receive,answer:p=>{
+      if(p.media===media&&typeof p.from==="string"&&Number.isFinite(p.echo))transmit(p);
+    }};
+    if(isHost){
+      for(const event of ["playing","pause","waiting","seeked","ended"])listen(video,event,()=>transmit());
+      transmit();
+    }else{
+      listen(video,"loadedmetadata",align);
+      listen(video,"playing",()=>{
+        const elapsed=now()-lastSeek;
+        if(elapsed>0&&elapsed<850)seekCost=Math.max(.06,Math.min(.26,.5*seekCost+elapsed*.0005));
+        if(latest?.packet.running&&!latest.packet.paused)align();
+      });
+      listen(document,"visibilitychange",()=>{if(!document.hidden)probe()});
+      probe();
+    }
+    const timer=setInterval(isHost?()=>transmit():probe,isHost?1000:8000);
+    return()=>{abort.abort();clearInterval(timer);if(!isHost)resetRate();filmClock.current=null};
+  },[o,step,themeId,rtStatus,isHost,ytId,extMedia]);
+
+
   // Periodic Host Sync Heartbeat (every 5s) for HTML5/HLS/YouTube
   ve.useEffect(()=>{
-    if(!o||step!=="room"||!isHost)return;
+    if(themeId==="marvel"||!o||step!=="room"||!isHost)return;
     const isSyncable=Boolean(ytId||(extMedia&&(extMedia.kind==="video"||extMedia.kind==="hls")));
     if(!isSyncable)return;
     const iv=setInterval(()=>{
@@ -1711,7 +1850,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       chRef.current.send({type:"broadcast",event:"wp-sync",payload:_stampWp({from:peerIdRef.current,sec:curSec,paused:isPausedRef.current,ts:Date.now()})});
     },5000);
     return()=>clearInterval(iv);
-  },[o,step,isHost,ytId,extMedia]);
+  },[o,step,themeId,isHost,ytId,extMedia]);
 
   // Real WebRTC getStats() Diagnostics Polling (every 2s when streaming or receiving)
   ve.useEffect(()=>{
@@ -1963,8 +2102,15 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(!isValidEvent(p)||!isFromHost(p))return;
       if(typeof p?.sec==="number")applyLocalSeek(p.sec);
     });
+    if(lockedTheme==="marvel")ch.on("broadcast",{event:"wp-clock"},({payload:p})=>{
+      if(isValidEvent(p)&&p?.from&&isHostRef.current)filmClock.current?.answer(p);
+    });
     ch.on("broadcast",{event:"wp-sync"},({payload:p})=>{
       if(!isValidEvent(p)||isHostRef.current||!isFromHost(p)||typeof p.sec!=="number")return;
+      if(lockedTheme==="marvel"){
+        if(typeof p.paused==="boolean")filmClock.current?.receive(p);
+        return;
+      }
       if(typeof p.paused==="boolean"&&p.paused!==isPausedRef.current)applyLocalPauseState(p.paused);
       if(extVideoRef.current&&!isNaN(extVideoRef.current.currentTime)){
         const diff=Math.abs(extVideoRef.current.currentTime-p.sec);
@@ -2015,7 +2161,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       if(isHostRef.current){
         if(ytIdRef.current||extMediaRef.current){
           ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current,paused:isPausedRef.current,...(lockedTheme==="marvel"?{snapshot:true}:{})})});
-          setTimeout(()=>{
+          if(lockedTheme!=="marvel")setTimeout(()=>{
             if(chRef.current!==ch||!isHostRef.current)return;
             const curSec=extVideoRef.current?Math.floor(extVideoRef.current.currentTime||0):ytPosRef.current;
             ch.send({type:"broadcast",event:"wp-seek",payload:stamp({from:peerIdRef.current,sec:curSec})});
@@ -2368,7 +2514,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   };
 
   const applyLocalPauseState=paused=>{
-    setIsPaused(paused);
+    isPausedRef.current=paused;setIsPaused(paused);
     if(ytFrameRef.current&&ytFrameRef.current.contentWindow){
       ytFrameRef.current.contentWindow.postMessage(JSON.stringify({event:"command",func:paused?"pauseVideo":"playVideo",args:[]}),"*");
     }
@@ -2467,7 +2613,7 @@ const handleHostTogglePause=()=>{
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-pause",payload:_stampWp({from:peerIdRef.current,paused:next})});
   };
   const applyLocalSeek=sec=>{
-    const s=Math.max(0,Math.floor(sec||0));
+    const s=Math.max(0,themeId==="marvel"?sec||0:Math.floor(sec||0));
     ytPosRef.current=s;
     if(ytFrameRef.current&&ytFrameRef.current.contentWindow){
       ytFrameRef.current.contentWindow.postMessage(JSON.stringify({event:"command",func:"seekTo",args:[s,!0]}),"*");
@@ -2478,7 +2624,8 @@ const handleHostTogglePause=()=>{
   };
   const handleHostSeek=(val,isAbs)=>{
     if(!isHostRef.current)return;
-    const target=isAbs?Math.max(0,val):Math.max(0,ytPosRef.current+val);
+    const current=themeId==="marvel"&&extVideoRef.current?extVideoRef.current.currentTime:ytPosRef.current;
+    const target=isAbs?Math.max(0,val):Math.max(0,current+val);
     applyLocalSeek(target);
     if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-seek",payload:_stampWp({from:peerIdRef.current,sec:target})});
   };
