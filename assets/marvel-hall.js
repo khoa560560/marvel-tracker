@@ -2,7 +2,7 @@
 const {sin, cos, abs, min, max, hypot, PI} = Math
 const clamp = (n, lo, hi) => max(lo, min(n, hi))
 const slope = .105, screenWidth = 12.2, screenTop = 8.32
-const screenSize=solo=>solo?{width:13.8,top:8.8}:{width:screenWidth,top:screenTop}
+const screenSize=solo=>solo?{width:13.48,top:8.98}:{width:screenWidth,top:screenTop}
 const rows = [5, 6.9, 8.8, 10.7, 12.6]
 const sides = [-1, 1]
 const spawn = (solo) => ({x:0, z:solo ? 13.35 : 8.8, solo, seat:null, zoom:0, yaw:0, tilt:0, facing:0, step:0, gait:0})
@@ -476,13 +476,13 @@ function renderer(gl,solo) {
     attribute vec3 point;
     attribute vec4 color;
     uniform vec3 eye, right, up, forward;
-    uniform vec2 scale;
+    uniform vec2 scale, lens;
     varying vec4 paint;
     varying vec3 world;
     void main(){
       vec3 d=point-eye;
       float depth=dot(d,forward);
-      gl_Position=vec4(scale*vec2(dot(d,right),dot(d,up)),depth*1.003-.10,depth);
+      gl_Position=vec4(scale*vec2(dot(d,right),dot(d,up))+lens*depth,depth*1.003-.10,depth);
       paint=vec4(color.rgb,color.a*255.);
       world=point;
     }`)
@@ -594,7 +594,7 @@ function renderer(gl,solo) {
   gl.useProgram(program)
   gl.enable(gl.DEPTH_TEST)
   const uniforms={}
-  for(const name of ['eye','right','up','forward','scale','walker','viewport','dim','wallShift','shirtTexture','shirtPose','shirtTop']) uniforms[name]=gl.getUniformLocation(program,name)
+  for(const name of ['eye','right','up','forward','scale','lens','walker','viewport','dim','wallShift','shirtTexture','shirtPose','shirtTop']) uniforms[name]=gl.getUniformLocation(program,name)
   const pos=gl.getAttribLocation(program,'point'),color=gl.getAttribLocation(program,'color')
   gl.enableVertexAttribArray(pos)
   gl.enableVertexAttribArray(color)
@@ -639,29 +639,32 @@ function renderer(gl,solo) {
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
       for(const name of ['eye','right','up','forward']) gl.uniform3fv(uniforms[name],cam[name])
       gl.uniform2f(uniforms.scale,2*cam.f/cam.width,2*cam.f/cam.height)
+      gl.uniform2f(uniforms.lens,2*(cam.ox||0)/cam.width,2*(cam.oy||0)/cam.height)
       gl.uniform2f(uniforms.walker,p.x,p.z)
       gl.uniform2f(uniforms.viewport,gl.drawingBufferWidth,gl.drawingBufferHeight)
       gl.uniform1f(uniforms.dim,dim)
       gl.uniform1f(uniforms.wallShift,solo?1.75:0)
       gl.bindBuffer(gl.ARRAY_BUFFER,room)
       draw(roomCount)
-      gl.bindBuffer(gl.ARRAY_BUFFER,avatar)
-      const nextPose=[p.x,p.z,p.facing,p.step,p.gait,Boolean(p.seat)].join('|')
-      if(nextPose!==pose){
-        pose=nextPose
-        const body=person(p,bodyFloats)
-        if(bodyFloats.buffer!==body.buffer) bodyFloats=new Float32Array(body.buffer)
-        const packed=packVertices(body,bodyPacked)
-        if(bodyPacked?.buffer!==packed.buffer) bodyPacked=new Uint8Array(packed.buffer)
-        bodyCount=body.length/7
-        if(packed.byteLength>bodyCapacity){
-          bodyCapacity=packed.byteLength
-          gl.bufferData(gl.ARRAY_BUFFER,bodyCapacity,gl.DYNAMIC_DRAW)
+      if(!p.seat){
+        gl.bindBuffer(gl.ARRAY_BUFFER,avatar)
+        const nextPose=[p.x,p.z,p.facing,p.step,p.gait,Boolean(p.seat)].join('|')
+        if(nextPose!==pose){
+          pose=nextPose
+          const body=person(p,bodyFloats)
+          if(bodyFloats.buffer!==body.buffer) bodyFloats=new Float32Array(body.buffer)
+          const packed=packVertices(body,bodyPacked)
+          if(bodyPacked?.buffer!==packed.buffer) bodyPacked=new Uint8Array(packed.buffer)
+          bodyCount=body.length/7
+          if(packed.byteLength>bodyCapacity){
+            bodyCapacity=packed.byteLength
+            gl.bufferData(gl.ARRAY_BUFFER,bodyCapacity,gl.DYNAMIC_DRAW)
+          }
+          gl.bufferSubData(gl.ARRAY_BUFFER,0,packed)
         }
-        gl.bufferSubData(gl.ARRAY_BUFFER,0,packed)
+        shirtUniforms(p)
+        draw(bodyCount)
       }
-      shirtUniforms(p)
-      draw(bodyCount)
       if(peers.length||peerBuffers.size){
       const present=new Set(peers.map(q=>q.id))
       for(const [id,b] of peerBuffers)if(!present.has(id)){gl.deleteBuffer(b.buffer);peerBuffers.delete(id)}
@@ -696,7 +699,34 @@ function renderer(gl,solo) {
   }
 }
 
+// Seated view has no chase boom. Use a small lens shift so the four
+// corners fit even at A01/A10 without excessive keystone distortion.
+function seatedCamera(p,width,height) {
+  const {width:span,top}=screenSize(true), bottom=top-span*9/16
+  const eye=[p.x,p.seat.z*slope+1.48,p.z-.08]
+  const center=Math.atan2(-p.x,p.seat.z)
+  const yaw=center*.38, pitch=Math.atan2((top+bottom)/2-eye[1],hypot(p.x,eye[2]))*.36
+  const sy=sin(yaw),cy=cos(yaw),sp=sin(pitch),cp=cos(pitch)
+  let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity
+  for(const edge of sides)for(const y of [top,bottom]){
+    const x=edge*span/2-eye[0],dy=y-eye[1]
+    const z=x*sy+eye[2]*cy,depth=z*cp+dy*sp
+    const u=(x*cy-eye[2]*sy)/depth,v=(dy*cp-z*sp)/depth
+    left=min(left,u);right=max(right,u);low=min(low,v);high=max(high,v)
+  }
+  // Front rows fill more of the field of view. Preserve room around the
+  // screen and subtitles, with the same projection on CPU, GPU and DOM.
+  const fill=.93-.018*(p.seat.z-5)
+  const f=min(width/(right-left),height/(high-low))*fill*(1+.28*p.zoom)
+  const ox=-f*(right+left)/2, oy=-f*(high+low)/2+height*.014
+  const a=yaw+(p.yaw-center),b=pitch-p.tilt
+  const s=sin(a),c=cos(a),h=sin(b),k=cos(b)
+  return {width,height,f,solo:true,eye,ox,oy,
+    right:[c,0,s],up:[-s*h,k,c*h],forward:[s*k,h,-c*k]}
+}
+
 function camera(p,width,height) {
+  if(p.solo&&p.seat)return seatedCamera(p,width,height)
   const s=sin(p.yaw),c=cos(p.yaw)
   // Shorten the boom at a wall, looking down to keep the walker in frame.
   const wallLimit=p.solo?8.71:6.96, rearLimit=p.solo?18.64:17.94
@@ -710,17 +740,9 @@ function camera(p,width,height) {
   let rise=3.48-1.12*p.zoom+lift*3.6
   let angle=Math.atan2(rise,distance)-.392-.32*zoom+p.tilt-.38*lift
   if(p.solo){
-    const range=hypot(p.x,p.z)+distance
-    if(p.seat){
-      rise=2.22+lift*2
-      // Frame the screen from the selected seat, including seats near the sides.
-      f=min(height*.105,width*.063)*(range-abs(s)*screenSize(true).width*.5)*(1+.32*p.zoom)*screenWidth/screenSize(true).width
-      angle=Math.atan2(p.z*slope+rise-4.05,range)+p.tilt
-    }else{
-      rise=3.65-1.1*p.zoom+lift*3.6
-      f=min(height*(.84+.12*zoom+.10*min(p.zoom,0)),width*(1.05-.14*zoom))
-      angle=Math.atan2(rise,distance)-.30-.18*zoom+p.tilt-.38*lift
-    }
+    rise=3.65-1.1*p.zoom+lift*3.6
+    f=min(height*(.84+.12*zoom+.10*min(p.zoom,0)),width*(1.05-.14*zoom))
+    angle=Math.atan2(rise,distance)-.30-.18*zoom+p.tilt-.38*lift
   }
   const cp=cos(angle),sp=sin(angle)
   return {width,height,f,solo:p.solo,eye:[p.x-s*distance,p.z*slope+rise,p.z+c*distance],
@@ -729,12 +751,13 @@ function camera(p,width,height) {
 
 // CSS and GL use the same camera. The DOM plane retains audio, origin,
 // permissions and iframe/video identity even when behind the camera.
-function project(screen,{eye,right,up,forward,f,solo},planeWidth=960) {
+function project(screen,{eye,right,up,forward,f,solo,ox=0,oy=0},planeWidth=960) {
   const {width:screenWidth,top:screenTop}=screenSize(solo)
   const unit=screenWidth/planeWidth
   const column=(x,y,z)=>{
     const dot=v=>v[0]*x+v[1]*y+v[2]*z
-    return [f*dot(right),-f*dot(up),0,dot(forward)]
+    const depth=dot(forward)
+    return [f*dot(right)+ox*depth,-f*dot(up)-oy*depth,0,depth]
   }
   const matrix=[...column(unit,0,0),...column(0,-unit,0),0,0,1,0,
     ...column(-screenWidth/2-eye[0],screenTop-eye[1],-eye[2])]
@@ -887,6 +910,11 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
     const slowMouse=p.solo&&e.pointerType==='mouse'
     p.yaw-=(e.clientX-drag.x)*(slowMouse ? .0015 : .006)
     p.tilt=clamp(p.tilt-(e.clientY-drag.y)*(slowMouse ? .0008 : .003),-.38,.86)
+    if(p.seat){
+      const center=Math.atan2(-p.x,p.seat.z)
+      p.yaw=clamp(p.yaw,center-.58,center+.58)
+      p.tilt=clamp(p.tilt,-.34,.34)
+    }
     drag.x=e.clientX;drag.y=e.clientY
     schedule()
   })
@@ -1021,8 +1049,8 @@ function softwareHall(canvas,solo) {
       if(poly.length<3)continue
       for(const v of poly){
         v[2]=1/v[2]
-        v[0]=width/2+f*v[0]*v[2]
-        v[1]=height/2-f*v[1]*v[2]
+        v[0]=width/2+(cam.ox||0)*width/cam.width+f*v[0]*v[2]
+        v[1]=height/2-(cam.oy||0)*height/cam.height-f*v[1]*v[2]
       }
       const light=Math.exp(-abs(z/3)*.52)
       for(let k=2;k<poly.length;k++)triangle(poly[0],poly[k-1],poly[k],
@@ -1036,12 +1064,12 @@ function softwareHall(canvas,solo) {
     const {eye,forward,right,up}=cam, bytes=image.data
     const inv=cam.width/(cam.f*width)
     for(let v=0,i=0;v<height;v++){
-      const dy=(height/2-v)*inv
+      const dy=(height/2-v)*inv-(cam.oy||0)/cam.f
       const rx=forward[0]+up[0]*dy,ry=forward[1]+up[1]*dy,rz=forward[2]+up[2]*dy
       for(let u=0;u<width;u++,i++){
         const k=i*4
         if(!bytes[k+3])continue
-        const d=1/depth[i], dx=(u-width/2)*inv
+        const d=1/depth[i], dx=(u-width/2)*inv-(cam.ox||0)/cam.f
         const x=eye[0]+d*(rx+dx*right[0]), z=eye[2]+d*(rz+dx*right[2])
         const y=eye[1]+d*ry,h=y-z*slope
         let gain=1,warm=0
@@ -1074,7 +1102,7 @@ function softwareHall(canvas,solo) {
       depth.fill(0)
       image.data.fill(0)
       draw(room,cam,dim)
-      draw(person(p),cam,dim,p)
+      if(!p.seat)draw(person(p),cam,dim,p)
       for(const q of peers)draw(person(q),cam,dim,q)
       illuminate(p,cam,dim)
       ctx.putImageData(image,0,0)
