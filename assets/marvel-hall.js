@@ -135,7 +135,13 @@ function mesh(storage=new Float32Array(4096)) {
       prev=ring
     }
   }
-  return {finish,quad,box,form}
+  function appendRigid(src,x,y,z,c,s) {
+    for(let i=0;i<src.length;i+=7){
+      const u=src[i],w=src[i+2]
+      data.push(x+c*u-s*w,y+src[i+1],z+s*u+c*w,src[i+3],src[i+4],src[i+5],src[i+6])
+    }
+  }
+  return {finish,quad,box,form,appendRigid}
 }
 
 function hall(solo=false,compact=false) {
@@ -388,32 +394,178 @@ function shirtPrint(){
   ctx.fillText('STUDIOS',192,33,122)
   return tile
 }
-const torsoTop=p=>p.z*slope+1.44+(p.seat?-.28:-.035*p.gait*abs(sin(p.step)))
+const torsoTop=p=>p.z*slope+1.44+(p.seat?-.29:-.064*p.gait*sin(p.step)**2)
+// Standing and seated viewers share one articulated figure. All coordinates
+// below are in metres in the actor's frame, with the face towards -Z.
+function joint(parent,x,y,z,angle=0,lean=0) {
+  const ca=cos(angle),sa=sin(angle)
+  return (u,v,w)=>parent(x+u+lean*v,y+v*ca-w*sa,z+w*ca+v*sa)
+}
+function tailor(form,quad) {
+  const piece=(frame,profile,color,n=10,power=1,mat=1)=>
+    form(0,0,0,profile,color,power,n,frame,mat,true)
+  function patch(frame,color,a,b,c,d,light=1) {
+    quad(frame(...a),frame(...b),frame(...c),frame(...d),color,light,1)
+  }
+  return {piece,patch}
+}
+
+// Build the face, hair and T-shirt once. All viewers use the same rigid
+// geometry; their jointed arms and legs are posed separately below.
+let viewerBust
+function buildViewerBust() {
+  const {finish,form,quad}=mesh()
+  const {piece,patch}=tailor(form,quad)
+  const chest=(x,y,z)=>[x,y,z]
+  const skin=0xf4b292, shade=0xd68b71, hair=0x302327
+  const shirt=0x262932, rib=0x191a21
+  // Crew neck, dropped shoulder seam, soft folds and twin-stitched hem.
+  piece(chest,[[-.546,.199,.149],[-.493,.198,.15],[-.46,.186,.14],
+    [-.422,.188,.137],[-.345,.175,.126],[-.225,.199,.136,-.003],
+    [-.128,.216,.145,-.009],[-.063,.232,.125],[-.017,.187,.098],
+    [.022,.083,.079],[.022,0,0]],shirt,12,.70,7)
+  piece(chest,[[-.555,.2,.151],[-.537,.201,.151]],rib,12,.70)
+  piece(chest,[[-.004,.084,.078],[.04,.063,.062],[.141,.068,.066,-.014]],shade,12)
+  piece(chest,[[.009,.112,.095],[.025,.098,.085],[.031,.076,.07],[.016,.065,.065]],rib,12)
+  const head=joint(chest,0,0,-.02)
+  // The chin, cheekbones, brow and temples have separate cross sections.
+  piece(head,[[.067,0,0,-.068],[.074,.036,.046,-.064],[.094,.065,.073,-.037],
+    [.125,.086,.096,-.017],[.151,.097,.107,-.009],[.179,.097,.108,-.004],
+    [.203,.099,.112,-.005],[.249,.097,.108],[.29,.06,.083],[.31,0,0]],skin,16,.84)
+  piece(head,[[.133,0,0,-.119],[.139,.017,.011,-.117],[.147,.012,.018,-.12],
+    [.16,.009,.012,-.115],[.192,.007,.006,-.111]],0xf2a989,8)
+  for(const side of sides) {
+    const f=(x,y,z)=>head(x*side,y,z)
+    piece(joint(f,.099,.153,.001,0,.1),[[-.031,0,0],[-.02,.013,.014],
+      [.012,.018,.022],[.03,.009,.015],[.032,0,0]],skin,6)
+    piece(joint(f,.109,.156,-.011),[[-.016,0,0],[0,.007,.011],[.016,0,0]],shade,6)
+    // Almond-shaped eyelids, recessed warm irises and a single catchlight.
+    patch(f,0xfff2e3,[.019,.175,-.113],[.038,.168,-.111],[.061,.178,-.098],[.038,.183,-.111])
+    const eye=joint(f,.038,.176,-.111)
+    piece(eye,[[-.008,0,0],[-.005,.007,.004],[.003,.008,.005],[.008,.005,.003]],0x362327,8)
+    patch(eye,0xfff7e7,[-.004,.002,-.006],[0,.002,-.006],[0,.006,-.006],[-.004,.006,-.006])
+    patch(f,0x452829,[.018,.174,-.114],[.038,.181,-.116],[.041,.186,-.114],[.029,.183,-.114])
+    patch(f,0x452829,[.038,.181,-.116],[.061,.176,-.099],[.066,.18,-.097],[.041,.186,-.114])
+    patch(f,hair,[.016,.195,-.118],[.047,.2,-.112],[.051,.21,-.109],[.019,.205,-.118])
+    patch(f,hair,[.047,.2,-.112],[.074,.196,-.089],[.065,.204,-.098],[.051,.21,-.109])
+    patch(f,0xcd7969,[0,.103,-.116],[.019,.106,-.111],[.03,.113,-.11],[0,.112,-.118])
+    patch(f,0x863e3c,[0,.109,-.119],[.022,.11,-.114],[.032,.115,-.109],[0,.113,-.119])
+  }
+  // Tapered nape and an asymmetric sweep. The fringe is modelled in relief.
+  piece(head,[[.099,.052,.038,.048],[.124,.08,.053,.046],
+    [.169,.102,.086,.032],[.213,.113,.11,.01],[.247,.115,.13,-.003],
+    [.29,.099,.109],[.323,.063,.076],[.337,0,0]],0x35262a,16,.87)
+  for(const side of sides){
+    piece(joint(head,side*.092,.2,-.041,0,-side*.08),[[-.042,.006,.008],
+      [-.012,.013,.025],[.052,.016,.044],[.085,0,0]],hair,8)
+  }
+  piece(joint(head,.008,.28,-.057,0,.48),[[-.047,0,0,-.048],[-.026,.084,.063,-.021],
+    [.008,.11,.083],[.046,.092,.067,.009],[.065,.051,.047,.016],[.072,0,0,.028]],0x392728,12,.86)
+  for(let i=0;i<4;i++){
+    piece(joint(head,-.082+.036*i,.27,-.125+.005*abs(i-2),0,.64),
+      [[-.054+.009*i,0,0],[-.012,.028,.021],[.023,.034,.028,.008],
+       [.051,.024,.019,.043],[.069,0,0,.078]],i%2?0x412d2a:0x49312c,6)
+  }
+  return finish().slice()
+}
+
+function cinemaViewer(p,storage) {
+  const {finish,form,quad,appendRigid}=mesh(storage)
+  const c=cos(p.facing),s=sin(p.facing),floor=p.z*slope
+  const top=torsoTop(p)-floor, hip=top-.51
+  const gait=p.seat?0:p.gait, sway=.019*gait*cos(p.step)
+  const skin=0xf4b292, shirt=0x262932, rib=0x191a21, denim=0x394152
+  const accent=p.remote?0x6387ac:0xc33139
+  const root=(x,y,z)=>[p.x+c*x-s*z,floor+y,p.z+s*x+c*z]
+  const {piece,patch}=tailor(form,quad)
+  const chest=joint(root,sway,top,0)
+  if(!viewerBust)viewerBust=buildViewerBust()
+  appendRigid(viewerBust,p.x+c*sway,floor+top,p.z+s*sway,c,s)
+  if(!p.seat)piece(chest,[[-.626,.043,.044],[-.603,.098,.065],[-.541,.161,.098]],denim,8,.8,5)
+  for(const side of sides){
+    const stride=side*.315*sin(p.step)*gait
+    // Swing from the shoulder, then bend the elbow independently. A seated
+    // viewer rests both forearms forward instead of dropping them through the chair.
+    const swing=p.seat ? .02:-.105-1.22*stride
+    const elbow=p.seat?1.19:.18-stride*1.48
+    const upper=joint(chest,side*.202,-.074,0,swing,-side*.15)
+    piece(upper,[[-.301,.048,.049],[-.268,.049,.05],[-.207,.06,.066],
+      [-.118,.062,.064]],skin,8)
+    piece(upper,[[-.165,.073,.081],[-.105,.078,.086],[-.032,.078,.086],
+      [.017,.068,.08],[.049,.047,.06],[.061,0,0]],shirt,8,.9,5)
+    piece(upper,[[-.168,.074,.082],[-.155,.075,.083]],rib,8,.9)
+    piece(upper,[[-.153,.075,.083],[-.147,.076,.084]],accent,8,.9)
+    const fore=joint(chest,side*.246,-.074-.292*cos(swing),-.292*sin(swing),elbow,side*(p.seat ? .205:.05))
+    piece(fore,[[-.275,.03,.034],[-.216,.033,.038],[-.134,.043,.048],
+      [-.078,.053,.056],[-.025,.052,.051],[.006,.049,.05],[.018,.046,.047]],skin,8)
+    if(side<0){
+      piece(fore,[[-.245,.037,.044],[-.208,.039,.046]],rib,8,.82)
+      piece(joint(fore,-.036,-.227,0),[[-.023,.007,.022],[.023,.007,.022]],0x808594,8,.48)
+      piece(joint(fore,-.039,-.227,0),[[-.019,.007,.018],[.019,.007,.018]],0x182332,8,.48)
+    }
+    const hand=joint(fore,0,-.257,0,-.08,side*.09)
+    piece(hand,[[-.114,.018,.036],[-.084,.029,.045],[-.042,.032,.046],[0,.03,.034]],skin,6,.78)
+    for(let i=0;i<4;i++){
+      const tip=-.153+.009*abs(1-i)
+      piece(joint(hand,-side*.004,0,-.03+.02*i,0,side*.08),
+        [[tip,0,0],[tip+.009,.013,.009],[-.107,.017,.011],[-.098,.019,.011]],skin,5)
+    }
+    piece(joint(hand,-side*.02,-.048,-.043,.22),[[-.05,0,0],[-.035,.012,.014],[0,.016,.017],[.023,0,0]],skin,5)
+
+    // Solve a two-link leg against the sloping aisle. Keep the soles on
+    // the carpet in the support phase and lift only the returning foot.
+    const x=side*.099, z=p.seat?-.47:-stride
+    const lift=.125*gait*max(0,side*cos(p.step))
+    const ankle=p.seat ? .131:.108+slope*(s*x+c*z)+lift
+    const reach=hip-ankle
+    const bend=Math.acos(clamp(hypot(z,reach)/.832,0,1))
+    const thigh=p.seat?1.35:Math.atan2(-z,reach)+bend
+    const shin=p.seat ? .115:thigh-2*bend
+    const leg=joint(root,x+sway,hip,0,thigh,sway/.416)
+    piece(leg,[[-.461,0,0],[-.435,.069,.073],[-.381,.07,.073],
+      [-.29,.074,.081],[-.185,.082,.094],[-.076,.088,.105,.003],
+      [.026,.085,.093,.005],[.06,0,0]],denim,8,.85,5)
+    const calf=joint(root,x,hip-.416*cos(thigh),-.416*sin(thigh),shin)
+    piece(calf,[[-.393,.054,.059],[-.33,.058,.062,.006],
+      [-.307,.053,.061],[-.17,.068,.075,.011],[-.107,.069,.071,.007],
+      [-.048,.065,.067],[.003,.067,.073],[.029,.058,.063],[.048,0,0]],0x353d4c,8,.88,5)
+    piece(calf,[[-.412,.054,.057],[-.379,.056,.061]],0x252a37,8,.9)
+    const shoe=(u,v,w)=>root(x+u,ankle+v+(p.seat?0:slope*(s*u+c*w)),z+w)
+    piece(shoe,[[-.106,0,0,-.05],[-.106,.063,.136,-.05],[-.094,.067,.139,-.05],
+      [-.068,.068,.14,-.05]],0xeee8df,12,.64)
+    piece(shoe,[[-.069,.067,.138,-.049],[-.046,.065,.136,-.049],
+      [-.025,.064,.106,-.026],[.019,.059,.073,.005],[.024,0,0]],0x212632,12,.64)
+    piece(shoe,[[-.068,.069,.078,-.114],[-.045,.069,.076,-.115],[-.026,.052,.063,-.109],[-.025,0,0,-.095]],0x393e4e,12,.78)
+    piece(shoe,[[-.037,.044,.013,.074],[-.009,.035,.01,.079]],accent,8,.76)
+    for(let i=0;i<3;i++){
+      const d=.011*i
+      patch(shoe,0xe9e5df,[-.033,-.012+d,-.122+d*1.6],[.033,-.012+d,-.122+d*1.6],
+        [.032,-.007+d,-.114+d*1.6],[-.032,-.007+d,-.114+d*1.6])
+    }
+  }
+  return finish()
+}
+
 function person(p,storage) {
+  if(p.solo)return cinemaViewer(p,storage)
   const {finish,form}=mesh(storage)
   const c=cos(p.facing),s=sin(p.facing), bob=p.seat ? -.28 : -.035*p.gait*abs(sin(p.step))
-  function part(x,y,z,rings,color,angle=0,material=p.solo&&!p.remote?5:1) {
+  function part(x,y,z,rings,color,angle=0,material=1) {
     const ac=cos(angle),as=sin(angle)
-    form(0,0,0,rings,color,1,p.solo&&!p.remote?14:10,(u,v,w)=>{
+    form(0,0,0,rings,color,1,10,(u,v,w)=>{
       const a=x+u,b=z+w*ac+v*as
       return [p.x+c*a-s*b,p.z*slope+y+v*ac-w*as,p.z+s*a+c*b]
-    },material,p.solo&&!p.remote)
+    },material)
   }
-  const skin=p.solo?0xc99075:0xc48667, jacket=p.solo?0x24262b:p.remote?0x354e72:0xa2232a, denim=p.solo?0x2c3036:0x29262d
-  const trim=p.remote?0x354e72:0x191a1e
+  const skin=0xc48667, jacket=p.remote?0x354e72:0xa2232a, denim=0x29262d
   const top=1.44+bob
-  part(0,top,0,[[-.57,.18,.126],[-.49,.196,.138],[-.36,.174,.13],[-.09,.24,.145],[-.025,.214,.115],[.025,.095,.09]],jacket,0,p.solo?7:1)
-  part(0,top,0,[[-.57,.19,.135],[-.51,.2,.144]],p.solo?trim:0x21181e)
+  part(0,top,0,[[-.57,.18,.126],[-.49,.196,.138],[-.36,.174,.13],[-.09,.24,.145],[-.025,.214,.115],[.025,.095,.09]],jacket)
+  part(0,top,0,[[-.57,.19,.135],[-.51,.2,.144]],0x21181e)
   part(0,top,0,[[0,.074,.074],[.13,.073,.069]],skin)
   part(0,top,0,[[.06,.06,.07,-.05],[.14,.105,.115,-.023],[.24,.106,.119],[.29,.08,.1],[.31,0,0]],skin)
   part(0,top,0,[[.113,.08,.06,.046],[.216,.121,.126,.01],[.28,.118,.135,-.008],[.326,.078,.1],[.344,0,0]],0x231b1a)
-  if(!p.solo)part(0,top,0,[[-.18,.12,.065,.134],[-.1,.168,.085,.12],[.034,.14,.125,.045],[.045,.09,.11,.045]],0x38161b)
-  else part(0,top,0,[[.006,.105,.098],[.031,.094,.089]],trim)
-  if(!p.solo)part(0,top,0,[[-.28,.213,.144],[-.235,.22,.151]],0xf4dbb1)
-  else{
-    part(0,top,0,[[-.047,.10,.096,-.01],[.005,.104,.09,-.01]],0x302b2a)
-    part(0,top+.16,-.12,[[-.024,.016,.017],[-.006,.023,.028],[.018,.013,.016]],skin)
-  }
+  part(0,top,0,[[-.18,.12,.065,.134],[-.1,.168,.085,.12],[.034,.14,.125,.045],[.045,.09,.11,.045]],0x38161b)
+  part(0,top,0,[[-.28,.213,.144],[-.235,.22,.151]],0xf4dbb1)
   for(const side of sides) {
     part(.043*side,top+.174,-.124,[[-.009,0,0],[0,.014,.009],[.009,0,0]],0x291d20)
     // Triangle wave for a planted foot, smooth return with toe clearance.
@@ -432,17 +584,10 @@ function person(p,storage) {
     part(side*.1,foot,fz,[[-.03,.072,.14,-.04],[.014,.075,.145,-.04],[.02,0,0]],0xc9d1de)
     part(side*.1,foot,fz,[[.012,.072,.14,-.04],[.073,.065,.106,-.023],[.105,.052,.06]],0x182133)
     const arm=p.seat ? .18 : -stride*1.05, elbow=p.seat ? 1.42 : arm+.23
-    if(p.solo){
-      // Short sleeves follow the original shoulder/elbow animation.
-      part(side*.243,top-.06,0,[[-.31,.064,.064],[-.155,.075,.076]],skin,arm)
-      part(side*.243,top-.06,0,[[-.16,.079,.081],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
-      if(p.remote)part(side*.243,top-.06,0,[[-.164,.080,.082],[-.138,.081,.083]],trim,arm)
-    }else{
-      part(side*.243,top-.06,0,[[-.31,.068,.068],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
-      part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
-    }
+    part(side*.243,top-.06,0,[[-.31,.068,.068],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
+    part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
     const ey=top-.06-.29*cos(arm), ez=-.29*sin(arm)
-    part(side*.245,ey,ez,[[-.264,.051,.052],[0,.069,.07]],p.solo?skin:jacket,elbow)
+    part(side*.245,ey,ez,[[-.264,.051,.052],[0,.069,.07]],jacket,elbow)
     part(side*.245,ey-.25*cos(elbow),ez-.25*sin(elbow),[[-.139,0,0],[-.11,.033,.046],[0,.043,.041]],skin,elbow)
   }
   return finish()
@@ -547,7 +692,7 @@ function renderer(gl,solo) {
           // extra vertex attributes, mesh batches or per-frame texture uploads.
           vec2 delta=world.xz-shirtPose.xy;
           vec2 local=vec2(dot(delta,shirtPose.zw),dot(delta,vec2(-shirtPose.w,shirtPose.z)));
-          vec2 uv=vec2(local.x*(local.y>=0.?1.:-1.)/.37+.5,(world.y-shirtTop+.27)/.115);
+          vec2 uv=vec2(local.x*(local.y>=0.?1.:-1.)/.323+.5,(world.y-shirtTop+.27)/.115);
           if(abs(local.y)>.052&&uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
             vec4 logo=texture2D(shirtTexture,uv);
             light=mix(light,logo.rgb*.88,logo.a);
@@ -625,7 +770,7 @@ function renderer(gl,solo) {
     gl.bufferData(gl.ARRAY_BUFFER,packVertices(geometry),gl.STATIC_DRAW)
     return geometry.length/7
   })()
-  let bodyFloats=new Float32Array(65536),bodyPacked,bodyCount=0,bodyCapacity=0,pose=''
+  let bodyFloats=new Float32Array(solo?77824:65536),bodyPacked,bodyCount=0,bodyCapacity=0,pose=''
   const peerBuffers=new Map()
   let peerFloats,peerPacked
   function draw(n) {
@@ -986,7 +1131,7 @@ function softwareHall(canvas,solo) {
       const wx=eye[0]+d*(forward[0]+right[0]*dx+up[0]*dy)-p.x
       const wz=eye[2]+d*(forward[2]+right[2]*dx+up[2]*dy)-p.z
       const ly=eye[1]+d*(forward[1]+up[1]*dy)-top
-      const z=-s*wx+c*wz,u=(c*wx+s*wz)*(z>=0?1:-1)/.37+.5,v=(ly+.27)/.115
+      const z=-s*wx+c*wz,u=(c*wx+s*wz)*(z>=0?1:-1)/.323+.5,v=(ly+.27)/.115
       if(abs(z)<=.052||u<0||u>1||v<0||v>1)return -1
       return (min(shirtPrintHeight-1,Math.floor((1-v)*shirtPrintHeight))*shirtPrintWidth+min(shirtPrintWidth-1,Math.floor(u*shirtPrintWidth)))*4
     }
@@ -1092,6 +1237,12 @@ function softwareHall(canvas,solo) {
       }
     }
   }
+  let scratch
+  function drawViewer(p,cam,dim){
+    const vertices=person(p,scratch)
+    if(scratch?.buffer!==vertices.buffer)scratch=new Float32Array(vertices.buffer)
+    draw(vertices,cam,dim,p)
+  }
   return {
     frame(p,cam,dim,peers=[]){
       if(width!==canvas.width||height!==canvas.height){
@@ -1102,12 +1253,12 @@ function softwareHall(canvas,solo) {
       depth.fill(0)
       image.data.fill(0)
       draw(room,cam,dim)
-      if(!p.seat)draw(person(p),cam,dim,p)
-      for(const q of peers)draw(person(q),cam,dim,q)
+      if(!p.seat)drawViewer(p,cam,dim)
+      for(const q of peers)drawViewer(q,cam,dim)
       illuminate(p,cam,dim)
       ctx.putImageData(image,0,0)
     },
-    suspend(){image=depth=null;width=height=0},
-    dispose(){image=depth=null}
+    suspend(){scratch=image=depth=null;width=height=0},
+    dispose(){scratch=image=depth=null}
   }
 }

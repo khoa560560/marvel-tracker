@@ -24,7 +24,7 @@
       const room = (params.get("room") || "").trim();
       const invited = /^MCU-?\d{3,6}$/i.test(room) ||
         (/^\d{3,6}$/.test(room) && params.get("theme") !== "t1");
-      const entry = "./assets/index-LiveTmdb2.js?v=20261219hall24";
+      const entry = "./assets/index-LiveTmdb2.js?v=20261219hall25";
       if (!invited) {
         await import(entry);
       } else {
