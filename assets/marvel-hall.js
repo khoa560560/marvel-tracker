@@ -373,24 +373,42 @@ function premiumHall(compact=false) {
   return finish()
 }
 
+// One tiny, shared print; reuse the existing app's Marvel wordmark path.
+const shirtPrintWidth=256,shirtPrintHeight=64
+function shirtPrint(){
+  const tile=document.createElement('canvas')
+  tile.width=shirtPrintWidth;tile.height=shirtPrintHeight
+  const ctx=tile.getContext('2d')
+  ctx.fillStyle='#ed1d24';ctx.fillRect(0,8,123,48)
+  ctx.save();ctx.translate(0,8);ctx.scale(123/1000,48/402.473)
+  ctx.translate(215.19,86.608);ctx.fillStyle='#fff'
+  ctx.fill(new Path2D("M631.063,7.184v-61.603H459.644l-28.191,205.803L403.557-54.418H341.74l6.925,54.915 c-7.14-14.068-32.449-54.915-88.146-54.915c-0.367-0.024-61.901,0-61.901,0l-0.237,299.974L153.324-54.418l-80.959-0.047 L25.753,256.349L25.777-54.42h-77.483l-27.933,174.585l-27.208-174.583h-77.508v337.906h61.036V120.618l27.764,162.866h32.449 l27.374-162.866v162.866H81.935l7.14-51.995h47.374l7.116,51.995l115.521,0.071h0.094v-0.071h0.072h0.072V173.799l14.162-2.063 l29.319,111.819h0.072h59.61h0.07l-0.024-0.071h0.106h0.072l-38.475-131.057c19.498-14.422,41.513-51.047,35.654-86.084V66.32 c0.07,0.474,36.316,217.38,36.316,217.38l71.065-0.216L515.83-22.8v306.285h115.236v-60.773h-54.7v-77.496h54.7V83.518h-54.7 V7.184H631.063z M96.265,177.905l16.758-144.461l17.4,144.461H96.265z M273.684,111.201c-4.697,2.278-9.595,3.417-14.363,3.417 V5.927c0.083,0,0.179-0.022,0.297-0.022c4.78-0.024,40.419,1.446,40.419,53.774C300.037,87.052,287.916,104.299,273.684,111.201 M754.044,222.665v60.772H641.63V-54.465h60.526v277.13H754.044z"));ctx.restore()
+  ctx.fillStyle='#f5f5f5';ctx.fillRect(128,8,128,2);ctx.fillRect(128,54,128,2)
+  ctx.font='700 48px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.fillText('STUDIOS',192,33,122)
+  return tile
+}
+const torsoTop=p=>p.z*slope+1.44+(p.seat?-.28:-.035*p.gait*abs(sin(p.step)))
 function person(p,storage) {
   const {finish,form}=mesh(storage)
   const c=cos(p.facing),s=sin(p.facing), bob=p.seat ? -.28 : -.035*p.gait*abs(sin(p.step))
-  function part(x,y,z,rings,color,angle=0) {
+  function part(x,y,z,rings,color,angle=0,material=p.solo&&!p.remote?5:1) {
     const ac=cos(angle),as=sin(angle)
     form(0,0,0,rings,color,1,p.solo&&!p.remote?14:10,(u,v,w)=>{
       const a=x+u,b=z+w*ac+v*as
       return [p.x+c*a-s*b,p.z*slope+y+v*ac-w*as,p.z+s*a+c*b]
-    },p.solo&&!p.remote?5:1,p.solo&&!p.remote)
+    },material,p.solo&&!p.remote)
   }
-  const skin=p.solo?0xc99075:0xc48667, jacket=p.remote?0x354e72:p.solo?0x783844:0xa2232a, denim=p.solo?0x2c3036:0x29262d
+  const skin=p.solo?0xc99075:0xc48667, jacket=p.solo?0x24262b:p.remote?0x354e72:0xa2232a, denim=p.solo?0x2c3036:0x29262d
+  const trim=p.remote?0x354e72:0x191a1e
   const top=1.44+bob
-  part(0,top,0,[[-.57,.18,.126],[-.49,.196,.138],[-.36,.174,.13],[-.09,.24,.145],[-.025,.214,.115],[.025,.095,.09]],jacket)
-  part(0,top,0,[[-.57,.19,.135],[-.51,.2,.144]],0x21181e)
+  part(0,top,0,[[-.57,.18,.126],[-.49,.196,.138],[-.36,.174,.13],[-.09,.24,.145],[-.025,.214,.115],[.025,.095,.09]],jacket,0,p.solo?7:1)
+  part(0,top,0,[[-.57,.19,.135],[-.51,.2,.144]],p.solo?trim:0x21181e)
   part(0,top,0,[[0,.074,.074],[.13,.073,.069]],skin)
   part(0,top,0,[[.06,.06,.07,-.05],[.14,.105,.115,-.023],[.24,.106,.119],[.29,.08,.1],[.31,0,0]],skin)
   part(0,top,0,[[.113,.08,.06,.046],[.216,.121,.126,.01],[.28,.118,.135,-.008],[.326,.078,.1],[.344,0,0]],0x231b1a)
-  part(0,top,0,[[-.18,.12,.065,.134],[-.1,.168,.085,.12],[.034,.14,.125,.045],[.045,.09,.11,.045]],0x38161b)
+  if(!p.solo)part(0,top,0,[[-.18,.12,.065,.134],[-.1,.168,.085,.12],[.034,.14,.125,.045],[.045,.09,.11,.045]],0x38161b)
+  else part(0,top,0,[[.006,.105,.098],[.031,.094,.089]],trim)
   if(!p.solo)part(0,top,0,[[-.28,.213,.144],[-.235,.22,.151]],0xf4dbb1)
   else{
     part(0,top,0,[[-.047,.10,.096,-.01],[.005,.104,.09,-.01]],0x302b2a)
@@ -414,10 +432,17 @@ function person(p,storage) {
     part(side*.1,foot,fz,[[-.03,.072,.14,-.04],[.014,.075,.145,-.04],[.02,0,0]],0xc9d1de)
     part(side*.1,foot,fz,[[.012,.072,.14,-.04],[.073,.065,.106,-.023],[.105,.052,.06]],0x182133)
     const arm=p.seat ? .18 : -stride*1.05, elbow=p.seat ? 1.42 : arm+.23
-    part(side*.243,top-.06,0,[[-.31,.068,.068],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
-    if(!p.solo)part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
+    if(p.solo){
+      // Short sleeves follow the original shoulder/elbow animation.
+      part(side*.243,top-.06,0,[[-.31,.064,.064],[-.155,.075,.076]],skin,arm)
+      part(side*.243,top-.06,0,[[-.16,.079,.081],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
+      if(p.remote)part(side*.243,top-.06,0,[[-.164,.080,.082],[-.138,.081,.083]],trim,arm)
+    }else{
+      part(side*.243,top-.06,0,[[-.31,.068,.068],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
+      part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
+    }
     const ey=top-.06-.29*cos(arm), ez=-.29*sin(arm)
-    part(side*.245,ey,ez,[[-.264,.051,.052],[0,.069,.07]],jacket,elbow)
+    part(side*.245,ey,ez,[[-.264,.051,.052],[0,.069,.07]],p.solo?skin:jacket,elbow)
     part(side*.245,ey-.25*cos(elbow),ez-.25*sin(elbow),[[-.139,0,0],[-.11,.033,.046],[0,.043,.041]],skin,elbow)
   }
   return finish()
@@ -467,6 +492,9 @@ function renderer(gl,solo) {
     varying vec3 world;
     uniform vec2 walker, viewport;
     uniform float dim, wallShift;
+    uniform sampler2D shirtTexture;
+    uniform vec4 shirtPose;
+    uniform float shirtTop;
     // A stable, inexpensive world-space weave. No downloaded textures, large
     // render targets, post-processing or per-frame shadow maps.
     float grain(vec2 p){
@@ -482,7 +510,7 @@ function renderer(gl,solo) {
       float edge=abs(x-.94);
       float rail=abs(fract(world.z/2.3)-.5)*2.3;
       if(wallShift>1.){
-        float mat=paint.a;
+        float mat=paint.a>6.5?5.:paint.a;
         float distanceToEye=1./max(gl_FragCoord.w,.001);
         float detail=1.-smoothstep(6.,22.,distanceToEye);
         float glow=1./(1.+rail*rail*5.+pow(max(0.,abs(y-3.34)-.34),2.)*2.5);
@@ -513,6 +541,17 @@ function renderer(gl,solo) {
         }else if(mat>4.5&&mat<5.5){
           float weave=grain(floor(vec2(world.x+world.z,world.y)*72.));
           light*=.97+.065*weave*detail;
+        }
+        if(paint.a>6.5){
+          // Project the print in the moving avatar's local coordinates: no
+          // extra vertex attributes, mesh batches or per-frame texture uploads.
+          vec2 delta=world.xz-shirtPose.xy;
+          vec2 local=vec2(dot(delta,shirtPose.zw),dot(delta,vec2(-shirtPose.w,shirtPose.z)));
+          vec2 uv=vec2(local.x*(local.y>=0.?1.:-1.)/.37+.5,(world.y-shirtTop+.27)/.115);
+          if(abs(local.y)>.052&&uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
+            vec4 logo=texture2D(shirtTexture,uv);
+            light=mix(light,logo.rgb*.88,logo.a);
+          }
         }
         if(mat<5.5){
           // Baked warm light pools, subdued reflections and soft crevice shadows.
@@ -555,10 +594,29 @@ function renderer(gl,solo) {
   gl.useProgram(program)
   gl.enable(gl.DEPTH_TEST)
   const uniforms={}
-  for(const name of ['eye','right','up','forward','scale','walker','viewport','dim','wallShift']) uniforms[name]=gl.getUniformLocation(program,name)
+  for(const name of ['eye','right','up','forward','scale','walker','viewport','dim','wallShift','shirtTexture','shirtPose','shirtTop']) uniforms[name]=gl.getUniformLocation(program,name)
   const pos=gl.getAttribLocation(program,'point'),color=gl.getAttribLocation(program,'color')
   gl.enableVertexAttribArray(pos)
   gl.enableVertexAttribArray(color)
+  // A single 256 x 64 RGBA texture per WebGL context (~85 KiB incl. mips).
+  const shirt=solo?gl.createTexture():null
+  if(shirt){
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shirt)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,shirtPrint())
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.uniform1i(uniforms.shirtTexture,0)
+  }
+  function shirtUniforms(p){
+    if(!shirt)return
+    gl.uniform4f(uniforms.shirtPose,p.x,p.z,cos(p.facing),sin(p.facing))
+    gl.uniform1f(uniforms.shirtTop,torsoTop(p))
+  }
   const room=gl.createBuffer(),avatar=gl.createBuffer()
   // Do not retain the CPU copy of the immutable room after upload.
   const roomCount=(()=>{
@@ -602,6 +660,7 @@ function renderer(gl,solo) {
         }
         gl.bufferSubData(gl.ARRAY_BUFFER,0,packed)
       }
+      shirtUniforms(p)
       draw(bodyCount)
       if(peers.length||peerBuffers.size){
       const present=new Set(peers.map(q=>q.id))
@@ -619,6 +678,7 @@ function renderer(gl,solo) {
           if(pack.byteLength>b.capacity){b.capacity=pack.byteLength;gl.bufferData(gl.ARRAY_BUFFER,b.capacity,gl.DYNAMIC_DRAW)}
           gl.bufferSubData(gl.ARRAY_BUFFER,0,pack);b.pose=key;b.count=geo.length/7
         }
+        shirtUniforms(q)
         draw(b.count)
       }
       }
@@ -629,6 +689,7 @@ function renderer(gl,solo) {
       bodyFloats=bodyPacked=null
       gl.deleteBuffer(room)
       gl.deleteBuffer(avatar)
+      if(shirt)gl.deleteTexture(shirt)
       gl.useProgram(null)
       gl.deleteProgram(program)
     }
@@ -886,7 +947,23 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
 function softwareHall(canvas,solo) {
   const ctx=canvas.getContext('2d'), room=hall(solo,true)
   let image, depth, width, height
-  function triangle(a,b,c,r,g,blue,alpha) {
+  const print=solo?shirtPrint().getContext('2d').getImageData(0,0,shirtPrintWidth,shirtPrintHeight).data:null
+  // Only printed torso triangles visit this sampler in the software fallback.
+  function printSampler(p,cam){
+    if(!print||!p?.solo)return null
+    const c=cos(p.facing),s=sin(p.facing),top=torsoTop(p)
+    const inv=cam.width/(cam.f*width),{eye,forward,right,up}=cam
+    return (x,y,recip)=>{
+      const dx=(x-width/2)*inv,dy=(height/2-y)*inv,d=1/recip
+      const wx=eye[0]+d*(forward[0]+right[0]*dx+up[0]*dy)-p.x
+      const wz=eye[2]+d*(forward[2]+right[2]*dx+up[2]*dy)-p.z
+      const ly=eye[1]+d*(forward[1]+up[1]*dy)-top
+      const z=-s*wx+c*wz,u=(c*wx+s*wz)*(z>=0?1:-1)/.37+.5,v=(ly+.27)/.115
+      if(abs(z)<=.052||u<0||u>1||v<0||v>1)return -1
+      return (min(shirtPrintHeight-1,Math.floor((1-v)*shirtPrintHeight))*shirtPrintWidth+min(shirtPrintWidth-1,Math.floor(u*shirtPrintWidth)))*4
+    }
+  }
+  function triangle(a,b,c,r,g,blue,alpha,sample,dim) {
     if(a[1]>b[1]) [a,b]=[b,a]
     if(b[1]>c[1]) [b,c]=[c,b]
     if(a[1]>b[1]) [a,b]=[b,a]
@@ -907,10 +984,20 @@ function softwareHall(canvas,solo) {
         depth[i]=d
         const k=4*i
         bytes[k]=r;bytes[k+1]=g;bytes[k+2]=blue;bytes[k+3]=alpha
+        if(sample){
+          const j=sample(i%width,y,d)
+          if(j>=0&&print[j+3]){
+            const blend=print[j+3]/255,lit=.88*dim*blend
+            bytes[k]=r*(1-blend)+print[j]*lit
+            bytes[k+1]=g*(1-blend)+print[j+1]*lit
+            bytes[k+2]=blue*(1-blend)+print[j+2]*lit
+          }
+        }
       }
     }
   }
-  function draw(data,cam,dim){
+  function draw(data,cam,dim,avatarPose){
+    const sample=printSampler(avatarPose,cam)
     const {right,up,forward,eye}=cam
     const f=cam.f*width/cam.width
     for(let i=0;i<data.length;i+=21){
@@ -940,7 +1027,7 @@ function softwareHall(canvas,solo) {
       const light=Math.exp(-abs(z/3)*.52)
       for(let k=2;k<poly.length;k++)triangle(poly[0],poly[k-1],poly[k],
         (data[i+3]+light*.12)*255*dim,(data[i+4]+light*.068)*255*dim,
-        (data[i+5]+light*.039)*255*dim,255*data[i+6])
+        (data[i+5]+light*.039)*255*dim,255*data[i+6],data[i+6]===7?sample:null,dim)
     }
   }
   // Reconstruct the visible surface from reciprocal depth. Light only the
@@ -987,8 +1074,8 @@ function softwareHall(canvas,solo) {
       depth.fill(0)
       image.data.fill(0)
       draw(room,cam,dim)
-      draw(person(p),cam,dim)
-      for(const q of peers)draw(person(q),cam,dim)
+      draw(person(p),cam,dim,p)
+      for(const q of peers)draw(person(q),cam,dim,q)
       illuminate(p,cam,dim)
       ctx.putImageData(image,0,0)
     },

@@ -1176,7 +1176,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
       setState("error");
     };
     const timeout=setTimeout(fail,12000);
-    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v=20261219hall19").then(({startHall})=>{
+    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v=20261219hall21").then(({startHall})=>{
       if(!alive)return;
       scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false,guestSpawn);
       if(controls)controls.current=scene.current;
