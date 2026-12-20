@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T15:59:44.213Z",
+  "updatedAt": "2026-12-20T20:29:55.821Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -27,7 +27,7 @@
       "name": "Marvel Database API",
       "type": "reference",
       "ok": true,
-      "count": 5
+      "count": 6
     },
     {
       "name": "Google News Marvel Studios",
@@ -39,7 +39,7 @@
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 1
+      "count": 5
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "wiki_c1c3678ffbc2",
@@ -107,7 +107,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "mcuwiki_f776cf8dec2c",
@@ -167,7 +167,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-20T01:44:16.582Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "mcuwiki_431f6b7d5b29",
@@ -227,7 +227,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "wiki_d7eeddc59bd4",
@@ -239,7 +239,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "mcuwiki_9307d5969848",
@@ -458,6 +458,222 @@
       "updatedAt": "2026-12-20T15:59:44.213Z"
     },
     {
+      "id": "wiki_3ae801103f8f",
+      "title": "List of Marvel Cinematic Universe films",
+      "summary": "The Marvel Cinematic Universe (MCU) centers on American superhero films produced by Marvel Studios, based on characters from Marvel Comics publications. The MCU is the shared universe in which all of the films are set. Marvel Studios has released 39 films since 2008 and has at least seven more in various stages of development.",
+      "url": "https://en.wikipedia.org/wiki/List_of_Marvel_Cinematic_Universe_films",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Comics",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "wiki_cb32fd55df6e",
+      "title": "Thunderbolts*",
+      "summary": "Thunderbolts* is a 2025 American superhero film based on Marvel Comics featuring the team Thunderbolts. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the 36th film in the Marvel Cinematic Universe (MCU). The film was directed by Jake Schreier from a screenplay by Eric Pearson and Joanna Calo, and stars an ensemble …",
+      "url": "https://en.wikipedia.org/wiki/Thunderbolts*",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "mcuwiki_4486202dbaa5",
+      "title": "Avengers: Infinity War (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Avengers: Infinity War\" (2026-12-20).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Avengers%3A_Infinity_War",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "mcuwiki_c7f1ea9a3a52",
+      "title": "Pepper Potts (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Pepper Potts\" (2026-12-20).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Pepper_Potts",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "mcuwiki_018514a3d58a",
+      "title": "Timeline (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Timeline\" (2026-12-20).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Timeline",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "mcuwiki_7fadcafeacd1",
+      "title": "Timeline/Fortified Ten Rings Base (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Timeline/Fortified Ten Rings Base\" (2026-12-20).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Timeline%2FFortified_Ten_Rings_Base",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "mcuwiki_6fee49c27b78",
+      "title": "Wendell Pierce (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Wendell Pierce\" (2026-12-20).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Wendell_Pierce",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "marveldatabase_ff6ae5a44761",
+      "title": "Incredible Hulk Vol 1 353 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Incredible Hulk Vol 1 353\" (2026-12-20).",
+      "url": "https://marvel.fandom.com/wiki/Incredible_Hulk_Vol_1_353",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "marveldatabase_7e311ec7e3b9",
+      "title": "Incredible Hulk Vol 1 347 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Incredible Hulk Vol 1 347\" (2026-12-20).",
+      "url": "https://marvel.fandom.com/wiki/Incredible_Hulk_Vol_1_347",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "marveldatabase_d7eeddc59bd4",
+      "title": "Spider-Man: Brand New Day (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Spider-Man: Brand New Day\" (2026-12-20).",
+      "url": "https://marvel.fandom.com/wiki/Spider-Man%3A_Brand_New_Day",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "marveldatabase_f206ec3f4470",
+      "title": "Amazing Spider-Man Vol 2 700 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Amazing Spider-Man Vol 2 700\" (2026-12-20).",
+      "url": "https://marvel.fandom.com/wiki/Amazing_Spider-Man_Vol_2_700",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "marveldatabase_48a611db3263",
+      "title": "Avenging Spider-Man Vol 1 15.1 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Avenging Spider-Man Vol 1 15.1\" (2026-12-20).",
+      "url": "https://marvel.fandom.com/wiki/Avenging_Spider-Man_Vol_1_15.1",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "marveldatabase_6378798610a1",
+      "title": "Mary Jane Watson (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Mary Jane Watson (Earth-616)\" (2026-12-20).",
+      "url": "https://marvel.fandom.com/wiki/Mary_Jane_Watson_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "rss_e1bc21a090ac",
+      "title": "&#8216;Avengers: Doomsday' Box Office: All the Records Smashed in Opening Weekend",
+      "summary": "Marvel is once again flexing its box office dominance. \"Avengers: Doomsday\" has climbed to $975 million globally over opening weekend, including a historic $365 million in North America and $610 million overseas. Those are truly dizzying ticket sales. Demand for \"Avengers: Doomsday,\" the 39th insta…",
+      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-box-office-records-opening-weekend-1236980576/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "rss_7cc6d3cf9f69",
+      "title": "Marvel Fans Push Back Against ‘Avengers: Doomsday’ Earning the MCU’s Lowest Rotten Tomatoes Score: ‘Don’t Believe These Critics’",
+      "summary": "Ask any Marvel fan going to see “Avengers: Doomsday” this weekend about their most exhilarating moviegoing experience, and you’ll find that the answer is almost a foregone conclusion. They’ll speak in the same cadence as one might describe a spiritual awakening when recounting their first time seei…",
+      "url": "https://variety.com/2026/film/news/avengers-doomsday-marvel-fans-rotten-tomatoes-reactions-1236980603/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "rss_47b869df776f",
+      "title": "Box Office: &#8216;Avengers: Doomsday' Assembles Second-Biggest Global Debut Ever With $975 Million",
+      "summary": "Now those are some heroic ticket sales. Disney and Marvel's \"Avengers: Doomsday\" powered to $975 million worldwide in its first weekend of release, including a record-breaking $365 million in North America and $610 million overseas. Those ticket sales register as the second-biggest global debut of …",
+      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-global-box-office-opening-second-biggest-1236980539/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "rss_9becb8e6e74c",
+      "title": "&#8216;Avengers: Doomsday' and &#8216;Dune 3' Obliterate Record for Biggest Weekend in Box Office History With $465 Million",
+      "summary": "Three cheers for \"Dunesday.\" \"Avengers: Doomsday\" and \"Dune: Part Three\" just powered the biggest collective weekend in box office history with an estimated $465 million across all movies, according to Rentrak. The combined force of these two blockbusters has obliterated the prior record, set earli…",
+      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-dune-3-record-biggest-weekend-box-office-1236973849/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
+      "id": "rss_e3287418cc64",
+      "title": "Box Office: &#8216;Avengers: Doomsday' Shatters Opening Weekend Records With $365 Million, &#8216;Dune 3' Launches to $78 Million",
+      "summary": "The Avengers are rewriting box office record books&#8230; again. Over the weekend, Disney and Marvel's \"Avengers: Doomsday\" delivered a staggering, unprecedented $365 million from 4,020 North American theaters. It's the biggest debut in domestic box office history, beating the record set earlier th…",
+      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-box-office-opening-weekend-record-dune-3-debut-1236980530/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-20T20:29:55.821Z"
+    },
+    {
       "id": "marveldatabase_f40f8b4c0c0a",
       "title": "Earth-828 (Marvel Database)",
       "summary": "Cập nhật mới trên Marvel Database về \"Earth-828\" (2026-12-19).",
@@ -479,7 +695,7 @@
       "universe": "Marvel Comics",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "mcuwiki_31154cdcded1",
@@ -638,18 +854,6 @@
       "updatedAt": "2026-12-19T10:31:04.733Z"
     },
     {
-      "id": "wiki_3ae801103f8f",
-      "title": "List of Marvel Cinematic Universe films",
-      "summary": "The Marvel Cinematic Universe (MCU) centers on American superhero films produced by Marvel Studios, based on characters from Marvel Comics publications. The MCU is the shared universe in which all of the films are set. Marvel Studios has released 39 films since 2008 and has at least seven more in various stages of development.",
-      "url": "https://en.wikipedia.org/wiki/List_of_Marvel_Cinematic_Universe_films",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Comics",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
-    },
-    {
       "id": "wiki_75f6c0653d49",
       "title": "Daredevil: Born Again",
       "summary": "Daredevil: Born Again is an American television series created by Dario Scardapane and Matt Corman & Chris Ord for the streaming service Disney+, based on Marvel Comics featuring the character Daredevil. It is the 13th television series in the Marvel Cinematic Universe (MCU) from Marvel Studios and was produced under its Marvel Television label. The series …",
@@ -659,7 +863,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "mcuwiki_61492b31758b",
@@ -768,18 +972,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-19",
       "updatedAt": "2026-12-19T10:31:04.733Z"
-    },
-    {
-      "id": "wiki_cb32fd55df6e",
-      "title": "Thunderbolts*",
-      "summary": "Thunderbolts* is a 2025 American superhero film based on Marvel Comics featuring the team Thunderbolts. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the 36th film in the Marvel Cinematic Universe (MCU). The film was directed by Jake Schreier from a screenplay by Eric Pearson and Joanna Calo, and stars an ensemble …",
-      "url": "https://en.wikipedia.org/wiki/Thunderbolts*",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
     },
     {
       "id": "mcuwiki_0e5d7d0f45b1",
@@ -1115,7 +1307,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-20T15:59:44.213Z"
+      "updatedAt": "2026-12-20T20:29:55.821Z"
     },
     {
       "id": "mcuwiki_7076f83fcce5",
@@ -1296,198 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-18",
       "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "mcuwiki_72899ad93352",
-      "title": "Black Widow (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Black Widow\" (2026-12-18).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Black_Widow",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "marveldatabase_d90f1d9e13ec",
-      "title": "Incredible Hulk Vol 6 28 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Incredible Hulk Vol 6 28\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Incredible_Hulk_Vol_6_28",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "marveldatabase_8dbe512cf6a4",
-      "title": "Dark Phoenix (film) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Dark Phoenix (film)\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Dark_Phoenix_(film)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "marveldatabase_fe58afe05b7e",
-      "title": "Scourge (Decker) (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Scourge (Decker) (Earth-616)\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Scourge_(Decker)_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "marveldatabase_8faef074eabd",
-      "title": "Kendra Louise Price (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Kendra Louise Price (Earth-616)\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Kendra_Louise_Price_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "marveldatabase_1be553244ece",
-      "title": "Nico Minoru (Earth-31259) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Nico Minoru (Earth-31259)\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Nico_Minoru_(Earth-31259)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "marveldatabase_657b12fb2657",
-      "title": "Dominic Dunsinane (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Dominic Dunsinane (Earth-616)\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Dominic_Dunsinane_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "rss_bca0a46e28a1",
-      "title": "‘Avengers: Doomsday’ Cast: All the Deaths and Who Survives for ‘Secret Wars’",
-      "summary": "SPOILER ALERT: This article contains major spoilers for \"Avengers: Doomsday,\" now playing in theaters. \"Avengers: Doomsday\" raises the death tolls significantly from \"Infinity War\" and \"Endgame.\" As always, death isn't permanent in the MCU, but some of these fatalities in \"Doomsday\" sure look hard …",
-      "url": "https://variety.com/lists/avengers-doomsday-cast-deaths-thor-ant-man/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "Multiverse / MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T11:00:13.996Z"
-    },
-    {
-      "id": "marveldatabase_95c731ce7425",
-      "title": "Marvel Greatest Comics: 100 Comics that Built a Universe (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Greatest Comics: 100 Comics that Built a Universe\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Marvel_Greatest_Comics%3A_100_Comics_that_Built_a_Universe",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
-    },
-    {
-      "id": "marveldatabase_d9db57a89bbe",
-      "title": "Marvel Greatest Comics (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Greatest Comics\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Marvel_Greatest_Comics",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
-    },
-    {
-      "id": "mcuwiki_2602991ab31c",
-      "title": "Wolverine (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Wolverine\" (2026-12-18).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Wolverine",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "X-Men / Fox / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
-    },
-    {
-      "id": "mcuwiki_8d58d8cb29dc",
-      "title": "Earth-10005 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Earth-10005\" (2026-12-18).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Earth-10005",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
-    },
-    {
-      "id": "mcuwiki_512bc74b7c68",
-      "title": "Deadpool (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Deadpool\" (2026-12-18).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Deadpool",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "X-Men / Fox / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
-    },
-    {
-      "id": "mcuwiki_aacd54c08f29",
-      "title": "Ouroboros (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Ouroboros\" (2026-12-18).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Ouroboros",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
-    },
-    {
-      "id": "marveldatabase_9a56d2b67c8a",
-      "title": "Marvel Monsters: Creatures of the Marvel Universe Explored (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Monsters: Creatures of the Marvel Universe Explored\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Marvel_Monsters%3A_Creatures_of_the_Marvel_Universe_Explored",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
-    },
-    {
-      "id": "marveldatabase_535e67ceb8ae",
-      "title": "Marvel Guardians of the Galaxy: The Ultimate Guide to the Cosmic Outlaws (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Guardians of the Galaxy: The Ultimate Guide to the Cosmic Outlaws\" (2026-12-18).",
-      "url": "https://marvel.fandom.com/wiki/Marvel_Guardians_of_the_Galaxy%3A_The_Ultimate_Guide_to_the_Cosmic_Outlaws",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18T16:44:00.879Z"
     }
   ]
 }
