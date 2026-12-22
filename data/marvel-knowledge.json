@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T12:29:05.927Z",
+  "updatedAt": "2026-12-22T21:50:24.184Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -39,7 +39,7 @@
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 1
+      "count": 5
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "tmdb_51e24371ec90",
@@ -119,7 +119,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "wiki_7076f83fcce5",
@@ -131,7 +131,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "wiki_cff27a559d30",
@@ -143,7 +143,7 @@
       "universe": "Marvel Comics",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "wiki_d7eeddc59bd4",
@@ -155,7 +155,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "mcuwiki_b1db1c7db223",
@@ -179,7 +179,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "mcuwiki_e92d4dbc6619",
@@ -328,14 +328,266 @@
     {
       "id": "mcuwiki_f776cf8dec2c",
       "title": "Doctor Doom (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Doctor Doom\" (2026-12-21).",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Doctor Doom\" (2026-12-22).",
       "url": "https://marvelcinematicuniverse.fandom.com/wiki/Doctor_Doom",
       "sourceName": "MCU Wiki",
       "sourceType": "reference",
       "universe": "Fantastic Four / MCU",
       "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T01:55:33.837Z"
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "wiki_f1146a95ecee",
+      "title": "X-Men '97",
+      "summary": "X-Men '97 is an American animated television series created by Beau DeMayo for the streaming service Disney+, based on the Marvel Comics superhero team the X-Men. It is a revival of X-Men: The Animated Series (1992–1997) produced by Marvel Studios Animation, and continues the story of the X-Men from the earlier series. DeMayo was head writer for the first t…",
+      "url": "https://en.wikipedia.org/wiki/X-Men_'97",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "X-Men / Fox / MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "wiki_3ae801103f8f",
+      "title": "List of Marvel Cinematic Universe films",
+      "summary": "The Marvel Cinematic Universe (MCU) centers on American superhero films produced by Marvel Studios, based on characters from Marvel Comics publications. The MCU is the shared universe in which all of the films are set. Marvel Studios has released 39 films since 2008 and has at least seven more in various stages of development.",
+      "url": "https://en.wikipedia.org/wiki/List_of_Marvel_Cinematic_Universe_films",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Comics",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "wiki_cb32fd55df6e",
+      "title": "Thunderbolts*",
+      "summary": "Thunderbolts* is a 2025 American superhero film based on Marvel Comics featuring the team Thunderbolts. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the 36th film in the Marvel Cinematic Universe (MCU). The film was directed by Jake Schreier from a screenplay by Eric Pearson and Joanna Calo, and stars an ensemble …",
+      "url": "https://en.wikipedia.org/wiki/Thunderbolts*",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "mcuwiki_449ea1256079",
+      "title": "New Avengers (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"New Avengers\" (2026-12-22).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_Avengers",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "mcuwiki_cdf1ead9b29d",
+      "title": "Yo-Yo Rodriguez (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Yo-Yo Rodriguez\" (2026-12-22).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Yo-Yo_Rodriguez",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "mcuwiki_2780febb7a6c",
+      "title": "Daniel Stevens (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Daniel Stevens\" (2026-12-22).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Daniel_Stevens",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "mcuwiki_3023a13e1467",
+      "title": "Red Guardian (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Red Guardian\" (2026-12-22).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Red_Guardian",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "mcuwiki_66fe52d40f8d",
+      "title": "Oscar Rodriguez (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Oscar Rodriguez\" (2026-12-22).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Oscar_Rodriguez",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "marveldatabase_cde1de606cf5",
+      "title": "Robert Reynolds (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Robert Reynolds (Earth-616)\" (2026-12-22).",
+      "url": "https://marvel.fandom.com/wiki/Robert_Reynolds_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "marveldatabase_0f4aada7817a",
+      "title": "Immortal Iron Fist Vol 1 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Immortal Iron Fist Vol 1\" (2026-12-22).",
+      "url": "https://marvel.fandom.com/wiki/Immortal_Iron_Fist_Vol_1",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "marveldatabase_65c9f1535573",
+      "title": "Avengers: The Initiative Vol 1 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Avengers: The Initiative Vol 1\" (2026-12-22).",
+      "url": "https://marvel.fandom.com/wiki/Avengers%3A_The_Initiative_Vol_1",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "marveldatabase_b30cc02da3ed",
+      "title": "X-Factor Vol 1 131 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"X-Factor Vol 1 131\" (2026-12-22).",
+      "url": "https://marvel.fandom.com/wiki/X-Factor_Vol_1_131",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "marveldatabase_8734031be29a",
+      "title": "Moira MacTaggert (Earth-TRN1925) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Moira MacTaggert (Earth-TRN1925)\" (2026-12-22).",
+      "url": "https://marvel.fandom.com/wiki/Moira_MacTaggert_(Earth-TRN1925)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "marveldatabase_b2d8892e4384",
+      "title": "Earth-TRN1942 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Earth-TRN1942\" (2026-12-22).",
+      "url": "https://marvel.fandom.com/wiki/Earth-TRN1942",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "rss_b61b58aa92b0",
+      "title": "'Avengers: Doomsday' post-credits scene heads to all theaters after Marvel fan complaints - Yahoo",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMi7AFBVV95cUxPajBpQjVEOUhLaWNGQkYyUWZKSWw0cmhxeE5VTUhrZEUtc21LcDY2alJsSElfOHdPalN0R0lQRHlSUmxfZ2JfNFQ1XzB1dVJIT0N6aS1DMXFZUi1LVVhhd1l0dTExS0hRZF9aenEyNHhWRmx4cl91MVlGSDFULUJ5RUNYY1hMVjJmTnVPWnRaWXdZa2hybjNVWHNHeUtxQ1lEeHNiTzM1b3YzOTVKemFidklaMDNXR0pMT…",
+      "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxPajBpQjVEOUhLaWNGQkYyUWZKSWw0cmhxeE5VTUhrZEUtc21LcDY2alJsSElfOHdPalN0R0lQRHlSUmxfZ2JfNFQ1XzB1dVJIT0N6aS1DMXFZUi1LVVhhd1l0dTExS0hRZF9aenEyNHhWRmx4cl91MVlGSDFULUJ5RUNYY1hMVjJmTnVPWnRaWXdZa2hybjNVWHNHeUtxQ1lEeHNiTzM1b3YzOTVKemFidklaMDNXR0pMTjRqVWdfODNubmdWZG5JWFZLVV96dT…",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Easter Egg & Post-Credit",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "rss_bd48f2f412f2",
+      "title": "‘Avengers: Doomsday’ Post-Credits Scene Added to All Showings After Fan Pushback - The Hollywood Reporter",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMivwFBVV95cUxQMXNnSVJTOHFQdnp0bEJpYnR2MUZuM1BUVVJrVG00Q1NBRnoyQnAtY1pPaXd0OFdWdFJ0N3RiUEZ1WlZrTFdJbloya2dzVFhRemZUb003Qkd2V3VZLTZrZ3RYYThsa0NWTDV4Vm4yUWphZ2U2SDFoSEVNMkNSdlJ1N2pOVW8tLWplZUliaWoweENlRVZvdW9NZGE3alFKaGVUbkFubUZteXZNTENRZGo5RmhuY3hoejdQc…",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQMXNnSVJTOHFQdnp0bEJpYnR2MUZuM1BUVVJrVG00Q1NBRnoyQnAtY1pPaXd0OFdWdFJ0N3RiUEZ1WlZrTFdJbloya2dzVFhRemZUb003Qkd2V3VZLTZrZ3RYYThsa0NWTDV4Vm4yUWphZ2U2SDFoSEVNMkNSdlJ1N2pOVW8tLWplZUliaWoweENlRVZvdW9NZGE3alFKaGVUbkFubUZteXZNTENRZGo5RmhuY3hoejdQcGdRVFBzNA?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Easter Egg & Post-Credit",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "rss_ad775c68b2b8",
+      "title": "MCU Will &#8216;Simplify Down to a Singular Universe' After &#8216;Avengers: Secret Wars' Reset, Vows Marvel Boss Kevin Feige",
+      "summary": "With the record-breaking release of \"Avengers: Doomsday\" underway and \"Secret Wars\" coming in one year, the Marvel Cinematic Universe's divisive exploration of the multiverse is officially coming to an end. That means a franchise-wide reset is on the way post-\"Secret Wars,\" which is what Marvel Stu…",
+      "url": "https://variety.com/2026/film/news/mcu-simplify-one-universe-avengers-secret-wars-reset-kevin-feige-1236983205/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "Multiverse / MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "rss_8012379b4f57",
+      "title": "I’d Never Seen an ‘Avengers’ Movie. So I Started With ‘Doomsday’",
+      "summary": "SPOILER ALERT: This story contains spoilers for “Avengers: Doomsday,” now playing in theaters. There are 38 movies, plus a dozen or so TV shows, that lead up to “Avengers: Doomsday.” But what if you ignored all that and went in (relatively) blind? Could you still enjoy it? The Russo brothers promis…",
+      "url": "https://variety.com/2026/film/news/avengers-doomsday-review-marvel-newcomer-1236983054/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "Marvel Animation",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "rss_71b0cd754249",
+      "title": "Box Office: &#8216;Jumanji: Open World' to Battle &#8216;Avengers: Doomsday' and &#8216;Dune 3,' Aims for $50 Million Christmas Debut",
+      "summary": "It's about to be a very merry Christmas at the box office. After the one-two punch of \"Avengers: Doomsday\" and \"Dune: Part Three,\" a smattering of holiday releases &#8212; including Sony's action-comedy \"Jumanji: Open World\" &#8212; look to keep multiplexes busy and cap off the best post-pandemic y…",
+      "url": "https://variety.com/2026/film/box-office/jumanji-open-world-box-office-avengers-doomsday-dune-3-1236981714/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "rss_de44ceebb25f",
+      "title": "Chris Hemsworth Speaks Out After Thor’s [SPOILER] in ‘Avengers Doomsday’: ‘So Full of Gratitude and Love for All of You’",
+      "summary": "SPOILER ALERT: This article contains major spoilers for \"Avengers: Doomsday,\" now playing in theaters. Chris Hemsworth has spoken out after the record-breaking opening weekend of \"Avengers: Doomsday,\" which included the shocking death of his Norse hero Thor. He first debuted as the Marvel god in 20…",
+      "url": "https://variety.com/2026/film/news/thor-death-chris-hemsworth-avengers-doomsday-1236982834/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
+    },
+    {
+      "id": "rss_d7ebc2a3619c",
+      "title": "&#8216;Avengers: Doomsday' Shatters U.K., Ireland Box Office Records as &#8216;Dune: Part Three' Hits Franchise High",
+      "summary": "Disney's Marvel tentpole \"Avengers: Doomsday\" dominated the U.K. and Ireland box office, debuting at No. 1 with £44.1 million ($56.4 million) across five days (Wednesday to Sunday). The haul shattered multiple territory records: it surpassed \"Avengers: Endgame\" (£43.4 million / $55.4 million) and \"…",
+      "url": "https://variety.com/2026/film/box-office/uk-ireland-box-office-avengers-doomsday-records-dune-part-three-1236982783/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "mcuwiki_d402ef930dd9",
@@ -480,18 +732,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-21",
       "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "wiki_f1146a95ecee",
-      "title": "X-Men '97",
-      "summary": "X-Men '97 is an American animated television series created by Beau DeMayo for the streaming service Disney+, based on the Marvel Comics superhero team the X-Men. It is a revival of X-Men: The Animated Series (1992–1997) produced by Marvel Studios Animation, and continues the story of the X-Men from the earlier series. DeMayo was head writer for the first t…",
-      "url": "https://en.wikipedia.org/wiki/X-Men_'97",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "X-Men / Fox / MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
     },
     {
       "id": "mcuwiki_d3356434e5ce",
@@ -803,7 +1043,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
+      "updatedAt": "2026-12-22T21:50:24.184Z"
     },
     {
       "id": "rss_fb31a4c91e60",
@@ -1142,30 +1382,6 @@
       "updatedAt": "2026-12-20T15:59:44.213Z"
     },
     {
-      "id": "wiki_3ae801103f8f",
-      "title": "List of Marvel Cinematic Universe films",
-      "summary": "The Marvel Cinematic Universe (MCU) centers on American superhero films produced by Marvel Studios, based on characters from Marvel Comics publications. The MCU is the shared universe in which all of the films are set. Marvel Studios has released 39 films since 2008 and has at least seven more in various stages of development.",
-      "url": "https://en.wikipedia.org/wiki/List_of_Marvel_Cinematic_Universe_films",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Comics",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
-    },
-    {
-      "id": "wiki_cb32fd55df6e",
-      "title": "Thunderbolts*",
-      "summary": "Thunderbolts* is a 2025 American superhero film based on Marvel Comics featuring the team Thunderbolts. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the 36th film in the Marvel Cinematic Universe (MCU). The film was directed by Jake Schreier from a screenplay by Eric Pearson and Joanna Calo, and stars an ensemble …",
-      "url": "https://en.wikipedia.org/wiki/Thunderbolts*",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
-    },
-    {
       "id": "mcuwiki_4486202dbaa5",
       "title": "Avengers: Infinity War (MCU Wiki)",
       "summary": "Cập nhật mới trên MCU Wiki về \"Avengers: Infinity War\" (2026-12-20).",
@@ -1272,222 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-20",
       "updatedAt": "2026-12-20T20:29:55.821Z"
-    },
-    {
-      "id": "marveldatabase_48a611db3263",
-      "title": "Avenging Spider-Man Vol 1 15.1 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Avenging Spider-Man Vol 1 15.1\" (2026-12-20).",
-      "url": "https://marvel.fandom.com/wiki/Avenging_Spider-Man_Vol_1_15.1",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-20T20:29:55.821Z"
-    },
-    {
-      "id": "marveldatabase_6378798610a1",
-      "title": "Mary Jane Watson (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Mary Jane Watson (Earth-616)\" (2026-12-20).",
-      "url": "https://marvel.fandom.com/wiki/Mary_Jane_Watson_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-20T20:29:55.821Z"
-    },
-    {
-      "id": "rss_e1bc21a090ac",
-      "title": "&#8216;Avengers: Doomsday' Box Office: All the Records Smashed in Opening Weekend",
-      "summary": "Marvel is once again flexing its box office dominance. \"Avengers: Doomsday\" has climbed to $975 million globally over opening weekend, including a historic $365 million in North America and $610 million overseas. Those are truly dizzying ticket sales. Demand for \"Avengers: Doomsday,\" the 39th insta…",
-      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-box-office-records-opening-weekend-1236980576/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "rss_7cc6d3cf9f69",
-      "title": "Marvel Fans Push Back Against ‘Avengers: Doomsday’ Earning the MCU’s Lowest Rotten Tomatoes Score: ‘Don’t Believe These Critics’",
-      "summary": "Ask any Marvel fan going to see “Avengers: Doomsday” this weekend about their most exhilarating moviegoing experience, and you’ll find that the answer is almost a foregone conclusion. They’ll speak in the same cadence as one might describe a spiritual awakening when recounting their first time seei…",
-      "url": "https://variety.com/2026/film/news/avengers-doomsday-marvel-fans-rotten-tomatoes-reactions-1236980603/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "rss_47b869df776f",
-      "title": "Box Office: &#8216;Avengers: Doomsday' Assembles Second-Biggest Global Debut Ever With $975 Million",
-      "summary": "Now those are some heroic ticket sales. Disney and Marvel's \"Avengers: Doomsday\" powered to $975 million worldwide in its first weekend of release, including a record-breaking $365 million in North America and $610 million overseas. Those ticket sales register as the second-biggest global debut of …",
-      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-global-box-office-opening-second-biggest-1236980539/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-21T01:55:33.837Z"
-    },
-    {
-      "id": "rss_9becb8e6e74c",
-      "title": "&#8216;Avengers: Doomsday' and &#8216;Dune 3' Obliterate Record for Biggest Weekend in Box Office History With $465 Million",
-      "summary": "Three cheers for \"Dunesday.\" \"Avengers: Doomsday\" and \"Dune: Part Three\" just powered the biggest collective weekend in box office history with an estimated $465 million across all movies, according to Rentrak. The combined force of these two blockbusters has obliterated the prior record, set earli…",
-      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-dune-3-record-biggest-weekend-box-office-1236973849/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-21T01:55:33.837Z"
-    },
-    {
-      "id": "rss_e3287418cc64",
-      "title": "Box Office: &#8216;Avengers: Doomsday' Shatters Opening Weekend Records With $365 Million, &#8216;Dune 3' Launches to $78 Million",
-      "summary": "The Avengers are rewriting box office record books&#8230; again. Over the weekend, Disney and Marvel's \"Avengers: Doomsday\" delivered a staggering, unprecedented $365 million from 4,020 North American theaters. It's the biggest debut in domestic box office history, beating the record set earlier th…",
-      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-box-office-opening-weekend-record-dune-3-debut-1236980530/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-21T01:55:33.837Z"
-    },
-    {
-      "id": "rss_2e0684d119a8",
-      "title": "‘Avengers: Doomsday’ $365M U.S. Opening Record, $975M WW 2nd Best; 'Dune 3' Opens To $181M WW - Deadline",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiggFBVV95cUxObWY2V3J3UVpMWkZSOXo0ejlnV2NrQWx6SzNObGh4R09JQ19UclpkVGFtc3Y1RFZhRTJ5dUR2QmhBbnR3TGk3R0otUU93ZDB6X1RHU0czZENSdDNUVEt6RlBnMFZzaTk3dWQxSGEyejNFTTN1MlNGa2hHTFpsS0VIVjBB?oc=5\" target=\"_blank\">‘Avengers: Doomsday’ $365M U.S. Opening Record, $9…",
-      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxObWY2V3J3UVpMWkZSOXo0ejlnV2NrQWx6SzNObGh4R09JQ19UclpkVGFtc3Y1RFZhRTJ5dUR2QmhBbnR3TGk3R0otUU93ZDB6X1RHU0czZENSdDNUVEt6RlBnMFZzaTk3dWQxSGEyejNFTTN1MlNGa2hHTFpsS0VIVjBB?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-21T01:55:33.837Z"
-    },
-    {
-      "id": "rss_b9174a3d6a71",
-      "title": "Avengers Doomsday Breaks Opening Weekend Record With $365 Million - Variety",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiuAFBVV95cUxQM3AyUUhHMFRhRVZNdHF5M0VsMzJidDZRQlFrTlNmaFBfYVhtN2NjQzVfVnZpRjZyR1NTRTY5M1hseVhSNEQ3aWN0RWtqdGxYekd2MEs3UlQ4NUZORmpld0QyRkREVG5MMDIwTlNFTUZTM0xYM0kyRHJkT0dESTZkSm90Z0k3a2wwaEpYV0RhTmN3VldLdHh6UVVKTHY1UzFmTDhCMmN3Z3VMM29DM2Nsd01JMFNJbnFf?…",
-      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQM3AyUUhHMFRhRVZNdHF5M0VsMzJidDZRQlFrTlNmaFBfYVhtN2NjQzVfVnZpRjZyR1NTRTY5M1hseVhSNEQ3aWN0RWtqdGxYekd2MEs3UlQ4NUZORmpld0QyRkREVG5MMDIwTlNFTUZTM0xYM0kyRHJkT0dESTZkSm90Z0k3a2wwaEpYV0RhTmN3VldLdHh6UVVKTHY1UzFmTDhCMmN3Z3VMM29DM2Nsd01JMFNJbnFf?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-21T01:55:33.837Z"
-    },
-    {
-      "id": "rss_036336ef63c5",
-      "title": "‘Avengers: Doomsday’ Stars Say Russo Brothers Gave Opposing Direction on Set; One Would Say ‘Do One Thing,’ While the Other Said, ‘Don’t Listen to Him’",
-      "summary": "“Avengers: Doomsday” co-directors Joe and Anthony Russo may have helmed the film responsible for delivering the biggest domestic debut of all time, but according to some of the Marvel superhero epic’s stars, the two aren’t above behaving like any other non-famous siblings. In a recent interview wit…",
-      "url": "https://variety.com/2026/film/news/avengers-doomsday-russo-brothers-direction-onset-1236980745/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-20",
-      "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "marveldatabase_f40f8b4c0c0a",
-      "title": "Earth-828 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Earth-828\" (2026-12-19).",
-      "url": "https://marvel.fandom.com/wiki/Earth-828",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-19T01:56:40.059Z"
-    },
-    {
-      "id": "mcuwiki_31154cdcded1",
-      "title": "Christine Palmer/Earth-838 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Palmer/Earth-838\" (2026-12-19).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Palmer%2FEarth-838",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-19T01:56:40.059Z"
-    },
-    {
-      "id": "mcuwiki_7fa6009234ae",
-      "title": "Christine Palmer/Earth-617 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Palmer/Earth-617\" (2026-12-19).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Palmer%2FEarth-617",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-19T01:56:40.059Z"
-    },
-    {
-      "id": "mcuwiki_e34cb9cd34fb",
-      "title": "Christine Palmer (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Palmer\" (2026-12-19).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Palmer",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-19T01:56:40.059Z"
-    },
-    {
-      "id": "mcuwiki_1babbd55b8a1",
-      "title": "Christine Everhart/Vibranium Inventor Tony Stark (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Everhart/Vibranium Inventor Tony Stark\" (2026-12-19).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Everhart%2FVibranium_Inventor_Tony_Stark",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-19T01:56:40.059Z"
-    },
-    {
-      "id": "mcuwiki_a11ae1bc8dc4",
-      "title": "Christine Everhart/Stark Expo Ex-Wife Missile Explosion (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Everhart/Stark Expo Ex-Wife Missile Explosion\" (2026-12-19).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Everhart%2FStark_Expo_Ex-Wife_Missile_Explosion",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-19T01:56:40.059Z"
-    },
-    {
-      "id": "mcuwiki_e025ee060369",
-      "title": "Christine Everhart/S.H.I.E.L.D. Helicopter-Destroyer Hawkeye (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Christine Everhart/S.H.I.E.L.D. Helicopter-Destroyer Hawkeye\" (2026-12-19).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Christine_Everhart%2FS.H.I.E.L.D._Helicopter-Destroyer_Hawkeye",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-19T01:56:40.059Z"
-    },
-    {
-      "id": "marveldatabase_cd708ce6c45c",
-      "title": "Sentinels (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Sentinels\" (2026-12-19).",
-      "url": "https://marvel.fandom.com/wiki/Sentinels",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-19",
-      "updatedAt": "2026-12-19T01:56:40.059Z"
     }
   ]
 }
