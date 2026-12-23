@@ -18,6 +18,7 @@ async function check(mobile){
   await p.route('https://**/*',r=>r.request().url().includes('api.themoviedb.org')?r.fulfill({json:{results:[]}}):r.abort())
   await p.routeWebSocket(/supabase/,s=>s.close())
   await p.addInitScript(()=>{
+    if(window.top!==window)return
     const Native=Audio
     window.players=[]
     window.Audio=class extends Native{
@@ -152,7 +153,7 @@ async function check(mobile){
         this.node=node
         queueMicrotask(()=>events.onReady({target:this}))
       }
-      cueVideoById({videoId}){this.id=videoId;this.emit(5)}
+      cueVideoById({videoId}){this.id=videoId;if(videoId==='Mx_OexsUI2M'){this.events.onError({target:this,data:150});return}this.emit(5)}
       emit(data){this.events.onStateChange({target:this,data})}
       getVideoData(){return this.id==='ApXoWvfEYVU'&&!this.started?{}:{title:'Sunflower',video_id:this.id}}
       setVolume(n){window.fixtureVolume=n}
@@ -167,6 +168,11 @@ async function check(mobile){
   await $('.mm-now a').waitFor()
   assert(!await disc.evaluate(e=>e.classList.contains('mm-playing')))
   assert.equal(await $('.mm-now [role=status]').getAttribute('data-provider-error'),'metadata-mismatch')
+  await choose('Mx_OexsUI2M')
+  await $('.mm-now a').waitFor()
+  assert.equal(await $('.mm-now a').getAttribute('href'),'https://www.youtube.com/watch?v=Mx_OexsUI2M')
+  assert.equal(await $('.mm-now [role=status]').getAttribute('data-provider-error'),'150')
+  assert.equal(await $('.mm-screen iframe').count(),0)
   await choose('ApXoWvfEYVU')
   await $('.mm-playing').waitFor()
   assert.equal(await p.evaluate(()=>window.fixtureVolume),27)

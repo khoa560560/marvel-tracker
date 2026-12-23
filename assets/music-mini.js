@@ -241,7 +241,7 @@ export function mount(panel,disc,close){
     screen.append(frame)
     const unavailable=(code='timeout')=>{
       if(token!==generation)return
-      failed('Video chưa khả dụng.')
+      failed(code===101||code===150?'YouTube không cho phát nhúng bài này.':'Video chưa khả dụng.')
       status.dataset.providerError=String(code)
     }
     timeout=setTimeout(unavailable,15000)

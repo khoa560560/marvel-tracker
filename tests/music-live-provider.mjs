@@ -24,7 +24,7 @@ try{
     try{
       await p.waitForFunction(()=>document.querySelector('#mm-disc').classList.contains('mm-playing')||
         !document.querySelector('.mm-now [role=status]').hidden&&
-        /chưa khả dụng|Không kết nối|Mở rộng|Bấm phát trên video/.test(document.querySelector('.mm-now [role=status]').textContent),{},{timeout:23000})
+        /chưa khả dụng|không cho phát nhúng|Không kết nối|Mở rộng|Bấm phát trên video/.test(document.querySelector('.mm-now [role=status]').textContent),{},{timeout:23000})
       if(!(await disc.evaluate(n=>n.classList.contains('mm-playing')))&&
          /Bấm phát trên video/.test(await status.textContent())){
         // When Chrome requires a second gesture, the app exposes its regular play button.
