@@ -3,20 +3,27 @@
 const videos = [
   ['ApXoWvfEYVU', 'Sunflower', 'Post Malone, Swae Lee', 'Spider-Man: Into the Spider-Verse', 'sunflower'],
   ['JQbjS0_ZfJ0', 'All The Stars', 'Kendrick Lamar, SZA', 'Black Panther', 'all the stars'],
-  ['MZrtfaJ4ob4', 'Lift Me Up', 'Rihanna', 'Black Panther: Wakanda Forever', 'lift me up'],
+  ['Mx_OexsUI2M', 'Lift Me Up', 'Rihanna', 'Black Panther: Wakanda Forever', 'lift me up'],
   ['Eo-KmOd3i7s', 'Bye Bye Bye', '*NSYNC', 'Deadpool & Wolverine', 'bye bye bye'],
   ['xRQnJyP77tY', 'Shoot to Thrill', 'AC/DC', 'Iron Man 2', 'shoot to thrill'],
   ['pAgnJDJN4VA', 'Back In Black', 'AC/DC', 'Iron Man', 'back in black'],
   ['bc0KhhjJP98', 'Come and Get Your Love', 'Redbone', 'Guardians of the Galaxy', 'come and get your love'],
-  ['wuJIqmha2Hk', 'Mr. Blue Sky', 'Electric Light Orchestra', 'Guardians of the Galaxy Vol. 2', 'blue sky'],
+  ['s7dTBoW5H9k', 'Mr. Blue Sky', 'Electric Light Orchestra', 'Guardians of the Galaxy Vol. 2', 'blue sky'],
   ['1w7OgIMMRc4', "Sweet Child O' Mine", "Guns N’ Roses", 'Thor: Love and Thunder', 'sweet child'],
-  ['y8OtzJtp-EM', 'Immigrant Song', 'Led Zeppelin', 'Thor: Ragnarok', 'immigrant song'],
+  ['P3Y8OWkiUts', 'Immigrant Song', 'Led Zeppelin', 'Thor: Ragnarok', 'immigrant song'],
   ['bWcASV2sey0', 'Holding Out for a Hero', 'Bonnie Tyler', 'Loki', 'holding out for a hero'],
-  ['2CHkbOEqCEU', 'A Man Without Love', 'Engelbert Humperdinck', 'Moon Knight', 'a man without love'],
+  ['UDDYfO5dohA', 'A Man Without Love', 'Engelbert Humperdinck', 'Moon Knight', 'a man without love'],
+  ['XNCQZ0wxphY', 'The Avengers', 'Alan Silvestri', 'The Avengers', 'the avengers'],
+  ['wYIbH2I5GZk', 'The Avengers', 'Alan Silvestri', 'Avengers: Infinity War', 'the avengers'],
+  ['F_mhWxOjxp4', 'Portals', 'Alan Silvestri', 'Avengers: Endgame', 'portals'],
+  ['NeSI820D2vM', 'Doctor Doom', 'Alan Silvestri', 'Avengers: Doomsday', 'doctor doom'],
+  ['Wi0uidHWFfw', 'Last Dance', 'Alan Silvestri', 'Avengers: Doomsday', 'last dance'],
 ]
 
+// Rights-holder or official artist channel verified against the provider listing.
+const publishers = ["Post Malone","Kendrick Lamar","Rihanna","NSYNC","AC/DC","AC/DC","Redbone","ELO","Guns N' Roses","Led Zeppelin","Bonnie Tyler","Engelbert Humperdinck","MarvelMusicVEVO","MarvelMusicVEVO","MarvelMusicVEVO","MarvelMusicVEVO","MarvelMusicVEVO"]
 export const catalog = videos.map(([id, title, artist, film, match], i) =>
-  ({id, title, artist, film, match, art:i+1}))
+  ({id, title, artist, film, match, publisher:publishers[i], art:i+1}))
 
 // Independent instrumentals, deliberately separate from the licensed soundtrack list.
 export const studio = [

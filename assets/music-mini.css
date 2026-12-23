@@ -26,7 +26,7 @@ html.light #mm, html[data-theme="light"] #mm, html:not(.dark):not([data-theme="d
   background:radial-gradient(circle,#191921 5%,transparent 6%),
     repeating-radial-gradient(circle,transparent 0 1px,#0007 1px 2px),
     conic-gradient(from 20deg,#090910,#818394 13%,#131420 22%,#05050c 46%,#7a7c90 62%,#181820 73%,#090910);
-  animation:mm-spin 4s steps(48,end) infinite paused;
+  animation:mm-spin 7s linear infinite paused;
 }
 #mm-disc span::after {
   content:""; width:48%; height:48%; border-radius:50%;

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import {readFile} from 'node:fs/promises'
 import { join } from 'node:path'
+import { catalog, studio } from '../assets/music-library.js'
 
 const url=process.env.MUSIC_URL||'http://127.0.0.1:5173/'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--disable-webgl']})
@@ -49,7 +50,7 @@ async function check(mobile){
     await disc.tap()
   }else await disc.click()
   await list.first().waitFor()
-  assert.equal(await list.count(),15)
+  assert.equal(await list.count(),catalog.length+studio.length)
   assert.equal(await activeCount(),0)
   assert(!requests.some(s=>/music-studio|youtube/.test(s)))
   await act('play').click()
@@ -203,6 +204,26 @@ async function check(mobile){
   console.log('PASS',mobile?'mobile emulation':'desktop viewport',url,'lazy, single audio, transport, repeat/end, shuffle, local file, controls, search, filters, favorites, theme, blocked YouTube, cinema suspend, reload')
   await p.close()
 }
+async function responsive(){
+  for(const [width,height] of [[360,800],[375,812],[390,844],[768,1024],[844,390]]){
+    const p=await browser.newPage({viewport:{width,height},isMobile:width<641,hasTouch:width<641})
+    p.setDefaultTimeout(10000)
+    await p.route('https://**/*',r=>r.abort())
+    await p.goto(url)
+    const disc=p.locator('#mm-disc'), panel=p.locator('#mm-panel')
+    await disc.click()
+    await p.locator('.mm-list button').first().waitFor()
+    const b=await panel.boundingBox(),d=await disc.boundingBox()
+    assert(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1,'panel fits '+width+'×'+height)
+    assert(d&&d.x>=0&&d.y>=0&&d.x+d.width<=width+1&&d.y+d.height<=height+1,'disc fits '+width+'×'+height)
+    assert(await p.locator('[data-action=play]').isVisible())
+    assert(await p.locator('[data-action=down]').isVisible())
+    await disc.click()
+    assert(!await panel.isVisible())
+    console.log('PASS responsive panel and disc fit',width+'×'+height)
+    await p.close()
+  }
+}
 async function concurrency(){
  const ctx=await browser.newContext()
  await ctx.route('https://**/*',r=>r.abort())
@@ -235,5 +256,6 @@ try{
   await check(false)
   await check(true)
   await concurrency()
+  await responsive()
   assert.deepEqual(errors,[])
 }finally{await browser.close()}

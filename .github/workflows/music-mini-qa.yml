@@ -3,13 +3,14 @@ on:
   pull_request:
     paths: ['assets/music-*','assets/index-LiveTmdb2.js','index.html','version.json','tests/music-*','tests/MUSIC-MINI.md','.github/workflows/music-mini-qa.yml']
   push:
-    branches: ['feat/marvel-music-mini']
+    branches: [main]
     paths: ['assets/music-*','assets/index-LiveTmdb2.js','index.html','version.json','tests/music-*','tests/MUSIC-MINI.md','.github/workflows/music-mini-qa.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   offline-browser:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -48,6 +49,7 @@ jobs:
           for i in {1..25}; do curl -fsS http://127.0.0.1:5174/version.json >/dev/null && break; sleep 1; done
           MUSIC_URL=http://127.0.0.1:5174/ node tests/music-mini-qa.mjs
   desktop-sync:
+    if: github.ref != 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 7
     steps:
@@ -68,6 +70,7 @@ jobs:
           }
           node tests/desktop-sync.mjs
   source-metadata:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -79,3 +82,39 @@ jobs:
           node-version: '24'
       - name: Verify YouTube source metadata
         run: node --use-env-proxy tests/music-sources.mjs
+
+  live-provider:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.56.1
+      - name: Verify real visible YouTube playback, not fixtures
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          python3 -m http.server 5173 --bind 127.0.0.1 > /tmp/music-live.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..25}; do curl -fsS http://127.0.0.1:5173/version.json >/dev/null && break; sleep 1; done
+          node tests/music-live-provider.mjs
+  published-desktop:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Wait for Pages release and verify production desktop download
+        run: node tests/music-production-smoke.mjs
+      - name: Verify J.A.R.V.I.S. live health and authentication
+        run: node tests/jarvis-v2-live-smoke.mjs

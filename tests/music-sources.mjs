@@ -24,6 +24,9 @@ for(const t of catalog){
   }
   const {title,author_name}=await response.json()
   const matches=title?.toLowerCase().includes(t.match)
-  console.log(matches?'TITLE MATCH':'MISMATCH',t.film,t.id,title,author_name)
-  if(!matches)process.exitCode=1
+  const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')
+  const publisher=normalize(author_name), expected=normalize(t.publisher)
+  const official=publisher.includes(expected)||(expected==='elo'&&publisher.includes('electriclightorchestra'))
+  console.log(matches&&official?'VERIFIED TITLE / PUBLISHER':'MISMATCH',t.film,t.id,title,author_name)
+  if(!matches||!official)process.exitCode=1
 }
