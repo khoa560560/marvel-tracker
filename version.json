@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.20-marvelhall.27",
+  "version": "2026.12.23-music.1",
   "assets": [
     "index.html",
     "manifest.webmanifest",
@@ -19,6 +19,10 @@
     "favicon-20.png",
     "favicon-24.png",
     "favicon-40.png",
-    "assets/marvel-screen-hd.css"
+    "assets/marvel-screen-hd.css",
+    "assets/music-mini.css",
+    "assets/music-mini.js",
+    "assets/music-library.js",
+    "assets/music-studio.js"
   ]
 }

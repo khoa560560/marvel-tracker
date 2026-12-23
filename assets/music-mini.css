@@ -1,0 +1,146 @@
+/* Isolated from the library, cinema themes and video controls. */
+#mm {
+  --card:#181a23; --ink:#f8f8fc; --text:#afb2c3; --line:#ffffff17;
+  --accent:#ff5363; --soft:#ff53631c; --field:#0f1119; --bar:#484956;
+  color:var(--ink); font:13px/1.4 system-ui,sans-serif; color-scheme:dark;
+}
+html.light #mm, html[data-theme="light"] #mm, html:not(.dark):not([data-theme="dark"]) #mm {
+  --card:#fff; --ink:#191a23; --text:#575c70; --line:#15245720;
+  --accent:#c71b34; --soft:#ed204413; --field:#f2f3f8; --bar:#c5c9d3; color-scheme:light;
+}
+#mm[hidden], #mm [hidden] { display:none !important }
+#mm svg { width:19px; height:19px; flex:none }
+#mm button { display:grid; place-items:center; cursor:pointer; touch-action:manipulation }
+#mm :focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+#mm-disc {
+  position:fixed; left:12px; bottom:max(18px,env(safe-area-inset-bottom)); width:50px; height:50px;
+  z-index:41; border-radius:50%; padding:3px; background:#292b34; border:1px solid #ffffff36;
+  box-shadow:0 4px 14px #0005; transition:box-shadow .2s;
+}
+#mm-disc:hover, #mm-disc[aria-expanded="true"], #mm-disc.mm-playing {
+  box-shadow:0 0 0 2px #ff4858b3,0 0 18px #ff304543;
+}
+#mm-disc span {
+  pointer-events:none;
+  display:grid; place-items:center; width:100%; height:100%; border-radius:50%;
+  background:radial-gradient(circle,#191921 5%,transparent 6%),
+    repeating-radial-gradient(circle,transparent 0 1px,#0007 1px 2px),
+    conic-gradient(from 20deg,#090910,#818394 13%,#131420 22%,#05050c 46%,#7a7c90 62%,#181820 73%,#090910);
+  animation:mm-spin 4s steps(48,end) infinite paused;
+}
+#mm-disc span::after {
+  content:""; width:48%; height:48%; border-radius:50%;
+  background:radial-gradient(circle,#1a1019 12%,#ffced4 13% 17%,transparent 18%),
+    conic-gradient(#ed2439,#fa3a43 65%,#ff9475 65% 80%,#ed2439 80%);
+}
+#mm-disc.mm-playing span { animation-play-state:running }
+@keyframes mm-spin { to { transform:rotate(1turn) } }
+@media (prefers-reduced-motion:reduce) { #mm-disc span { animation:none } }
+#mm-panel {
+  position:fixed; z-index:44; bottom:16px; left:86px; display:flex; flex-direction:column;
+  width:min(370px,100vw - 100px); max-height:calc(100dvh - 32px);
+  border:1px solid var(--line); border-radius:22px; overflow:hidden;
+  background:var(--card); box-shadow:0 15px 60px #0007,0 2px 8px #0003; isolation:isolate;
+}
+#mm-panel:empty::before { content:attr(data-loading); padding:24px }
+#mm-panel header, #mm-panel strong, #mm .mm-meta, #mm .mm-time, #mm .mm-keys, #mm .mm-sound,
+#mm .mm-heading, #mm .mm-tools, #mm .mm-tools label, #mm .mm-list button, #mm .mm-list em {
+  display:flex; align-items:center; gap:10px;
+}
+#mm-panel header { padding:11px 13px 10px 18px; gap:3px; flex:none }
+#mm-panel strong { font-size:15px; letter-spacing:-.4px; margin-right:auto; gap:7px }
+#mm-panel strong svg { color:var(--accent); width:21px; height:21px }
+#mm-panel strong b { letter-spacing:1.1px; font-size:9px; color:var(--accent); background:var(--soft); border-radius:5px; padding:3px 5px }
+#mm button[data-action] { width:34px; height:34px; border-radius:50%; color:var(--text); flex:none }
+#mm button[data-action]:hover { background:var(--line); color:var(--ink) }
+#mm button[aria-pressed="true"] { color:var(--accent); background:var(--soft) }
+#mm :is([data-action=like],[data-action=favorites])[aria-pressed=true] svg, #mm em svg { fill:currentColor }
+#mm .mm-now {
+  padding:14px 15px 11px; border-radius:17px; margin:0 12px;
+  background:radial-gradient(ellipse at 5% 0%,#ea416023,transparent 75%),var(--field);
+  border:1px solid var(--line);
+}
+#mm .mm-screen { height:200px; width:100%; margin-bottom:8px; background:#000 }
+#mm .mm-screen iframe { width:100%; height:100%; border:0 }
+#mm .mm-meta { gap:13px }
+#mm .mm-meta img { border-radius:11px; box-shadow:0 5px 18px #0003; flex:none }
+#mm .mm-info, #mm .mm-list span { min-width:0; flex:1 }
+#mm .mm-info > *, #mm .mm-list b, #mm .mm-list small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#mm .mm-info small { color:var(--accent); font-size:10px; letter-spacing:1.05px; text-transform:uppercase; font-weight:750 }
+#mm .mm-info h2 { font-size:19px; font-weight:750; letter-spacing:-.55px; margin:2px 0 }
+#mm .mm-info p { color:var(--text); font-size:12px }
+#mm .mm-time, #mm .mm-sound { font-size:10.5px; color:var(--text); font-variant-numeric:tabular-nums; gap:9px }
+#mm .mm-time { margin-top:8px }
+#mm input[type=range] { flex:1; min-width:0; height:22px; appearance:none; background:transparent; cursor:pointer; margin:0 }
+#mm input[type=range]::-webkit-slider-runnable-track {
+  height:4px; border-radius:5px; background:linear-gradient(to right,var(--accent) var(--level),var(--bar) var(--level));
+}
+#mm input[type=range]::-webkit-slider-thumb {
+  appearance:none; background:var(--ink); width:11px; height:11px; margin-top:-3.5px; border-radius:50%;
+}
+#mm input[type=range]::-moz-range-track { height:4px; background:var(--bar) }
+#mm input[type=range]::-moz-range-progress { background:var(--accent) }
+#mm .mm-keys { justify-content:space-between; margin:3px 0 6px; gap:2px }
+#mm .mm-keys button { width:38px; height:38px }
+#mm button[data-action=play] { width:46px; height:46px; background:#ee3045; color:white; box-shadow:0 4px 16px #ee304538 }
+#mm button[data-action=play]:hover { background:#fc4356; color:#fff }
+#mm button[data-action=play] svg { width:23px; height:23px }
+#mm .mm-sound svg { width:16px }
+#mm .mm-sound output { min-width:30px; text-align:right }
+#mm [role=status] { font-size:11px; color:var(--text); margin-top:5px }
+#mm a { color:var(--accent); text-decoration:underline }
+#mm .mm-tools { padding:13px 13px 5px; gap:8px }
+#mm .mm-tools label, #mm .mm-tools select {
+  border:1px solid var(--line); background:var(--field); color:var(--text); border-radius:10px;
+  padding:0 8px; height:37px; font-size:12px; gap:6px; min-width:0;
+}
+#mm .mm-tools label { flex:1 }
+#mm .mm-tools label:focus-within { border-color:var(--accent) }
+#mm .mm-tools svg { width:15px }
+#mm .mm-tools input { width:100%; min-width:0; background:none; color:var(--ink); outline:none }
+#mm .mm-tools select { width:37%; cursor:pointer }
+#mm .mm-heading { padding:4px 14px 6px 17px; font-weight:700; gap:6px }
+#mm .mm-heading small { color:var(--text); font-weight:500 }
+#mm button[data-action=favorites] { display:flex; width:auto; margin-left:auto; padding:0 10px; border-radius:18px; gap:5px; height:31px; font-size:12px }
+#mm .mm-heading svg { width:15px }
+#mm .mm-list {
+  padding:0 10px 10px; color:var(--text); overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--bar) transparent;
+  max-height:228px; min-height:62px; overscroll-behavior:contain;
+}
+#mm .mm-list button { height:54px; width:100%; padding:6px 10px 6px 7px; border-radius:11px; text-align:left }
+#mm .mm-list button:hover { background:var(--line) }
+#mm .mm-list img { border-radius:7px }
+#mm .mm-list b { color:var(--ink); font-size:13px; font-weight:650 }
+#mm .mm-list small { margin-top:2px; font-size:11.5px }
+#mm .mm-list em { font-size:10.5px; font-style:normal; gap:4px }
+#mm .mm-list em svg { color:var(--accent); width:12px }
+#mm .mm-list [aria-current=true] { background:var(--soft) }
+#mm .mm-list [aria-current=true] b { color:var(--accent) }
+@media (min-width:641px) and (max-height:604px) {
+  #mm-disc { left:82px; bottom:12px; width:44px; height:44px }
+  #mm-panel { left:134px }
+}
+@media (max-width:640px) {
+  #mm-disc { bottom:calc(74px + env(safe-area-inset-bottom)); width:46px; height:46px }
+  #mm #mm-disc[aria-expanded=false] { touch-action:none; bottom:clamp(74px + env(safe-area-inset-bottom),var(--mm-offset,74px),100dvh - 60px) }
+  #mm-panel { left:9px; bottom:calc(130px + env(safe-area-inset-bottom)); width:min(370px,100vw - 18px);
+    max-height:calc(100dvh - 142px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) }
+  #mm .mm-tools input { font-size:16px }
+  #mm .mm-tools input::placeholder { font-size:12px }
+}
+@media(max-width:355px) {
+  #mm .mm-meta img { width:54px; height:54px }
+  #mm .mm-meta { gap:8px }
+  #mm .mm-info h2 { font-size:16px }
+  #mm .mm-now { padding:11px }
+}
+#mm-panel:has(.mm-screen:not([hidden])) .mm-meta img { display:none }
+#mm-panel:has(.mm-screen:not([hidden])) .mm-info h2 { font-size:15px }
+@media(max-height:650px), (max-width:640px) and (max-height:770px) {
+  #mm-panel { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin }
+  #mm .mm-list { flex:none; max-height:170px }
+}
+#mm .mm-files { margin:0 13px 9px; border:1px solid var(--line); border-radius:12px; background:var(--field) }
+#mm .mm-files button { width:100%; height:36px; justify-content:start; padding:0 12px }
+#mm .mm-files button:hover { background:var(--line); color:var(--accent) }
+#mm-panel:has(.mm-files:not([hidden])) { overflow-y:auto }
