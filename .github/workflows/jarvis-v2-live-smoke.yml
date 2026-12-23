@@ -1,0 +1,18 @@
+name: J.A.R.V.I.S. production smoke
+on:
+  pull_request:
+    paths: ['tests/jarvis-v2-live-smoke.mjs', '.github/workflows/jarvis-v2-live-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Live health, CORS, unauthorized denial (zero Gemini calls)
+        run: node tests/jarvis-v2-live-smoke.mjs
