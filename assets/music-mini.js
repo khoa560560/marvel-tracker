@@ -107,6 +107,7 @@ export function mount(panel,disc,close){
   }
   function message(text=''){
     status.hidden=!text
+    delete status.dataset.providerError
     status.textContent=text
   }
   function filtered(){
@@ -229,15 +230,27 @@ export function mount(panel,disc,close){
     if(document.hidden||panel.hidden)return stop()
     screen.hidden=false
     panel.scrollTop=0
-    screen.append(document.createElement('div'))
-    const unavailable=()=>{if(token===generation)failed('Video chưa khả dụng.')}
+    // Explicit client identity: localhost and Pages must both send the origin referrer.
+    const frame=document.createElement('iframe')
+    frame.title=track.title+' – YouTube'
+    frame.referrerPolicy='strict-origin-when-cross-origin'
+    frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
+    frame.allowFullscreen=true
+    const query=new URLSearchParams({enablejsapi:'1',origin:location.origin,playsinline:'1',autoplay:'0'})
+    frame.src='https://www.youtube.com/embed/'+track.id+'?'+query
+    screen.append(frame)
+    const unavailable=(code='timeout')=>{
+      if(token!==generation)return
+      failed('Video chưa khả dụng.')
+      status.dataset.providerError=String(code)
+    }
     timeout=setTimeout(unavailable,15000)
     let verified=false
-    video=new yt.Player(screen.firstChild,{
-      width:'100%',height:'100%',
+    video=new yt.Player(frame,{
+      width:'100%',height:'100%',videoId:track.id,
       playerVars:{origin:location.origin,playsinline:1,autoplay:0},
       events:{
-        onError:unavailable,
+        onError:({data})=>unavailable(data??'unknown'),
         onReady:({target})=>{
           if(token!==generation)return
           target.setVolume(+volume.value)
@@ -253,7 +266,8 @@ export function mount(panel,disc,close){
           if(panel.hidden||document.hidden)return stop()
           if(data===5||data===1){
             const meta=target.getVideoData?.()
-            if(meta?.video_id!==track.id||!normal(meta.title||'').includes(track.match))return unavailable()
+            // Metadata may be empty during CUED; don't reject an exact embed ID before playback.
+            if((meta?.video_id&&meta.video_id!==track.id)||(meta?.title&&!normal(meta.title).includes(track.match)))return unavailable('metadata-mismatch')
             clearTimeout(timeout)
             message('YouTube sẽ dừng khi thu gọn.')
             if(data===5&&!verified){verified=true;target.playVideo();return}

@@ -154,11 +154,11 @@ async function check(mobile){
       }
       cueVideoById({videoId}){this.id=videoId;this.emit(5)}
       emit(data){this.events.onStateChange({target:this,data})}
-      getVideoData(){return {title:'Sunflower',video_id:this.id}}
+      getVideoData(){return this.id==='ApXoWvfEYVU'&&!this.started?{}:{title:'Sunflower',video_id:this.id}}
       setVolume(n){window.fixtureVolume=n}
       getDuration(){return 90}
       getCurrentTime(){return 12}
-      playVideo(){this.emit(1)}
+      playVideo(){this.started=true;this.emit(1)}
       pauseVideo(){this.emit(2)}
       destroy(){this.node.remove();window.released=true}
     }}
@@ -166,6 +166,7 @@ async function check(mobile){
   await choose('JQbjS0_ZfJ0')
   await $('.mm-now a').waitFor()
   assert(!await disc.evaluate(e=>e.classList.contains('mm-playing')))
+  assert.equal(await $('.mm-now [role=status]').getAttribute('data-provider-error'),'metadata-mismatch')
   await choose('ApXoWvfEYVU')
   await $('.mm-playing').waitFor()
   assert.equal(await p.evaluate(()=>window.fixtureVolume),27)

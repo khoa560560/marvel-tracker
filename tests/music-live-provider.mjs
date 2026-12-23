@@ -7,6 +7,8 @@ const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin
 const p=await b.newPage({viewport:{width:1366,height:900}})
 p.setDefaultTimeout(12000)
 const results=[]
+p.on('pageerror',e=>console.log('PAGE ERROR',e.message))
+p.on('requestfailed',r=>{if(/youtube\.com|googlevideo\.com/.test(r.url()))console.log('PROVIDER REQUEST FAILED',new URL(r.url()).hostname,r.failure()?.errorText)})
 try{
   await p.route('https://api.themoviedb.org/**',r=>r.fulfill({json:{results:[]}}))
   await p.route('https://*.supabase.co/**',r=>r.abort())
@@ -41,8 +43,12 @@ try{
       console.log('PASS real visible YouTube playback + pause',t.id,t.title,t.publisher)
     }else{
       const message=await status.textContent().catch(()=>null)
-      results.push({id:t.id,title:t.title,status:'BLOCKED',message})
-      console.log('BLOCKED provider playback',t.id,t.title,message)
+      const code=await status.getAttribute('data-provider-error')
+      results.push({id:t.id,title:t.title,status:'BLOCKED',code,message})
+      console.log('BLOCKED provider playback',t.id,t.title,'code='+code,message)
+      const fallback=status.locator('a')
+      assert.equal(await fallback.getAttribute('href'),'https://www.youtube.com/watch?v='+t.id)
+      assert.equal(await p.locator('.mm-screen iframe').count(),0)
     }
   }
   console.log('Live source playback result',JSON.stringify(results))
