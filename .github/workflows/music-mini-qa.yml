@@ -1,0 +1,81 @@
+name: Marvel Music Mini release QA
+on:
+  pull_request:
+    paths: ['assets/music-*','assets/index-LiveTmdb2.js','index.html','version.json','tests/music-*','tests/MUSIC-MINI.md','.github/workflows/music-mini-qa.yml']
+  push:
+    branches: ['feat/marvel-music-mini']
+    paths: ['assets/music-*','assets/index-LiveTmdb2.js','index.html','version.json','tests/music-*','tests/MUSIC-MINI.md','.github/workflows/music-mini-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax and existing screen controls regression
+        run: |
+          for f in assets/music-*.js assets/index-LiveTmdb2.js; do node --check "$f"; done
+          node tests/marvel-controls.cjs
+          node tests/marvel-seat-framing.mjs
+      - name: Install browser test dependency
+        run: npm install --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.56.1
+      - name: Run web and mobile QA
+        shell: bash
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          python3 -m http.server 5173 --bind 127.0.0.1 > /tmp/music-web.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..25}; do curl -fsS http://127.0.0.1:5173/version.json >/dev/null && break; sleep 1; done
+          node tests/music-mini-qa.mjs
+          node tests/music-performance.mjs
+          node tests/marvel-screen-chrome.cjs
+      - name: Build isolated desktop package and repeat web and mobile QA
+        shell: bash
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          node desktop/build-local.mjs
+          node --input-type=module -e 'import { desktop } from "./desktop/server.mjs"; desktop(process.cwd()).server.listen(5174,"127.0.0.1")' > /tmp/music-desktop.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..25}; do curl -fsS http://127.0.0.1:5174/version.json >/dev/null && break; sleep 1; done
+          MUSIC_URL=http://127.0.0.1:5174/ node tests/music-mini-qa.mjs
+  desktop-sync:
+    runs-on: windows-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test updater, release payload and rollback
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath desktop/MarvelTracker-Sync.zip -DestinationPath "$env:RUNNER_TEMP/mt-test"
+          foreach ($f in 'Cai-dong-bo.cmd','install-sync.mjs','server.mjs','start-marvel-tracker.vbs') {
+            $packed = (Get-Content -Raw -LiteralPath "$env:RUNNER_TEMP/mt-test/$f").Replace("`r`n","`n")
+            $source = (Get-Content -Raw -LiteralPath "desktop/$f").Replace("`r`n","`n")
+            if ($source -cne $packed) { throw "Stale desktop package file $f" }
+          }
+          node tests/desktop-sync.mjs
+  source-metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify YouTube source metadata
+        run: node --use-env-proxy tests/music-sources.mjs
