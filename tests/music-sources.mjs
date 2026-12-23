@@ -2,6 +2,7 @@
 // A successful metadata response alone does not verify playback or territory rights.
 import {catalog} from '../assets/music-library.js'
 import assert from 'node:assert/strict'
+assert.equal(catalog.length,10,'initial curated Marvel catalog')
 assert.equal(new Set(catalog.map(t=>t.id)).size,catalog.length)
 for(const t of catalog){
   assert(/^[\w-]{11}$/.test(t.id))
