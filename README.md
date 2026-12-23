@@ -7,7 +7,7 @@
 
 ## Cấu trúc mã nguồn
 - `index.html`, `version.json`, `manifest.webmanifest`, `assets/` — Ứng dụng Web SPA (MCU Watchlist, Marvel Cinema, T1 Legacy Arena, Link Playback, Live Tab WebRTC, J.A.R.V.I.S. Chatbox).
-- `supabase/functions/jarvis-chat/index.ts` — Supabase Edge Function nối Gemini API (`gemini-flash-lite-latest`), xác thực JWT người dùng thật, tối ưu token (`usageMetadata`), trí nhớ tạm RAM-only.
+- `supabase/functions/jarvis-chat/` — J.A.R.V.I.S. V2: Supabase Edge Function nối Gemini (`gemini-flash-lite-latest`), JWT người dùng thật, SSE, kiến thức theo ngày Việt Nam, tra cứu RSS bản tin miễn phí khi cần và không lưu nội dung chat. Không sử dụng công cụ Google Search grounding tính phí.
 - `scripts/update-marvel-knowledge.mjs` & `data/marvel-knowledge.json` — Trình cập nhật kho kiến thức Marvel miễn phí (0 lượt Gemini API) từ TMDB, Wikipedia, MCU Wiki, Marvel Database và Google News RSS.
 - `.github/workflows/update-marvel-knowledge.yml` — GitHub Actions Cron chạy mỗi 6 giờ (00:00 · 06:00 · 12:00 · 18:00 giờ VN).
 - `desktop/server.mjs` & `desktop/start-marvel-tracker.vbs` — Bản desktop đồng bộ với GitHub Pages ở cổng `localhost:5173`.
