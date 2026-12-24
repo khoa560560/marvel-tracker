@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T21:51:43.481Z",
+  "updatedAt": "2026-12-24T03:03:29.456Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "tmdb_51e24371ec90",
@@ -118,8 +118,8 @@
       "sourceType": "reference",
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "wiki_7076f83fcce5",
@@ -130,8 +130,152 @@
       "sourceType": "reference",
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "mcuwiki_a40468ee9a4c",
+      "title": "New York Veteran Support Group (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"New York Veteran Support Group\" (2026-12-24).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_York_Veteran_Support_Group",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "mcuwiki_ec92a97c41b0",
+      "title": "New York State Police/Earth-10005 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"New York State Police/Earth-10005\" (2026-12-24).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_York_State_Police%2FEarth-10005",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "mcuwiki_ed96c116da2b",
+      "title": "New York State Police (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"New York State Police\" (2026-12-24).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_York_State_Police",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "mcuwiki_5fc2a4c85705",
+      "title": "New York State Athletic Commission (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"New York State Athletic Commission\" (2026-12-24).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_York_State_Athletic_Commission",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "mcuwiki_8a52355717ad",
+      "title": "New York Mets/Destabilized Factory Arc Reactor (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"New York Mets/Destabilized Factory Arc Reactor\" (2026-12-24).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_York_Mets%2FDestabilized_Factory_Arc_Reactor",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "mcuwiki_64b97646804f",
+      "title": "Captain Marvel (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Captain Marvel\" (2026-12-24).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Captain_Marvel",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "marveldatabase_76f5a818ef0c",
+      "title": "Steven Rogers (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Steven Rogers (Earth-616)\" (2026-12-24).",
+      "url": "https://marvel.fandom.com/wiki/Steven_Rogers_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "marveldatabase_f694811bfe59",
+      "title": "Galactus the Devourer Vol 1 4 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Galactus the Devourer Vol 1 4\" (2026-12-24).",
+      "url": "https://marvel.fandom.com/wiki/Galactus_the_Devourer_Vol_1_4",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Fantastic Four / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "marveldatabase_e9b91e23f901",
+      "title": "Amazing Spider-Man Vol 1 11 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Amazing Spider-Man Vol 1 11\" (2026-12-24).",
+      "url": "https://marvel.fandom.com/wiki/Amazing_Spider-Man_Vol_1_11",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "marveldatabase_5ce4a65b8273",
+      "title": "Unveil (Sharesse) (Age of X-Man) (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Unveil (Sharesse) (Age of X-Man) (Earth-616)\" (2026-12-24).",
+      "url": "https://marvel.fandom.com/wiki/Unveil_(Sharesse)_(Age_of_X-Man)_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "marveldatabase_92a6a9ce17e8",
+      "title": "Galactus the Devourer Vol 1 3 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Galactus the Devourer Vol 1 3\" (2026-12-24).",
+      "url": "https://marvel.fandom.com/wiki/Galactus_the_Devourer_Vol_1_3",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Fantastic Four / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
+    },
+    {
+      "id": "marveldatabase_e6b47cb74507",
+      "title": "May Parker (Earth-982) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"May Parker (Earth-982)\" (2026-12-24).",
+      "url": "https://marvel.fandom.com/wiki/May_Parker_(Earth-982)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "wiki_cff27a559d30",
@@ -143,7 +287,7 @@
       "universe": "Marvel Comics",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "mcuwiki_81d0e90017a5",
@@ -455,7 +599,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "marveldatabase_c8246052931b",
@@ -611,7 +755,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "rss_a211582ed4c0",
@@ -623,7 +767,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "rss_62501579a682",
@@ -635,7 +779,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "rss_86f029402745",
@@ -647,7 +791,7 @@
       "universe": "MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "rss_054547020f04",
@@ -659,7 +803,7 @@
       "universe": "MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "rss_729e4ba6c158",
@@ -671,7 +815,7 @@
       "universe": "MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "mcuwiki_b1db1c7db223",
@@ -695,7 +839,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "mcuwiki_e92d4dbc6619",
@@ -863,7 +1007,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "wiki_3ae801103f8f",
@@ -875,7 +1019,7 @@
       "universe": "Marvel Comics",
       "topic": "Comics",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "wiki_cb32fd55df6e",
@@ -887,7 +1031,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "mcuwiki_449ea1256079",
@@ -1031,7 +1175,7 @@
       "universe": "MCU",
       "topic": "Easter Egg & Post-Credit",
       "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-23T21:51:43.481Z"
+      "updatedAt": "2026-12-24T03:03:29.456Z"
     },
     {
       "id": "rss_bd48f2f412f2",
@@ -1344,150 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-21",
       "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "marveldatabase_1d5d46b9132d",
-      "title": "Miracleman by Gaiman & Buckingham Vol 1 5 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Miracleman by Gaiman & Buckingham Vol 1 5\" (2026-12-21).",
-      "url": "https://marvel.fandom.com/wiki/Miracleman_by_Gaiman_%26_Buckingham_Vol_1_5",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "marveldatabase_13fe513d924d",
-      "title": "Miracleman by Gaiman & Buckingham Vol 1 4 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Miracleman by Gaiman & Buckingham Vol 1 4\" (2026-12-21).",
-      "url": "https://marvel.fandom.com/wiki/Miracleman_by_Gaiman_%26_Buckingham_Vol_1_4",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "rss_2839d7f3c937",
-      "title": "Omnibus Marvel, ‘Avengers: Doomsday’ - Book and Film Globe",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMieEFVX3lxTE5BZGYwZGxSSFRJdGdEWm9oZUg4MDAzeVlKZDVCV28tdDE3Mk43bVBpeEFKbFBwR2liMUZELUVwak9PZDBxcTJZWGNma2xtVFRsUXhsX2Z4VXY1eXAxb2xqWmZBZDNiM2w4MUxYT1l5ZGc2bXhoZllQUA?oc=5\" target=\"_blank\">Omnibus Marvel, ‘Avengers: Doomsday’</a>&nbsp;&nbsp;<font color=…",
-      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5BZGYwZGxSSFRJdGdEWm9oZUg4MDAzeVlKZDVCV28tdDE3Mk43bVBpeEFKbFBwR2liMUZELUVwak9PZDBxcTJZWGNma2xtVFRsUXhsX2Z4VXY1eXAxb2xqWmZBZDNiM2w4MUxYT1l5ZGc2bXhoZllQUA?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "rss_4557a7ec0111",
-      "title": "Korea Box Office: &#8216;Avengers: Doomsday' Captures 75% Market Share Ahead of &#8216;Dune: Part Three'",
-      "summary": "Marvel Studios' tentpole \"Avengers: Doomsday\" stormed into South Korean cinemas over the weekend of Dec. 18–20, claiming a massive 75.52% share of theatrical receipts in a blockbuster pre-Christmas showdown with \"Dune: Part Three.\" According to data from KOBIS, the tracking service operated by the …",
-      "url": "https://variety.com/2026/film/box-office/korea-box-office-avengers-doomsday-75-percent-market-share-1236981164/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "rss_c7737bc02511",
-      "title": "China Box Office: &#8216;Avengers: Doomsday' Storms to $119 Million Debut as &#8216;Dune: Part Three' Faces Release Uncertainty",
-      "summary": "Disney’s Marvel tentpole \"Avengers: Doomsday\" stormed to the top of the mainland China box office during the Dec. 18–20 weekend, grossing RMB442.8 million ($66.1 million) over the three-day frame, according to data from Artisan Gateway. Following its Wednesday, Dec. 16 opening, the superhero crosso…",
-      "url": "https://variety.com/2026/film/box-office/china-box-office-avengers-doomsday-1236981162/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T12:45:27.129Z"
-    },
-    {
-      "id": "mcuwiki_305ce011a526",
-      "title": "May Parker (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"May Parker\" (2026-12-21).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/May_Parker",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T23:29:24.136Z"
-    },
-    {
-      "id": "mcuwiki_74fa0f3b459f",
-      "title": "Avengers Assemble: Rise of Doom (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Avengers Assemble: Rise of Doom\" (2026-12-21).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Avengers_Assemble%3A_Rise_of_Doom",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T23:29:24.136Z"
-    },
-    {
-      "id": "mcuwiki_8207459fca56",
-      "title": "Punisher (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Punisher\" (2026-12-21).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Punisher",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T23:29:24.136Z"
-    },
-    {
-      "id": "mcuwiki_84c73807b92c",
-      "title": "New York City Police Department (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"New York City Police Department\" (2026-12-21).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_York_City_Police_Department",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T23:29:24.136Z"
-    },
-    {
-      "id": "mcuwiki_2c9072711ce0",
-      "title": "Roxxon Corporation (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Roxxon Corporation\" (2026-12-21).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Roxxon_Corporation",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T23:29:24.136Z"
-    },
-    {
-      "id": "marveldatabase_28510966e044",
-      "title": "Fantastic Four (1994 animated series) Season 2 9 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Fantastic Four (1994 animated series) Season 2 9\" (2026-12-21).",
-      "url": "https://marvel.fandom.com/wiki/Fantastic_Four_(1994_animated_series)_Season_2_9",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Fantastic Four / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T23:29:24.136Z"
-    },
-    {
-      "id": "marveldatabase_043cb8269db9",
-      "title": "Fantastic Four (1994 animated series) Season 2 13 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Fantastic Four (1994 animated series) Season 2 13\" (2026-12-21).",
-      "url": "https://marvel.fandom.com/wiki/Fantastic_Four_(1994_animated_series)_Season_2_13",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Fantastic Four / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-21",
-      "updatedAt": "2026-12-21T23:29:24.136Z"
     }
   ]
 }
