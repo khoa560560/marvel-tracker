@@ -106,8 +106,12 @@ async function open(url,context){
     const src=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src')
     Object.defineProperty(HTMLMediaElement.prototype,'src',{...src,set(v){loaded.push(v);src.set.call(this,v)}})
   })
-  // The server's list of viewers often comes late: "deaf" pages miss its changes.
-  await page.routeWebSocket(/supabase/,ws=>{const server=ws.connectToServer();server.onMessage(m=>{if(!(page.deaf&&String(m).includes('presence_diff')))ws.send(m)})})
+  // The server's list of viewers often comes late: "deaf" pages miss its changes. A "dead" link carries nothing and reports nothing.
+  await page.routeWebSocket(/supabase/,ws=>{
+    const server=ws.connectToServer();page.link=ws
+    ws.onMessage(m=>{if(page.dead!==ws)server.send(m)})
+    server.onMessage(m=>{if(page.dead!==ws&&!(page.deaf&&String(m).includes('presence_diff')))ws.send(m)})
+  })
   await page.goto(base+url);return page
 }
 const ready=page=>page.locator('.mh-hall[data-state=ready]').waitFor()
@@ -128,7 +132,7 @@ const reads=async(page,text)=>{await dock(page);await page.locator('.mh-dock').g
 const says=async page=>{await dock(page);return page.locator('.mh-dock').innerText()}
 const state=page=>page.evaluate(()=>{const v=document.querySelector('.mh-player video');return{film:v?.currentSrc.split('/').pop()??null,paused:v?.paused,offers,t:v?.currentTime}})
 const playing=(page,name)=>page.waitForFunction(name=>{const v=document.querySelector('.mh-player video');return v?.currentSrc.endsWith(name+'.webm')&&!v.paused&&v.currentTime>.4},name)
-const paused=(page,want)=>page.waitForFunction(want=>document.querySelector('.mh-player video').paused===want,want)
+const paused=(page,want,timeout)=>page.waitForFunction(want=>document.querySelector('.mh-player video').paused===want,want,{timeout})
 async function untouched(pages,name,why){
   const before=await Promise.all(pages.map(state));await sleep(1300);const after=await Promise.all(pages.map(state))
   after.forEach((s,i)=>{
@@ -247,6 +251,10 @@ try{
   for(const [button,want] of [['Tạm dừng',true],['Phát tiếp',false]]){await press(a.host,button);await Promise.all([victim,late].map(p=>paused(p,want)))}
   await untouched([a.host,victim,late],'E','the host lost control after a reload')
   pass('a returning host shares the film that is already playing and controls it, even with the clock set back')
+  // Wi-Fi that drops for a moment can leave a link that is dead but never closes.
+  victim.dead=victim.link;await press(a.host,'Tạm dừng');await paused(late,true)
+  await paused(victim,true,20000);await press(a.host,'Phát tiếp');await paused(victim,false)
+  pass('a friend whose link died without a word is back in step within 20 seconds')
   await a.host.goto(base+'/?cinema=marvel');await ready(a.host)
   // An intruder's entry under the host's name is still listed, and the host's own comes late.
   await reads(victim,/Chủ rạp không có trong phòng/);victim.deaf=true

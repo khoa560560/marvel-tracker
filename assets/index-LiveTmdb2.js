@@ -2814,6 +2814,13 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     enterRoom(code,false,"marvel","");
   },[o,step,_initResolved.room,initH,keyReady]);
 
+  // A dropped Wi-Fi can leave a dead link that never closes. Without this, Supabase notices only after 25-50 s.
+  ve.useEffect(()=>{
+    if(step!=="room"||themeId!=="marvel")return;
+    const beat=setInterval(()=>_getWpClient()?.realtime.sendHeartbeat(),6000);
+    return()=>clearInterval(beat);
+  },[step,themeId]);
+
   // Retry the same room without tearing down the local 3D scene or movie element.
   const reconnectMarvelRoom=async()=>{
     const active=activeRoomRef.current;
