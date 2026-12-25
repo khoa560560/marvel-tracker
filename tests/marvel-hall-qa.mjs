@@ -40,6 +40,11 @@ async function check(mobile){
   let sockets=0
   await page.routeWebSocket(/supabase/,ws=>{sockets++;ws.close()})
   if(!mobile) await page.route('**/marvel-hall.js*',r=>r.abort(),{times:1})
+  else{
+    // The engine is held back until the light atlas has been asked for as well.
+    const atlas=page.waitForRequest(/marvel-hall-light/,{timeout:5000}).catch(()=>errors.push('the light atlas waits for the engine'))
+    await page.route('**/marvel-hall.js*',async r=>{await atlas;await r.continue()},{times:1})
+  }
   await page.addInitScript(()=>{
     window.draws=0
     const proto=WebGLRenderingContext.prototype

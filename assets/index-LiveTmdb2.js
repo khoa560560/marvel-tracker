@@ -1292,17 +1292,19 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
     };
     const timeout=setTimeout(fail,12000);
     const tag=attempt?"?retry="+Date.now():"?v="+encodeURIComponent(_APP_VERSION);
+    // The atlas comes with the engine and has its own time limit, so a slow line only delays the hall.
+    const stop=new AbortController(),late=setTimeout(()=>stop.abort(),6000);
+    const atlas=fetch("./assets/marvel-hall-light.webp"+tag,{signal:stop.signal}).catch(()=>({}));
     import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>{
-      // The atlas has its own time limit, so a slow line only delays the hall.
       clearTimeout(timeout);
       // The hall still opens under even light when the baked atlas is missing.
-      const light=await loadLight("./assets/marvel-hall-light.webp"+tag);
+      const light=await loadLight(atlas);
       if(!alive)return;
       scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false,guestSpawn,light,view.level,view.look);
       if(controls)controls.current=scene.current;
       setState("ready");
     }).catch(fail);
-    return()=>{alive=false;clearTimeout(timeout);scene.current?.dispose();scene.current=null;if(controls)controls.current=null};
+    return()=>{alive=false;clearTimeout(timeout);clearTimeout(late);stop.abort();scene.current?.dispose();scene.current=null;if(controls)controls.current=null};
   },[attempt]);
   ve.useEffect(()=>{scene.current?.update(focus,dim,Boolean(playing))},[state,dim,focus,playing]);
   ve.useEffect(()=>{scene.current?.tune(view.level,view.look)},[state,view.level,view.look]);
