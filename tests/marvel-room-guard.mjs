@@ -66,7 +66,7 @@ async function plant(spy,who,entry){
   const {_newKey,_guardRoom}=new Function(part+';return{_newKey,_guardRoom}')()
   const [host,guest]=await Promise.all([_newKey(),_newKey()])
   const wire=me=>{
-    const ch={topic:'t',sent:[],handlers:{},send(m){this.sent.push(m);return Promise.resolve('ok')},on(type,{event},act){this.handlers[event]=act;return this},presenceState:()=>({})}
+    const ch={topic:'t',sent:[],listed:{},handlers:{},send(m){this.sent.push(m);return Promise.resolve('ok')},on(type,{event},act){this.handlers[event]=act;return this},presenceState(){return this.listed}}
     return _guardRoom(ch,me,host.id)
   }
   const to=wire(guest),from=wire(host),got=[],settle=()=>sleep(60)
@@ -82,6 +82,15 @@ async function plant(spy,who,entry){
   to.handlers['wp-pause'](from.sent[1]);await settle()
   assert.equal(got.at(-1),'fake','after a flood of identities an old host packet worked again')
   pass('a flood of made-up identities does not make a guest forget the host')
+  // The server's list of viewers is seconds behind a goodbye.
+  to.on('broadcast',{event:'wp-bye'},()=>{})
+  await from.send({type:'presence',event:'track',payload:{name:'host'}});to.listed={[host.id]:[from.sent.at(-1).payload]}
+  to.handlers.sync({});await settle();assert.deepEqual(Object.keys(to.presenceState()),[host.id],'the host is missing from the room')
+  const early=wire(await _newKey());early.on('presence',{event:'sync'},()=>{});early.listed=to.listed;early.handlers.sync({});await settle()
+  assert.deepEqual(early.sent.map(m=>m.event),['wp-req'],'a friend who was here before the host does not ask for the film')
+  await from.send({type:'broadcast',event:'wp-bye',payload:{}});to.handlers['wp-bye'](from.sent.at(-1));to.handlers.sync({});await settle()
+  assert.deepEqual(to.presenceState(),{},'a host who said goodbye is back in the room')
+  pass('somebody who said goodbye stays away while the server still lists them')
 }
 
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--autoplay-policy=no-user-gesture-required','--mute-audio']})
@@ -224,6 +233,24 @@ try{
   await show(a.host,'D');await Promise.all([a.host,victim,late].map(p=>playing(p,'D')))
   await untouched([a.host,victim,late],'D','the returned host is not in control')
   pass('a host who reloads returns to the same room and friends keep watching')
+  // The host starts another film before opening the room again. This page has been open for 40 minutes.
+  await a.host.goto(base+'/?cinema=marvel');await ready(a.host);await a.host.evaluate(()=>{const now=performance.now.bind(performance);performance.now=()=>now()+24e5})
+  await show(a.host,'E');await playing(a.host,'E');assert.equal(await invited(a.host),a.invite);await Promise.all([victim,late].map(p=>playing(p,'E')))
+  await press(a.host,'Tạm dừng');await paused(victim,true);await press(a.host,'Phát tiếp');await paused(victim,false)
+  // Then the same film again, on a clock set back, with a friend who opened the link while the host was away.
+  await a.host.goto('about:blank');const early=await open(a.invite);await ready(early)
+  await a.host.addInitScript(()=>{const now=Date.now;Date.now=()=>now()-6e5})
+  await a.host.goto(base+'/?cinema=marvel');await ready(a.host);await show(a.host,'E');await playing(a.host,'E')
+  assert.equal(await invited(a.host),a.invite);await playing(early,'E');await early.context().close()
+  for(const [button,want] of [['Tạm dừng',true],['Phát tiếp',false]]){await press(a.host,button);await Promise.all([victim,late].map(p=>paused(p,want)))}
+  await untouched([a.host,victim,late],'E','the host lost control after a reload')
+  pass('a returning host shares the film that is already playing and controls it, even with the clock set back')
+  await a.host.goto(base+'/?cinema=marvel');await ready(a.host)
+  await a.host.evaluate(()=>{navigator.mediaDevices.getDisplayMedia=async()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');setInterval(()=>{x.fillStyle='#'+(Math.random()*4096|0).toString(16).padStart(3,'0');x.fillRect(0,0,640,360)},50);return c.captureStream(20)}})
+  await press(a.host,'Live Tab / Màn hình');await a.host.waitForFunction(()=>document.querySelector('.mh-player video')?.srcObject)
+  assert.equal(await invited(a.host),a.invite)
+  await Promise.all([victim,late].map(p=>p.waitForFunction(()=>{const v=document.querySelector('.mh-player video');return v?.srcObject&&v.videoWidth>0&&v.currentTime>.3})))
+  pass('a returning host shares the tab that is already on screen')
 
   // 8. When the host has left, recordings cannot bring the host back.
   const hello=mallory.metas.filter(m=>m.id===a.key).at(-1)

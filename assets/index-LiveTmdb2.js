@@ -1050,11 +1050,12 @@ const _roomStore=(mode,run)=>new Promise((ok,no)=>{
     tx.onabort=()=>{db.close();no(tx.error)};
   };
 });
-let _ownsRoom=!1;
+let _ownsRoom=!1,_claim=null;
 async function _hostKey(){
-  _ownsRoom||=await new Promise(ok=>navigator.locks.request("marvel-room",{ifAvailable:true},l=>{ok(!!l);return l&&new Promise(()=>{})}).catch(()=>ok(!1)));
+  _ownsRoom=await(_claim||=new Promise(ok=>navigator.locks.request("marvel-room",{ifAvailable:true},l=>{ok(!!l);return l&&new Promise(()=>{})}).catch(()=>ok(!1))));
+  if(!_ownsRoom)_claim=null;
   const room=_ownsRoom&&await _roomStore("readonly",s=>s.get("room"));
-  return room&&Date.now()-room.at<432e5?room:_newKey();
+  return room&&Date.now()-room.at<432e5?{...room,last:Number(localStorage.getItem("marvel-room-n"))||0}:_newKey();
 }
 // Wraps one channel in place: packets leave signed, and only verified ones reach the room's handlers.
 function _guardRoom(ch,me,hostId){
@@ -1062,12 +1063,14 @@ function _guardRoom(ch,me,hostId){
   const peers=new Map(),seen=new Map(),left=new Map(),nonce=crypto.randomUUID();
   // Made-up identities must not fill the memory. Viewers in the room and the host are never forgotten.
   const trim=map=>{for(const id of map.keys())if(map.size>500&&id!==hostId&&!shown.has(id))map.delete(id)};
-  let shown=new Map(),last=0,outbox=Promise.resolve(),inbox=Promise.resolve(),sync=()=>{};
+  let shown=new Map(),outbox=Promise.resolve(),inbox=Promise.resolve(),sync=()=>{};
   // A newcomer cannot tell a live host from a recording until the host signs the newcomer's nonce.
   let hostProved=me.id===hostId;
   const bytes=(event,n,body)=>new TextEncoder().encode(JSON.stringify([ch.topic,event,n,body]));
   const seal=async(event,data)=>{
-    const n=last=Math.max(last+1,Date.now()),body=JSON.stringify(data);
+    // Guests refuse lower numbers, so they must keep rising over a reconnect, a reload or a clock set back.
+    const n=me.last=Math.max((me.last||0)+1,Date.now()),body=JSON.stringify(data);
+    if(_ownsRoom&&me.id===hostId&&n>(me.saved||0)){me.saved=n+6e4;try{localStorage.setItem("marvel-room-n",me.saved)}catch{}}
     return{pub:me.pub,n,body,sig:_b64(await crypto.subtle.sign(_SIGN,me.secret,bytes(event,n,body)))};
   };
   const open=async(event,p)=>{
@@ -1094,7 +1097,8 @@ function _guardRoom(ch,me,hostId){
     }
     for(const [id,m] of shown)if(!now.has(id))left.set(id,Math.max(m.n,seen.get(id)||0));
     shown=now;trim(left);
-    if(!hostProved&&shown.has(hostId))ch.send({type:"broadcast",event:"wp-who",payload:{}}).catch(()=>{});
+    // Asks for the film too: this viewer may have been waiting for a host who comes back with one playing.
+    if(!hostProved&&shown.has(hostId))ch.send({type:"broadcast",event:"wp-req",payload:{}}).catch(()=>{});
   };
   const visible=id=>shown.has(id)&&(id!==hostId||hostProved);
   ch.presenceState=()=>Object.fromEntries([...shown].filter(([id])=>visible(id)).map(([id,m])=>[id,[m.data]]));
@@ -1120,6 +1124,8 @@ function _guardRoom(ch,me,hostId){
       }else if(m.n<=(seen.get(m.from)||0))return;
       const back=!visible(m.from)||!seen.has(m.from);
       seen.set(m.from,m.n);trim(seen);
+      // The server goes on listing a viewer for seconds after the goodbye.
+      if(event==="wp-bye"){left.set(m.from,m.n);shown.delete(m.from)}
       if(back&&presence()[m.from]){await refresh();sync()}
       act({...msg,payload:{...m.data,from:m.from,id:m.from}});
     }));
@@ -1294,7 +1300,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
     const tag=attempt?"?retry="+Date.now():"?v="+encodeURIComponent(_APP_VERSION);
     // The atlas comes with the engine and has its own time limit, so a slow line only delays the hall.
     const stop=new AbortController(),late=setTimeout(()=>stop.abort(),6000);
-    const atlas=fetch("./assets/marvel-hall-light.webp"+tag,{signal:stop.signal}).catch(()=>({}));
+    const atlas=fetch("./assets/marvel-hall-light.webp"+tag,{signal:stop.signal}).then(r=>r.blob()).catch(()=>null);
     import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>{
       clearTimeout(timeout);
       // The hall still opens under even light when the baked atlas is missing.
@@ -1590,7 +1596,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   ve.useEffect(()=>{
     if(!o||themeId!=="marvel"||keyRef.current)return;
     let alive=!0;
-    (directMarvelInvite?_newKey():_hostKey().catch(_newKey)).then(k=>{if(alive){keyRef.current=k;setKeyReady(!0)}}).catch(()=>{if(alive)setLobbyErr("Trình duyệt này không tạo được khóa bảo vệ phòng. Hãy mở Marvel Tracker bằng https hoặc cập nhật trình duyệt.")});
+    (step==="joining"?_newKey():_hostKey().catch(_newKey)).then(k=>{if(alive){keyRef.current=k;setKeyReady(!0)}}).catch(()=>{if(alive)setLobbyErr("Trình duyệt này không tạo được khóa bảo vệ phòng. Hãy mở Marvel Tracker bằng https hoặc cập nhật trình duyệt.")});
     return()=>{alive=!1};
   },[o,themeId,step]);
   const _stampWp=p=>({...p,room:activeRoomRef.current.code,cinema:activeRoomRef.current.theme});
@@ -2038,7 +2044,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     let yt=null,ytState=-1,rateTimer,lastSent=-Infinity,previousHost="";
     let ytRate=1,baseRate=1,lastYtRate=-Infinity;
     const send=(event,data)=>{
-      if(ch===chRef.current)ch.send({type:"broadcast",event,payload:_stampWp({from:me,media,...data})}).catch(()=>{});
+      if(ch===chRef.current)ch.send({type:"broadcast",event,payload:_stampWp({from:me,media,page:performance.timeOrigin,...data})}).catch(()=>{});
     };
     // The initial barrier only applies to files started with viewers present.
     // Joining an existing session never stops the film for the host.
@@ -2046,6 +2052,14 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     let barrier=!!(isHost&&video&&extMedia?.groupStart&&video.paused&&video.currentTime<.01);
     let actionTimer=0,startTimer=0,lastAction=-Infinity;
     const samples=[],leadByViewer=new Map();
+    // A host who reloads keeps the same id but starts a new clock.
+    const meet=p=>{
+      const host=p.from+(p.page||"");
+      if(previousHost===host)return;
+      const returned=previousHost;
+      previousHost=host;latest=null;offset=null;samples.length=0;lastAction=-Infinity;
+      if(returned)probe(true);
+    };
     const scheduleAction=(paused,at,sec)=>{
       if(!Number.isFinite(at)||at<=lastAction)return;
       lastAction=at;
@@ -2157,7 +2171,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     const receive=p=>{
       if(isHost||p.to&&p.to!==me||!Number.isFinite(p.sec)||p.sec<0)return;
       if(p.media!==undefined&&p.media!==media)return;
-      if(previousHost!==p.from){previousHost=p.from;latest=null;offset=null;samples.length=0;lastAction=-Infinity}
+      meet(p);
       const t=now();
       if(!Number.isFinite(p.clock)){
         // Older hosts only announce their position every five seconds.
@@ -2211,7 +2225,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       }catch{}
     });
     filmClock.current={receive,command,schedule:p=>{
-      if(p.media===media&&Number.isFinite(p.at))scheduleAction(p.paused,p.at,p.sec);
+      if(p.media===media&&Number.isFinite(p.at)){meet(p);scheduleAction(p.paused,p.at,p.sec)}
     },answer:p=>{
       if(p.media!==media||typeof p.from!=="string"||!Number.isFinite(p.echo))return;
       if(Number.isFinite(p.rtt)&&p.rtt>=0&&membersRef.current.some(m=>m.id===p.from)){
@@ -2593,12 +2607,15 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         pushCinemaErr("HOST_LEFT","Chủ rạp đã rời phòng — luồng chiếu tạm dừng.");
       }
     });
+    const shareFilm=()=>{
+      if(ytIdRef.current||extMediaRef.current)ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current?.groupStart?{...extMediaRef.current,groupStart:false}:extMediaRef.current,paused:isPausedRef.current,...(lockedTheme==="marvel"?{snapshot:true}:{})})});
+    };
     ch.on("broadcast",{event:"wp-req"},({payload:p})=>{
       if(!isValidEvent(p)||!p||!p.from)return;
       ch.send({type:"broadcast",event:"wp-iam",payload:stamp({echo:echo(p),id:peerIdRef.current,name:nickRef.current||"Fan",host:isHostRef.current,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});
       if(isHostRef.current){
         if(ytIdRef.current||extMediaRef.current){
-          ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current?.groupStart?{...extMediaRef.current,groupStart:false}:extMediaRef.current,paused:isPausedRef.current,...(lockedTheme==="marvel"?{snapshot:true}:{})})});
+          shareFilm();
           if(lockedTheme!=="marvel")setTimeout(()=>{
             if(chRef.current!==ch||!isHostRef.current)return;
             const curSec=extVideoRef.current?Math.floor(extVideoRef.current.currentTime||0):ytPosRef.current;
@@ -2725,7 +2742,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     ch.on("broadcast",{event:"wp-live-ready"},({payload:p})=>{
       if(!isValidEvent(p)||isHostRef.current||!p||p.from===peerIdRef.current)return;
       const curPc=pcsRef.current.get(p.from);
-      if(!curPc||curPc.connectionState==="failed"||curPc.connectionState==="closed"){
+      if(!curPc||p.returned||curPc.connectionState==="failed"||curPc.connectionState==="closed"){
         ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});
       }
     });
@@ -2761,6 +2778,11 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         if(isMarvel){if(trackResult!=="ok"){setRtStatus("error");setRtIssue("Kênh đã mở nhưng không đăng ký được người xem. Thử kết nối lại phòng.");return;}setRtStatus("live");setRtIssue("")}
         ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:cleanNick,host:currentHost,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});ch.send({type:"broadcast",event:"wp-who",payload:stamp({from:peerIdRef.current})});
         setStatusTxt(lockedTheme==="marvel"?(hostFlag?"Rạp đã kết nối xem chung.":"Đã vào rạp Marvel."):hostFlag?"Rạp đã sẵn sàng — bấm Chiếu từ Tab phim hoặc dán link YouTube!":"Đã vào ghế "+finalSeat+"! Đang chờ chủ rạp bắt đầu chiếu...");
+        // Friends may still be here from before the host reloaded or lost the connection.
+        if(isMarvel&&currentHost){
+          shareFilm();
+          if(localStreamRef.current)ch.send({type:"broadcast",event:"wp-live-ready",payload:stamp({from:peerIdRef.current,returned:!pcsRef.current.size})});
+        }
         if(!currentHost){
           ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});
           setTimeout(()=>{if(chRef.current===ch&&!ytIdRef.current&&!extMediaRef.current&&!remoteStreamRef.current){ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});}},1300);

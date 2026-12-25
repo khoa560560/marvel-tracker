@@ -559,12 +559,10 @@ export function buildHall() {
 }
 const seatTile=s=>s.row*atlas.columns+floor((abs(s.x)-1.05)/.9)
 
-// The atlas ships as four greyscale panels in one WebP, two by two.
+// The atlas ships as four greyscale panels in one WebP, two by two. The request resolves to its blob.
 export async function loadLight(request) {
   try{
-    const reply=await request
-    if(!reply.ok)return null
-    const decoding=createImageBitmap(await reply.blob()),n=atlas.size
+    const decoding=createImageBitmap(await request),n=atlas.size
     // The browser decodes on another thread, so the room is built meanwhile.
     buildHall()
     const picture=await decoding
