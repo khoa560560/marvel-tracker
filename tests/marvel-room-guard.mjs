@@ -106,6 +106,8 @@ async function open(url,context){
     const src=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src')
     Object.defineProperty(HTMLMediaElement.prototype,'src',{...src,set(v){loaded.push(v);src.set.call(this,v)}})
   })
+  // The server's list of viewers often comes late: "deaf" pages miss its changes.
+  await page.routeWebSocket(/supabase/,ws=>{const server=ws.connectToServer();server.onMessage(m=>{if(!(page.deaf&&String(m).includes('presence_diff')))ws.send(m)})})
   await page.goto(base+url);return page
 }
 const ready=page=>page.locator('.mh-hall[data-state=ready]').waitFor()
@@ -246,8 +248,11 @@ try{
   await untouched([a.host,victim,late],'E','the host lost control after a reload')
   pass('a returning host shares the film that is already playing and controls it, even with the clock set back')
   await a.host.goto(base+'/?cinema=marvel');await ready(a.host)
+  // An intruder's entry under the host's name is still listed, and the host's own comes late.
+  await reads(victim,/Chủ rạp không có trong phòng/);victim.deaf=true
   await a.host.evaluate(()=>{navigator.mediaDevices.getDisplayMedia=async()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');setInterval(()=>{x.fillStyle='#'+(Math.random()*4096|0).toString(16).padStart(3,'0');x.fillRect(0,0,640,360)},50);return c.captureStream(20)}})
   await press(a.host,'Live Tab / Màn hình');await a.host.waitForFunction(()=>document.querySelector('.mh-player video')?.srcObject)
+  await a.host.locator('.mh-dock').waitFor({state:'detached'})
   assert.equal(await invited(a.host),a.invite)
   await Promise.all([victim,late].map(p=>p.waitForFunction(()=>{const v=document.querySelector('.mh-player video');return v?.srcObject&&v.videoWidth>0&&v.currentTime>.3})))
   pass('a returning host shares the tab that is already on screen')

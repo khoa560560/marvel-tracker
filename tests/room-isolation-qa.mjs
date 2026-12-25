@@ -445,8 +445,9 @@ async function main() {
       waitForVideoProgress(mvLate.page, 0.4, 20000),
       waitForVideoProgress(t1Late.page, 0.4, 20000),
     ]);
-    assert(mvLateProg, 'Marvel Late Joiner did not receive playing video');
-    assert(t1LateProg, 'T1 Late Joiner did not receive playing video');
+    const seen = async (...actors) => JSON.stringify(await Promise.all(actors.map(a => getVideoState(a.page))));
+    assert(mvLateProg, 'Marvel Late Joiner did not receive playing video (host, late): ' + await seen(mvHost, mvLate));
+    assert(t1LateProg, 'T1 Late Joiner did not receive playing video (host, late): ' + await seen(t1Host, t1Late));
     assert.deepEqual([mvLateProg.src, t1LateProg.src], [VIDEO_1, VIDEO_2], 'A late joiner got the film of the other room');
     const [mvNow, mvLateNow] = await Promise.all([getVideoState(mvHost.page), getVideoState(mvLate.page)]);
     assert(Math.abs(mvNow.t - mvLateNow.t) < 1.5, `Marvel Late Joiner is not in step: host ${mvNow.t}s, late ${mvLateNow.t}s`);

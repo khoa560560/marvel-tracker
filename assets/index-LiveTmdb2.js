@@ -1126,7 +1126,8 @@ function _guardRoom(ch,me,hostId){
       seen.set(m.from,m.n);trim(seen);
       // The server goes on listing a viewer for seconds after the goodbye.
       if(event==="wp-bye"){left.set(m.from,m.n);shown.delete(m.from)}
-      if(back&&presence()[m.from]){await refresh();sync()}
+      // A forged entry under this name must not hide the viewer while the real one is on its way.
+      if(back&&presence()[m.from]){await refresh();if(shown.has(m.from))sync()}
       act({...msg,payload:{...m.data,from:m.from,id:m.from}});
     }));
   };
@@ -2600,7 +2601,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     });
         ch.on("broadcast",{event:"wp-bye"},({payload:p})=>{
       if(!isValidEvent(p)||!p||!p.id)return;
-      const wasHost=membersRef.current.some(m=>m.id===p.id&&m.host);
+      const wasHost=hostId?p.id===hostId:membersRef.current.some(m=>m.id===p.id&&m.host);
       if(wasHost)hostClosed.current=!0;
       if(lockedTheme==="marvel"){remotePoses.current.delete(p.id);marvelSceneRef.current?.setPeers([...remotePoses.current.values()])}
       setMembers(prev=>prev.filter(x=>x.id!==p.id));
