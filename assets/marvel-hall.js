@@ -992,7 +992,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
     glide.picture=glide.picture.map((v,i)=>step(v,pictureTarget[i],5))
     return busy
   }
-  // Average colour of the picture, four times a second, only when the browser
+  // Average colour of the picture, a few times a second, only when the browser
   // allows reading it (same-origin files, CORS or a shared tab). Protected or
   // embedded sources keep a steady neutral light instead.
   async function samplePicture() {
@@ -1011,7 +1011,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
           reader.postMessage(small,[small])
         })
         const next=sum.map(v=>.012+.95*v)
-        if(turn===probing&&playing&&next.some((v,i)=>abs(v-pictureTarget[i])>.015)){pictureTarget=next;glow()}
+        if(turn===probing&&playing&&next.some((v,i)=>abs(v-pictureTarget[i])>.025)){pictureTarget=next;glow()}
       }catch(error){
         // InvalidStateError only means no frame yet. Anything else, usually a
         // cross-origin source without CORS, will not change: leave it alone.
@@ -1021,7 +1021,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
         }
       }
     }
-    if(turn===probing&&playing&&!suspended&&!disposed)sampler=setTimeout(samplePicture,250)
+    if(turn===probing&&playing&&!suspended&&!disposed)sampler=setTimeout(samplePicture,400)
   }
   // Light-only changes need far fewer frames than motion. A seated viewer is
   // watching the film, so the dim room around it gets by with even less.
@@ -1115,7 +1115,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
       const motion=Boolean(gl)&&now<motionUntil
       clearTimeout(restoreTimer);restoreTimer=0
       if(motion&&!moving)restoreTimer=setTimeout(schedule,max(16,motionUntil-now+8))
-      const budget={low:[.62e6,.9e6],medium:[1.3e6,1.8e6],high:[2.1e6,3.2e6],auto:[1.5e6*tuned,2.1e6]}[level]
+      const budget={low:[.62e6,.9e6],medium:[1.3e6,1.8e6],high:[2.1e6,3.2e6],auto:[1.05e6*tuned,2.1e6]}[level]
       const pixels=gl?min(budget[motion?0:1],watching()&&level!=='high'?1.1e6:Infinity):moving?.28e6:1.15e6
       const low=level==='low',ratio=low?.8:min(devicePixelRatio,1.5)
       const scale=min(moving||motion ? ratio*(level==='auto'?sqrt(tuned):1) : low?ratio:max(ratio,antialias&&level!=='high'?1:1.35),sqrt(pixels/(width*height)))
