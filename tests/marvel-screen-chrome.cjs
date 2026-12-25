@@ -61,7 +61,7 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
   await page.locator(".mh-hall[data-state=ready]").waitFor();
   const launch=async url=>{
     if(!await page.locator(".mh-dock").isVisible())await page.locator(".mh-film").click();
-    await page.locator(".mh-dock input").fill(url);
+    await page.locator(".mh-dock form input").fill(url);
     await page.locator(".mh-dock").getByRole("button",{name:"Phát",exact:true}).click();
   };
   // Chrome's actual media element and native text track API with a deterministic test movie.

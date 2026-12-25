@@ -51,4 +51,14 @@ ffmpeg -f lavfi -i testsrc2=size=480x270:rate=24 -f lavfi -i sine=frequency=440 
 node tests/marvel-playback-qa.mjs /tmp/marvel-qa.webm
 ```
 
+Các bài khác của rạp dùng chung máy chủ này, đổi địa chỉ bằng `QA_BASE`.
+
+- `marvel-hall-motion.mjs`: chạy riêng bộ dựng hình. Kiểm tra chuyển động của bạn bè, ngồi và đứng, chuyển đèn, mức đồ họa, giải phóng tài nguyên và chế độ không có WebGL.
+- `marvel-hall-light.mjs`: tệp ánh sáng nướng sẵn có khớp hình khối của rạp không (không cần trình duyệt).
+- `marvel-room-guard.mjs`: gửi gói tin giả vào một phòng Supabase thật. Chỉ chủ rạp được đổi màn chiếu.
+
+Khi sửa hình khối phòng hoặc ghế trong `assets/marvel-hall.js`, hãy nướng lại ánh sáng bằng `node scripts/bake-marvel-light.mjs` rồi cập nhật hai mã kiểm trong `tests/marvel-hall-light.mjs`.
+
+`room-isolation-qa.mjs` và phần Marvel của `tabshare-matrix.mjs` còn đi theo sảnh Marvel cũ đã bỏ, nên dừng ở bước mở sảnh.
+
 Bài phát phim mở một tab video thử trong phiên Chrome tách biệt và dùng cờ tự chọn đúng tên tab ngẫu nhiên để kiểm tra `getDisplayMedia`. Bài này kiểm tra luồng cục bộ, không xác minh hộp thoại cấp quyền thủ công hay WebRTC giữa hai máy. Bài Watch Party riêng dùng Supabase, cho phép đặt `QA_WEBM_URL` thành URL HTTP của video kiểm thử nếu máy không truy cập được Wikimedia.

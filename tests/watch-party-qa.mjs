@@ -50,6 +50,10 @@ function runParserAssertions() {
   assert.equal(ctx._parseAnyMedia('https://example.com/a.m3u8')?.kind, 'hls');
   assert.equal(ctx._parseAnyMedia('not-a-url'), null);
   assert.equal(ctx._validateMediaUrl('https://www.netflix.com/watch/80057281').state, 'auth_required');
+  const answer = ctx._sharpStart({ type: 'answer', sdp: 'm=audio 9 X 111\r\na=fmtp:111 a=1\r\nm=video 9 X 96 97\r\na=rtpmap:96 VP8/90000\r\na=rtpmap:97 rtx/90000\r\na=fmtp:97 apt=96\r\n' });
+  assert.equal(answer.sdp.match(/x-google/g).length, 1);
+  assert(answer.sdp.includes('VP8/90000\r\na=fmtp:96 x-google-start-bitrate=2500\r\n'));
+  assert.equal(vm.runInContext('_streamPreset("t1","720p").h', ctx), 720, 'T1 keeps the chosen Live Tab quality');
   console.log('[PASS] Parser & Link Validation assertions');
 }
 

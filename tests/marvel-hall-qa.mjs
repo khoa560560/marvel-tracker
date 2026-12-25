@@ -9,7 +9,7 @@ for (const sign of [-1, 1]) {
   assert(Math.abs(p.x)<.75,'cannot enter a seat from the aisle')
   walk(p,0,-.95)
   walk(p,sign*12,0)
-  assert(Math.abs(p.x)>6 && Math.abs(p.x)<7,'cross the row gap and stop at the wall')
+  assert(Math.abs(p.x)>7.5 && Math.abs(p.x)<7.9,'cross the row gap and stop at the wall')
   walk(p,-sign*4,0)
   walk(p,0,10)
   assert(p.z<10,'cannot pass through a seat back')
@@ -17,17 +17,14 @@ for (const sign of [-1, 1]) {
   walk(p,0,-30)
   assert(p.z>1 && p.z<1.5,'stop before the screen')
   walk(p,0,30)
-  assert(p.z>14 && p.z<16,'stay inside the rear wall')
+  assert(p.z>18 && p.z<18.7,'reach the rear concourse and stop at the wall')
+  const inside={x:sign*3,z:8.8}
+  walk(inside,0,-1)
+  assert(Math.abs(inside.z-8.8)>.76,'walk out of a row after starting inside it')
 }
-for (const sign of [-1,1]) {
-  const p={x:0,z:14,solo:true}
-  walk(p,sign*20,0)
-  assert(Math.abs(p.x)>8 && Math.abs(p.x)<=8.4,'solo side aisle should be wider and bounded')
-  walk(p,0,30)
-  assert(p.z>=16.5 && p.z<=16.9,'solo rear concourse should be accessible and bounded')
-}
-console.log('PASS: both aisles, row gaps, front and rear bounds, expanded solo concourse')
+console.log('PASS: both aisles, row gaps, front and rear bounds, never trapped in a row')
 
+const base=process.env.QA_BASE||'http://127.0.0.1:5173'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium'})
 console.log('Testing',browser.version())
 const errors=[]
@@ -46,13 +43,13 @@ async function check(mobile){
   await page.addInitScript(()=>{
     window.draws=0
     const proto=WebGLRenderingContext.prototype
-    const draw=proto.drawArrays
-    proto.drawArrays=function(...args){
+    const draw=proto.drawElements
+    proto.drawElements=function(...args){
       if(this.canvas.closest('.mh-hall'))window.draws++
       return draw.apply(this,args)
     }
   })
-  await page.goto('http://127.0.0.1:5173/')
+  await page.goto(base+'/')
   await page.locator('button[title*="Rạp chiếu 3D"]').first().click()
   const dialog=page.locator('[role=dialog]')
   assert.equal(await dialog.locator('input,select').count(),0)
@@ -75,6 +72,12 @@ async function check(mobile){
   const film=solo.locator('.mh-film')
   const action=label=>solo.getByRole('button',{name:label,exact:true}).click()
   const ensurePanel=async()=>{if(await film.getAttribute('aria-expanded')==='false')await film.click()}
+  // Standing leaves you beside the chair; the centre aisle is one tap away.
+  const home=async()=>{
+    await ensurePanel()
+    await action('Về lối giữa')
+    await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
+  }
   assert.equal(await solo.locator('button:visible').count(),mobile?2:1)
   assert.equal(await dialog.locator('.mh-panel,.mh-tab,input,select').count(),0)
   assert(hall.width>=page.viewportSize().width-2 && hall.height>=page.viewportSize().height-2)
@@ -91,36 +94,40 @@ async function check(mobile){
   await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
   if(mobile){
     await solo.getByRole('button',{name:'Ngồi ghế gần nhất'}).click()
-    await page.locator('.mh-solo[data-seat="E05"]').waitFor()
+    await page.locator('.mh-solo[data-seat="F05"]').waitFor()
     await solo.getByRole('button',{name:'Đứng dậy khỏi ghế'}).click()
-    await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
-    assert.equal(await solo.getAttribute('data-seat'),'')
+    await page.locator('.mh-solo[data-seat=""]').waitFor()
+    await home()
   }else{
     assert.equal(await solo.locator('.mh-seat-action').isVisible(),false)
   }
   if(!mobile){
-    await page.mouse.click(551,470)
+    await page.mouse.click(570,600)
     await page.locator('.mh-solo[data-seat="D05"]').waitFor()
     await page.keyboard.press('f')
-    await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
+    await page.locator('.mh-solo[data-seat=""]').waitFor()
+    await home()
   }
   if(mobile){
     await ensurePanel()
     await action('Ngồi')
   }else await page.keyboard.press('f')
-  await page.locator('.mh-solo[data-seat="E05"]').waitFor()
-  await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform!==t,initial)
+  await page.locator('.mh-solo[data-seat="F05"]').waitFor()
+  await page.waitForFunction(()=>{
+    const now=document.querySelector('.mh-plane').style.transform,same=now===window.last;window.last=now;return same
+  },null,{polling:200})
   const seated=await transform()
+  assert.notEqual(seated,initial)
   await page.keyboard.down('w')
   await page.waitForTimeout(180)
   await page.keyboard.up('w')
   assert.equal(await transform(),seated,'remain seated while moving')
   if(mobile){
     await ensurePanel()
-    await action('Đứng dậy · E05')
+    await action('Đứng dậy · F05')
   }else await page.keyboard.press('f')
-  await page.waitForFunction(t=>document.querySelector('.mh-plane').style.transform===t,initial)
-  assert.equal(await solo.getAttribute('data-seat'),'')
+  await page.locator('.mh-solo[data-seat=""]').waitFor()
+  await home()
   if(mobile){
     const session=await page.context().newCDPSession(page)
     const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
@@ -137,7 +144,7 @@ async function check(mobile){
     assert.notEqual(await transform(),moved)
   }else{
     await ensurePanel()
-    await page.locator('.mh-dock input').fill('wasdfv')
+    await page.locator('.mh-dock form input').fill('wasdfv')
     await page.keyboard.press('w')
     assert.equal(await transform(),initial)
     await page.keyboard.press('f')

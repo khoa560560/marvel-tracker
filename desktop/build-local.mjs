@@ -21,7 +21,7 @@ const payload = new Map([
   ['version.json', manifest],
 ]);
 for (const file of files) {
-  if (!/^(index\.html|manifest\.webmanifest|assets\/[\w-]+\.(js|css|svg|jpg)|[\w-]+\.(png|ico|svg)|data\/marvel-knowledge\.json)$/.test(file)) {
+  if (!/^(index\.html|manifest\.webmanifest|assets\/[\w-]+\.(js|css|svg|jpg|webp)|[\w-]+\.(png|ico|svg)|data\/marvel-knowledge\.json)$/.test(file)) {
     throw new Error(`Unexpected desktop asset: ${file}`);
   }
   const source = path.join(root, file);

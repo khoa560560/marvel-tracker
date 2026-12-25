@@ -1,16 +1,34 @@
 // Metres. The screen lies in the XY plane, +Z points towards the back row.
-const {sin, cos, abs, min, max, hypot, PI} = Math
+// Light is path traced offline (scripts/bake-marvel-light.mjs) into one atlas
+// with four independent channels: house lamps, wall accents, screen, step LEDs.
+const {sin, cos, abs, min, max, hypot, floor, ceil, sqrt, sign, PI} = Math
 const clamp = (n, lo, hi) => max(lo, min(n, hi))
-const slope = .105, screenWidth = 12.2, screenTop = 8.32
-const screenSize=solo=>solo?{width:13.48,top:8.98}:{width:screenWidth,top:screenTop}
-const rows = [5, 6.9, 8.8, 10.7, 12.6]
+const mix = (a, b, t) => a+(b-a)*t
+const ease = t => t*t*(3-2*t)
+const screenSize = () => ({width:13.48,top:8.98})
+const rows = [5, 6.9, 8.8, 10.7, 12.6, 14.5]
 const sides = [-1, 1]
-const spawn = (solo) => ({x:0, z:solo ? 13.35 : 8.8, solo, seat:null, zoom:0, yaw:0, tilt:0, facing:0, step:0, gait:0})
+const pitch = 1.9, rise = .36, tread = .62, aisle = 1.02, flank = 6
+const rear = 19.2, ceiling = 9.35, wallFace = 8.32, shell = 8.92
+// Front edge of platform i. Platform 0 is the front floor, the last is the rear concourse.
+const edge = i => rows[0]-1.2+pitch*i
+const tier = z => clamp(floor((z-edge(0))/pitch+1e-6),0,rows.length)
+
+// Real step heights for feet, and the smooth ramp a walker's body follows.
+function ground(x,z) {
+  const i=tier(z), step=i<rows.length && z>=edge(i+1)-tread && (abs(x)<aisle || abs(x)>flank)
+  return rise*(i+(step ? .5 : 0))
+}
+function footing(z) {
+  const i=tier(z)
+  return rise*(i+(i<rows.length ? ease(clamp((z-edge(i)-1.1)/.8,0,1)) : 0))
+}
+const spawn = () => ({x:0,z:15.9,seat:null,sit:0,zoom:0,yaw:0,tilt:0,facing:0,step:0,gait:0})
 
 // Physical seats only. These coordinates never reserve a Watch Party seat.
 const seats=rows.flatMap((z,row)=>Array.from({length:10},(_,i)=>({
-  id:'ABCDE'[row]+String(i+1).padStart(2,'0'),
-  x:Math.sign(i-4.5)*(1.5+.9*(abs(i-4.5)-.5)), z
+  id:'ABCDEF'[row]+String(i+1).padStart(2,'0'), row,
+  x:sign(i-4.5)*(1.5+.9*(abs(i-4.5)-.5)), z
 })))
 
 function nearestSeat(p,canSeat=()=>true) {
@@ -24,10 +42,10 @@ function seatAt(cam,x,y) {
   const ray=forward.map((v,i)=>v+right[i]*(x-width/2)/f-up[i]*(y-height/2)/f)
   let hit=null,depth=Infinity
   for(const seat of seats) {
-    const floor=seat.z*slope
-    for(const [z,lo,hi,r] of [[seat.z+.32,.40,1.35,.25],[seat.z-.05,.26,.65,.46]]){
+    const base=seat.row*rise
+    for(const [z,lo,hi,r] of [[seat.z+.27,.40,1.26,.17],[seat.z-.10,.24,.54,.38]]){
       let near=.05,far=depth
-      const center=[seat.x,floor+(lo+hi)/2,z], half=[.44,(hi-lo)/2,r]
+      const center=[seat.x,base+(lo+hi)/2,z], half=[.42,(hi-lo)/2,r]
       for(let i=0;i<3;i++) {
         const a=(center[i]-half[i]-eye[i])/(ray[i]||1e-9)
         const b=(center[i]+half[i]-eye[i])/(ray[i]||1e-9)
@@ -43,348 +61,446 @@ function seatAt(cam,x,y) {
 // so the walker slides along a row, including on low frame rate devices.
 export function walk(p, dx, dz) {
   if(p.seat)return 0
-  const blocked = (x,z) => abs(x) > .72 && abs(x) < 5.86 &&
+  const blocked = (x,z) => abs(x) > .72 && abs(x) < 5.9 &&
     rows.some(row => abs(z-row) < .76)
-  const steps = max(1, Math.ceil(hypot(dx,dz)/.08))
+  // Never trap a walker who somehow starts inside a row.
+  const stuck = blocked(p.x,p.z)
+  const steps = max(1, ceil(hypot(dx,dz)/.08))
   let distance = 0
   for (let i=0; i<steps; i++) {
-    const sideLimit=p.solo?8.4:6.65, rearLimit=p.solo?16.9:15.7
-    const x = clamp(p.x+dx/steps,-sideLimit,sideLimit)
-    const z = clamp(p.z+dz/steps,1.15,rearLimit)
+    const x = clamp(p.x+dx/steps,-7.85,7.85)
+    const z = clamp(p.z+dz/steps,1.15,18.6)
     const ox = p.x, oz = p.z
-    if (!blocked(x,p.z)) p.x=x
-    if (!blocked(p.x,z)) p.z=z
+    if (stuck || !blocked(x,p.z)) p.x=x
+    if (stuck || !blocked(p.x,z)) p.z=z
     distance += hypot(p.x-ox,p.z-oz)
   }
   return distance
 }
 
-// Interleaved position and baked colour. Static furnishings form one batch.
-const triangleOrder=[0,1,2,0,2,3]
-const ringCache=new Map()
-function ringSamples(segments,power){
-  const key=segments+'|'+power
-  if(!ringCache.has(key)){
-    const curve=t=>power===1?t:Math.sign(t)*abs(t)**power
-    ringCache.set(key,Array.from({length:segments+1},(_,i)=>{
-      const a=i*2*PI/segments
-      return {x:curve(cos(a)),z:curve(sin(a)),shade:.12*cos(a+.6)+.075*sin(a),bevel:.79+.18*cos(a+.6)}
-    }))
-  }
-  return ringCache.get(key)
-}
+// ---------------------------------------------------------------- geometry
+// Surface kinds. The vertex shader looks up their finish; 0 is the screen cutout.
+const PAINT=1, CARPET=2, FABRIC=3, LEATHER=4, METAL=5, WOOD=6, TEXTILE=7
+const LAMP=8, ACCENT=9, STEP=10, PRINT=11, SKIN=12, HAIR=13, SHIRT=14, DENIM=15, TRIM=16
+const atlas={size:1024,tile:102,columns:5,x:0,y:412}
 
-function mesh(storage=new Float32Array(4096)) {
-  let used=0
-  const data={push(x,y,z,r,g,b,m){
-    if(used+7>storage.length){
-      const grown=new Float32Array(max(storage.length*2,used+7))
-      grown.set(storage);storage=grown
-    }
-    storage[used++]=x;storage[used++]=y;storage[used++]=z
-    storage[used++]=r;storage[used++]=g;storage[used++]=b;storage[used++]=m
-  }}
-  const finish=()=>storage.subarray(0,used)
-  // The fourth colour component is a material selector; zero is the screen cutout.
-  // Optional per-corner lighting softens curved surfaces without extra draw calls.
-  function quad(a,b,c,d,color,light=1,material=1) {
-    const r=(color>>16 & 255)/255, g=(color>>8 & 255)/255, blue=(color&255)/255
-    const smooth=Array.isArray(light)
-    for (const i of triangleOrder) {
-      const v=i===0?a:i===1?b:i===2?c:d, l=smooth?light[i]:light
-      data.push(v[0],v[1],v[2],r*l,g*l,blue*l,color===-1?0:material)
-    }
+function sculptor(coarse=false) {
+  const at=[],normals=[],paint=[],chart=[],index=[],charts=[]
+  let count=0
+  function vertex(p,n,color,kind,bone,s,t) {
+    at.push(p[0],p[1],p[2]);normals.push(n[0],n[1],n[2],bone)
+    paint.push(color>>16&255,color>>8&255,color&255,kind);chart.push(s,t)
+    return count++
   }
-  function box(x,y,z,w,h,d,color,material=1) {
+  const less=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+  const unit=v=>{const l=hypot(...v)||1;return [v[0]/l,v[1]/l,v[2]/l]}
+  // Corners run counter-clockwise seen from the lit side: a→b is U, a→d is V.
+  function quad(a,b,c,d,color,kind=PAINT,density=15,bone=0) {
+    const u=less(b,a),v=less(d,a),n=unit(cross(u,v)),i=count
+    vertex(a,n,color,kind,bone,0,0);vertex(b,n,color,kind,bone,1,0)
+    vertex(c,n,color,kind,bone,1,1);vertex(d,n,color,kind,bone,0,1)
+    index.push(i,i+1,i+2,i,i+2,i+3)
+    if(density)charts.push({i,n:4,w:clamp(ceil(hypot(...u)*density)+1,2,400),h:clamp(ceil(hypot(...v)*density)+1,2,400),quad:true})
+    return i
+  }
+  // faces: t top, b bottom, f towards +z, n towards -z, l towards -x, r towards +x
+  function box(x,y,z,w,h,d,color,kind=PAINT,faces='tfnlr',density=8,bone=0) {
     const l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,n=z-d/2,f=z+d/2
-    quad([l,b,f],[r,b,f],[r,t,f],[l,t,f],color,.78,material)
-    quad([r,b,n],[l,b,n],[l,t,n],[r,t,n],color,1,material)
-    quad([l,t,n],[r,t,n],[r,t,f],[l,t,f],color,1.24,material)
-    quad([l,b,n],[r,b,n],[r,b,f],[l,b,f],color,.56,material)
-    for(const u of [l,r]) quad([u,b,n],[u,b,f],[u,t,f],[u,t,n],color,.85,material)
+    const put={
+      f:[[l,b,f],[r,b,f],[r,t,f],[l,t,f]],n:[[r,b,n],[l,b,n],[l,t,n],[r,t,n]],
+      t:[[l,t,f],[r,t,f],[r,t,n],[l,t,n]],b:[[l,b,n],[r,b,n],[r,b,f],[l,b,f]],
+      r:[[r,b,f],[r,b,n],[r,t,n],[r,t,f]],l:[[l,b,n],[l,b,f],[l,t,f],[l,t,n]]}
+    for(const k of faces)quad(...put[k],color,kind,density,bone)
   }
-  // Join elliptical cross-sections, optionally squared for upholstery.
-  function form(x,y,z,profile,color,power=1,segments=12,place=(x,y,z)=>[x,y,z],material=1,smooth=false) {
-    const samples=ringSamples(segments,power)
-    let prev
-    for(let index=0;index<profile.length;index++) {
-      const [height,rx,rz,offset=0]=profile[index]
-      // Average the surface slope across adjoining rings instead of giving
-      // every horizontal band a separate shade. This preserves soft bevels.
-      const before=profile[max(0,index-1)],after=profile[min(profile.length-1,index+1)]
-      const dr=after[1]-before[1],dh=after[0]-before[0]
-      const vertical=-dr/max(.0001,hypot(dr,dh))
-      const horiz=Math.sqrt(max(0,1-vertical*vertical))
-      const shade=i=>.82+.24*vertical+horiz*samples[i].shade
-      const ring=[]
-      for(let i=0;i<=segments;i++){
-        const sample=samples[i]
-        ring.push(place(x+sample.x*rx,y+height,z+offset+sample.z*rz))
-        if(prev && i) {
-          const rise=height-prev.height
-          const bevel=(prev.radius-rx)/max(.001,rise)
-          const light=sample.bevel+clamp(bevel,-.42,.58)
-          if(smooth){
-            quad(prev[i-1],prev[i],ring[i],ring[i-1],color,[prev.shade(i-1),prev.shade(i),shade(i),shade(i-1)],material)
-          }else quad(prev[i-1],prev[i],ring[i],ring[i-1],color,light,material)
-        }
+  // Loft elliptical rings [height, rx, rz, z offset, bone], optionally squared
+  // for upholstery. Both detail levels share the same lightmap chart.
+  function loft(rings,color,{n=16,power=1,place=(x,y,z)=>[x,y,z],kind=PAINT,density=0,bone=0}={}) {
+    const curve=t=>power===1?t:sign(t)*abs(t)**power
+    let run=0
+    const full=rings.map((r,i)=>{
+      const q=rings[i-1]
+      if(q)run+=hypot(r[0]-q[0],max(abs(r[1]-q[1]),abs(r[2]-q[2]),abs((r[3]||0)-(q[3]||0))))
+      return {r,t:run}
+    })
+    const kept=coarse&&full.length>4?full.filter((_,i)=>i%2===0||i===full.length-1):full
+    const m=coarse?max(5,ceil(n/2)):n, first=count, grid=[]
+    for(const {r,t} of kept)for(let i=0;i<=m;i++){
+      const a=i*2*PI/m
+      const p=place(curve(cos(a))*r[1],r[0],(r[3]||0)+curve(sin(a))*r[2])
+      grid.push(p);vertex(p,[0,0,0],color,kind,r[4]??bone,i/m,run?t/run:0)
+    }
+    // Area weighted normals, merged across the seam and at closed ends.
+    const sum=grid.map(()=>[0,0,0]),w=m+1
+    const add=(i,j,k)=>{
+      const f=cross(less(grid[j],grid[i]),less(grid[k],grid[i]))
+      for(const q of [i,j,k])for(let c=0;c<3;c++)sum[q][c]+=f[c]
+    }
+    for(let j=1;j<kept.length;j++)for(let i=1;i<=m;i++){
+      const a=(j-1)*w+i-1,b=a+1,c=j*w+i,d=c-1
+      add(a,b,c);add(a,c,d)
+      index.push(first+a,first+b,first+c,first+a,first+c,first+d)
+    }
+    let outward=0
+    kept.forEach(({r},j)=>{
+      const row=sum.slice(j*w,j*w+w), closed=r[1]<1e-6
+      const merge=closed?row.reduce((a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]):null
+      const seam=[0,1,2].map(c=>row[0][c]+row[m][c]), middle=[0,1,2].map(c=>grid.slice(j*w,j*w+m).reduce((s,p)=>s+p[c],0)/m)
+      for(let i=0;i<=m;i++){
+        const v=unit(merge||(i%m?row[i]:seam)), q=j*w+i
+        sum[q]=v
+        if(!closed)outward+=(grid[q][0]-middle[0])*v[0]+(grid[q][1]-middle[1])*v[1]+(grid[q][2]-middle[2])*v[2]
       }
-      ring.height=height
-      ring.radius=rx
-      ring.shade=shade
-      prev=ring
+    })
+    const flip=outward<0?-1:1
+    sum.forEach((v,q)=>{for(let c=0;c<3;c++)normals[(first+q)*4+c]=v[c]*flip})
+    if(density){
+      const wide=max(...rings.map(r=>r[1]+r[2]))*PI
+      charts.push({i:first,n:grid.length,w:clamp(ceil(wide*density),4,atlas.tile),h:clamp(ceil(run*density),3,atlas.tile)})
     }
   }
-  function appendRigid(src,x,y,z,c,s) {
-    for(let i=0;i<src.length;i+=7){
-      const u=src[i],w=src[i+2]
-      data.push(x+c*u-s*w,y+src[i+1],z+s*u+c*w,src[i+3],src[i+4],src[i+5],src[i+6])
+  // Shelf-pack the lightmap charts. Deterministic, so the baker and the
+  // renderer agree on every texel without shipping any coordinates.
+  function pack(regions,size) {
+    const shelves=regions.map(([x,y,w,h])=>({x,y,right:x+w,bottom:y+h,left:x,line:0}))
+    for(const c of charts.slice().sort((a,b)=>b.h-a.h||b.w-a.w||a.i-b.i)){
+      const s=shelves.find(s=>{
+        if(s.x+c.w<=s.right&&c.h<=s.line&&s.y+c.h<=s.bottom)return true
+        if(s.left+c.w>s.right||s.y+s.line+c.h>s.bottom)return false
+        s.y+=s.line;s.line=c.h;s.x=s.left
+        return true
+      })
+      if(!s)throw Error('Lightmap atlas is full')
+      c.x=s.x;c.y=s.y;s.x+=c.w
+      for(let i=c.i;i<c.i+c.n;i++){
+        chart[2*i]=(c.x+.5+chart[2*i]*(c.w-1))/size
+        chart[2*i+1]=(c.y+.5+chart[2*i+1]*(c.h-1))/size
+      }
     }
   }
-  return {finish,quad,box,form,appendRigid}
+  function finish() {
+    const bytes=new ArrayBuffer(count*24),f=new Float32Array(bytes),u8=new Uint8Array(bytes),i8=new Int8Array(bytes),u16=new Uint16Array(bytes)
+    for(let i=0;i<count;i++){
+      f.set(at.slice(3*i,3*i+3),6*i);u8.set(paint.slice(4*i,4*i+4),24*i+12)
+      for(let c=0;c<3;c++)i8[24*i+16+c]=Math.round(normals[4*i+c]*127)
+      i8[24*i+19]=Math.round(normals[4*i+3]*8)
+      for(let c=0;c<2;c++)u16[12*i+10+c]=Math.round(clamp(chart[2*i+c],0,1)*65535)
+    }
+    return {count,vertices:u8,index:new Uint16Array(index),at,normals,paint,chart,charts}
+  }
+  return {quad,box,loft,vertex,pack,finish,setChart:(i,uv)=>uv.forEach((t,k)=>{chart[2*i+k]=t})}
 }
 
-function hall(solo=false,compact=false) {
-  if(solo)return premiumHall(compact)
-  const {finish,quad,box,form}=mesh()
-  const extra=solo?1.75:0, depth=solo?19.7:19, rear=solo?19.2:18.5
-  const wall=(s,x)=>s*(x+extra)
-  const strip=(x,w,start,end,color,h=.008)=>{
-    const pt=(u,z)=>[x+u*w/2,slope*z+h,z]
-    quad(pt(-1,start),pt(1,start),pt(1,end),pt(-1,end),color)
-  }
-  strip(0,15+2*extra,-1,depth,solo?0x22252c:0x30171a,0)
-  strip(0,1.93,1,rear-.9,solo?0x302328:0x341017)
-  box(0,9.35,depth/2-.5,15+2*extra,.2,depth+1,solo?0x161a22:0x130f11)
-  box(0,5,rear,15+2*extra,10,.2,solo?0x242a34:0x372223)
-  box(0,4.6,-.4,15+2*extra,9.6,.1,solo?0x151920:0x1b1011)
-  // Timber acoustic fins, brass sconces and recessed ceiling lights.
-  for(let i=0;i<8;i++) {
-    const z=1.15+i*2.3
-    box(0,9.15,z,14.8+2*extra,.16,2.26,solo?0x1e2530:0x1a1313)
-    if(solo) box(0,9.04,z-1.08,11.5,.055,.075,0x838d9d)
-    for(const s of sides) {
-      box(wall(s,7.36),4.6,z,.25,9.6,2.3,solo?0x252b35:0x271512)
-      box(wall(s,7.18),1.15,z,.18,2.3,2.28,solo?0x151b23:0x281719)
-      for(let j=-6;j<=6;j++){
-        const u=z+j*.17
-        box(wall(s,7.18),5.5,u,.12,6.98,.136,solo?0x37424e:0x683523)
-      }
-      box(wall(s,7.08),5.5,z,.14,7.04,.19,solo?0x202733:0x331d17)
-      box(wall(s,6.99),4.9,z,.05,1.45,.16,0xb5723b)
-      box(wall(s,6.95),4.9,z,.05,1.25,.11,0xffdf97)
-      box(wall(s,7.08),2.02,z,.09,.036,2.3,0xa06239)
-      box(wall(s,7.09),8.92,z,.085,.062,2.3,0xffd087)
-      box(wall(s,6.98),slope*z+.15,z,.09,.036,2.24,0xffbb67)
-      for(const x of [2.3,5.6]){
-        form(s*x,9.04,z,[[0,0,0],[0,.15,.15],[.045,.17,.17]],0x73533c)
-        form(s*x,9.03,z,[[0,0,0],[0,.11,.11]],0xffedae)
-      }
-    }
-  }
-  for(const s of sides) {
-    if(solo){
-      const floor=rear*slope,dy=floor+1.5
-      // Flush doors, framed acoustic wall bays and a lit rear cross aisle.
-      box(s*3.6,dy,rear-.22,2.55,3.05,.24,0x4c515b)
-      box(s*3.6,dy,rear-.36,2.34,2.88,.13,0x1b2029)
-      box(s*3.6,dy,rear-.44,.035,2.82,.025,0x626b79)
-      for(const k of sides)box(s*3.6+k*.22,dy-.25,rear-.48,.25,.065,.045,0x9dabb8)
-      box(s*3.6,floor+3.25,rear-.4,.72,.23,.065,0x7aca93)
-      for(const x of [1.2,6.35,7.65]){
-        box(s*x,5.78,rear-.16,1.05,6.5,.15,0x303943)
-        for(let j=-3;j<=3;j++)box(s*x+j*.13,5.78,rear-.25,.065,6.3,.06,0x46515e)
-      }
-      box(s*3.6,7.15,rear-.21,2.6,1.65,.18,0x2b3541)
-      box(s*3.6,7.15,rear-.33,2.3,.055,.05,0xc5a477)
-      box(s*4.65,floor+.16,rear-.19,8.8,.05,.08,0xffcb83)
-      for(const z of [14.0,17.45])strip(s*4.65,7.35,z,z+.045,0x9f8058,.025)
-    }else{
-      box(s*3.6,3.5,rear-.3,2.5,3.2,.3,0x160e11)
-      box(s*3.6,5.38,rear-.36,.68,.23,.04,0x7aca93)
-    }
-    for(const x of [.94,5.64]) {
-      strip(s*x,.072,1,rear-.9,0x120d0e,.014)
-      strip(s*x,.018,1,rear-.9,0xe8a657,.017)
-    }
-    for(let i=0;i<6;i++) box(s*((solo?7.18:6.34)+i*.14),4.5,-.11,.10,8.8,.22,solo?0x424d5e:0x9e5733)
-  }
-  const {width:screenWidth,top:screenTop}=screenSize(solo)
-  const w=screenWidth/2, h=screenTop-9*w/8, mid=(screenTop+h)/2
-  box(0,mid,-.16,screenWidth+.52,screenTop-h+.52,.24,0x0b0808)
-  for(const s of sides) {
-    box(s*(w+.24),mid,-.02,.045,screenTop-h+.52,.036,0xffcd80)
-    box(0,mid+s*((screenTop-h)/2+.24),-.02,screenWidth+.52,.045,.036,0xffcd80)
-  }
-  box(0,.45,.26,13.9,.86,.86,0x281619)
-  box(0,.81,.7,13.85,.036,.03,0xffbb62)
-  // A depth-writing transparent opening exposes the real DOM player below.
-  quad([-w,h,0],[w,h,0],[w,screenTop,0],[-w,screenTop,0],-1)
-  for (const z of rows) for (const s of sides) {
-    const y=z*slope
-    for(let i=0;i<5;i++) {
-      const x=s*(1.5+.9*i)
-      strip(x,.895,z-.5,z+.49,0x110b0d,.012)
-      box(x,y+.21,z,.59,.4,.58,0x191214)
-      // Upholstered seat with a moulded dark back, inset pad and shared armrests.
-      form(x,y,z-.06,[[.29,.31,.33],[.4,.37,.39],[.49,.36,.38],[.54,.28,.31],[.54,0,0]],0xa71423,.38)
-      form(x,y,z+.23,[[.21,.33,.09],[1.04,.383,.12,.1],[1.19,.35,.12,.106],[1.24,.295,.08,.11],[1.24,0,0,.11]],0x331a1c,.36)
-      form(x,y,z+.14,[[.51,.34,.094],[1.11,.374,.135,.109],[1.26,.36,.125,.128],[1.32,.304,.082,.14],[1.33,0,0,.14]],0x981522,.38)
-      form(x,y,z+.37,[[.36,.325,.025],[1.08,.34,.037,.076],[1.17,.314,.026,.08],[1.18,0,0,.08]],0x271d1c,.35,8)
-      for(const side of i===4?sides:[-s]) {
-        const u=x+side*.45
-        box(u,y+.36,z,.155,.59,.8,0x211819)
-        box(u,y+.66,z,.17,.022,.82,0xbc8241)
-        box(u,y+.70,z,.18,.066,.84,0x342528)
-        form(u,y+.737,z-.28,[[0,.076,.076],[.012,.072,.072],[.012,.058,.058]],0xedbf77,1,10)
-        form(u,y+.74,z-.28,[[0,0,0],[0,.062,.062]],0x080607,1,10)
-      }
-      if(!i)box(x-s*.536,y+.25,z,.015,.036,.48,0xffcd7b)
-    }
-  }
-  return finish()
+// One premium recliner, facing the screen: tufted back, side bolsters, pillow,
+// hard shell and the armrest shared with the neighbour nearer the aisle.
+function armrest(loft,x,place) {
+  const at=(u,v,w)=>place(x+u,v,w)
+  loft([[.02,.05,.30],[.10,.055,.33],[.58,.055,.34],[.60,.05,.33]],0x1d1d22,{n:12,power:.35,place:at,kind:TEXTILE,density:22})
+  loft([[.595,.066,.345],[.615,.078,.362],[.655,.078,.362],[.678,.062,.345],[.682,0,0]],0x5a1a23,{n:14,power:.42,place:at,kind:LEATHER,density:26})
+  loft([[.676,.046,.046],[.690,.046,.046],[.690,.037,.037],[.655,.034,.034],[.655,0,0]],0x8d7a66,{n:12,place:(u,v,w)=>at(u,v,w-.25),kind:METAL,density:22})
+}
+function seatModel(coarse) {
+  const s=sculptor(coarse),{loft}=s,red=0x7c1823,deep=0x69151f,shellColor=0x25252b
+  loft([[0,.25,.22],[.03,.26,.24],[.25,.26,.24],[.28,.24,.22]],0x151518,{n:12,power:.3,density:20})
+  loft([[.255,.28,.29],[.275,.335,.355],[.33,.352,.38],[.42,.352,.378],[.47,.338,.36],[.497,.30,.318],[.508,.22,.23],[.512,0,0]],red,
+    {n:24,power:.4,place:(x,y,z)=>[x,y-.018*max(0,z+.05)/.35,z-.10],kind:LEATHER,density:34})
+  // Horizontal channels are modelled so they catch the light of the film.
+  const tufts=[[.455,.19,.03,.17],[.465,.262,.066,.17]]
+  for(let k=0;k<4;k++)for(const [t,r] of [[.12,.070],[.5,.092],[.88,.070]])
+    tufts.push([.47+(k+t)*.128,.27,r,.172+(k+t)*.0275])
+  tufts.push([.99,.262,.058,.285],[1.0,0,0,.285])
+  loft(tufts,red,{n:20,power:.42,kind:LEATHER,density:34})
+  for(const side of sides)loft([[.45,.03,.07,.12],[.475,.058,.115,.115],[.62,.062,.125,.13],[.86,.06,.115,.19],[1.0,.052,.095,.235],[1.05,.028,.05,.255],[1.055,0,0,.255]],deep,
+    {n:12,power:.62,place:(x,y,z)=>[side*.305+x,y,z],kind:LEATHER,density:24})
+  loft([[1.0,.18,.03,.262],[1.012,.25,.072,.262],[1.06,.283,.096,.262],[1.13,.287,.10,.275],[1.19,.27,.085,.285],[1.222,.21,.05,.292],[1.23,0,0,.295]],red,
+    {n:20,power:.5,kind:LEATHER,density:30})
+  loft([[.24,.30,.03,.26],[.28,.345,.05,.265],[.60,.362,.055,.285],[1.0,.35,.052,.355],[1.16,.30,.042,.382],[1.205,.22,.024,.386],[1.21,0,0,.386]],shellColor,
+    {n:20,power:.4,kind:TEXTILE,density:22})
+  armrest(loft,-.45,(x,y,z)=>[x,y,z])
+  s.pack([[0,0,atlas.tile,atlas.tile]],atlas.size)
+  return s.finish()
 }
 
-// V3: a purpose-built boutique auditorium. Materials are procedural, the
-// entire room stays in one static buffer, and the DOM screen is unchanged.
-function premiumHall(compact=false) {
-  const {finish,quad,box,form}=mesh(new Float32Array(compact?1050000:1450000))
-  const carpet=2, timber=3, leather=4, textile=5, emitter=6
-  const rear=19.2, half=9.25, ceiling=9.35
-  const identity=(x,y,z)=>[x,y,z]
-  const cushion=(x,y,z,rings,color,shape=.48,segments=16,material=leather)=>
-    form(x,y,z,rings,color,shape,compact?min(10,segments):segments,identity,material,true)
-  const ramp=(x,w,start,end,color,material=carpet,h=0)=>{
-    const pt=(sign,z)=>[x+sign*w/2,z*slope+h,z]
-    quad(pt(-1,start),pt(1,start),pt(1,end),pt(-1,end),color,1,material)
+// The half of the auditorium with x >= 0. A mirrored instance draws the rest,
+// so both walls, floors and rows share one lightmap.
+const lampSpots=[2.2,5.4], bays=8, bay=2.4
+function roomModel() {
+  const s=sculptor(),{quad,box,loft}=s,n=rows.length
+  const rug=0x3d2a31,wool=0x3a3b43,black=0x131316,bronze=0xa07a4e
+  const level=(x0,x1,z0,z1,y,kind=CARPET,color=rug,density=17)=>{
+    const i=quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],color,kind,density)
+    if(kind===CARPET)floors.push({i,x0,x1,z0,z1,y})
   }
-  // A woven wine-red carpet, central runner and tiered seat platforms.
-  ramp(0,half*2,-.6,rear,0x301820,carpet,-.14)
-  ramp(0,2.02,-.6,rear,0x421d26)
-  ramp(0,half*2,-.6,4.05,0x341923)
-  ramp(0,half*2,13.55,rear,0x341923)
-  for(const s of sides){
-    ramp(s*7.63,3.24,4.05,13.55,0x341923)
-    for(const x of [1.01,5.99]){
-      ramp(s*x,.085,1.1,13.55,0x21171b,1,.019)
-      ramp(s*x,.022,1.1,13.55,0xc99757,emitter,.023)
-    }
-    for(const z of rows){
-      const y=z*slope,start=z-.95,end=z+.95
-      box(s*3.5,y-.13,z,4.94,.26,1.9,0x2c171f,carpet)
-      quad([s*1.02,y+.008,start],[s*5.98,y+.008,start],
-        [s*5.98,y+.008,end],[s*1.02,y+.008,end],0x48232d,1,carpet)
-      box(s*3.5,y-.045,start+.018,4.94,.09,.045,0x21181a)
-      box(s*3.5,y+.013,start+.04,4.91,.025,.028,0x9e663f)
-      // Small aisle-edge step lights rather than luminous strips on every chair.
-      box(s*1.055,y+.045,start+.15,.055,.045,.16,0xf6c382,emitter)
-      box(s*5.945,y+.045,start+.15,.055,.045,.16,0xf6c382,emitter)
-    }
-    for(const z of [14.15,17.72])ramp(s*4.56,7.4,z,z+.028,0x967051,1,.014)
+  const riser=(x0,x1,z,y0,y1)=>quad([x1,y0,z],[x0,y0,z],[x0,y1,z],[x1,y1,z],0x33252b,CARPET,17)
+  const floors=[]
+  // Stadium floor: one flat platform per row, half steps in every aisle.
+  level(0,shell,-.3,edge(1)-tread,0)
+  level(aisle,flank,edge(1)-tread,edge(1),0)
+  for(let i=1;i<n;i++){
+    const h=i*rise
+    level(aisle,flank,edge(i),edge(i+1),h)
+    for(const [a,b] of [[0,aisle],[flank,shell]])level(a,b,edge(i),edge(i+1)-tread,h)
   }
-  // Black acoustic ceiling, architectural coffers and inset downlights.
-  box(0,ceiling,rear/2,half*2,.25,rear+1,0x151416)
-  box(0,4.6,-.42,half*2,9.6,.2,0x1c171a)
-  box(0,5.0,rear,half*2,10,.2,0x211b1e)
-  for(let i=0;i<8;i++){
-    const z=1.15+2.3*i
-    box(0,9.14,z,15.6,.14,2.19,0x211d21,textile)
-    box(0,9.035,z-1.09,15.7,.075,.13,0x121113)
-    for(const s of sides){
-      box(s*8.36,8.89,z,1.57,.38,2.31,0x211c1c)
-      box(s*7.64,8.69,z,.035,.037,2.29,0xbe8854,emitter)
-      // Alternating walnut ribs and recessed woven acoustic absorbers.
-      box(s*9.07,4.75,z,.25,9.5,2.3,0x2b2323)
-      const low=z*slope+.18, top=8.8, mid=(low+top)/2
-      box(s*8.96,mid,z,.14,top-low,2.23,0x272126,textile)
-      box(s*8.83,mid,z,.16,top-low,1.83,0x443129,timber)
-      for(let j=-4;j<=4;j++){
-        box(s*8.70,mid,z+j*.181,.15,top-low-.10,.075,
-          j%2?0x614333:0x4e382f,timber)
-      }
-      for(const j of [-1,1])box(s*8.63,mid,z+j*.99,.18,top-low,.11,0x292022)
-      box(s*8.56,low+.08,z,.14,.14,2.27,0x322528)
-      box(s*8.49,low+.15,z,.035,.032,2.23,0xbd844a,emitter)
-      const lamp=z*slope+3.34
-      box(s*8.54,lamp,z,.13,1.02,.26,0x8e623d)
-      box(s*8.45,lamp,z,.075,.84,.14,0xf5d2a1,emitter)
-      // Warm recessed lamps are static meshes, not realtime shadow lights.
-      for(const x of [2.65,6.1]){
-        form(s*x,9.015,z,[[0,0,0],[0,.135,.135],[.048,.155,.155]],0x6f5a49,1,12)
-        form(s*x,9.009,z,[[0,0,0],[0,.102,.102]],0xf3d8a6,1,12,identity,emitter)
+  for(let i=0;i<n;i++){
+    const h=i*rise,z=edge(i+1)
+    riser(aisle,flank,z,h,h+rise)
+    for(const [a,b] of [[0,aisle],[flank,shell]]){
+      level(a,b,z-tread,z,h+rise/2)
+      riser(a,b,z-tread,h,h+rise/2);riser(a,b,z,h+rise/2,h+rise)
+      // Recessed LED under each nosing, with a slim metal edge.
+      for(const [zz,y] of [[z-tread,h+rise/2],[z,h+rise]]){
+        const w=b-a-.04,x=a?(a+b)/2:w/2
+        box(x,y-.004,zz+.012,w,.012,.036,0x7d6a55,METAL,'tn',6)
+        box(x,y-.020,zz-.006,w,.010,.010,0xffb066,STEP,'n',0)
       }
     }
+    // Side faces where an aisle step stands above the seating platform.
+    quad([aisle,h,z],[aisle,h,z-tread],[aisle,h+rise/2,z-tread],[aisle,h+rise/2,z],0x33252b,CARPET,17)
+    quad([flank,h,z-tread],[flank,h,z],[flank,h+rise/2,z],[flank,h+rise/2,z-tread],0x33252b,CARPET,17)
+    // Outer armrest of the last seat in the row.
+    armrest(loft,rows.length?5.55:0,(x,y,zz)=>[x,y+h,zz+rows[i]])
   }
-  // Premium rear lobby wall: solid flush doors, brass hardware and absorbers.
-  for(const s of sides){
-    const floor=rear*slope,dy=floor+1.45
-    box(s*3.6,dy,rear-.24,2.48,2.94,.24,0x66513c)
-    box(s*3.6,dy,rear-.385,2.30,2.78,.19,0x211b1e,timber)
-    box(s*3.6,dy,rear-.492,.027,2.75,.024,0x0c0c0d)
-    for(const k of sides){
-      box(s*3.6+k*.56,dy,rear-.497,1.00,2.53,.038,0x332829,timber)
-      box(s*3.6+k*.23,dy-.17,rear-.535,.32,.055,.075,0xb49a77)
-    }
-    box(s*3.6,floor+3.12,rear-.41,.67,.20,.07,0x67a681,emitter)
-    for(const x of [1.27,6.1,7.84]){
-      box(s*x,5.72,rear-.16,1.38,6.6,.16,0x30262a,textile)
-      for(let j=-4;j<=4;j++)box(s*x+j*.14,5.72,rear-.29,.066,6.42,.103,0x5a4034,timber)
-    }
-    box(s*3.6,7.12,rear-.18,2.53,1.43,.15,0x35292c,textile)
-    box(s*3.6,7.12,rear-.29,2.23,.035,.051,0x9e7852,emitter)
-    box(s*4.56,floor+.12,rear-.22,8.72,.036,.075,0xbe8e5c,emitter)
+  level(0,shell,edge(n),rear,n*rise)
+  // Raked acoustic panels. Each hides a light slot that washes the next one.
+  for(let i=0;i<bays;i++){
+    const z0=i*bay,z1=z0+bay,base=footing(clamp(z0+.8,0,rear)),x0=wallFace,x1=wallFace+.46
+    const low=max(0,base-.4)
+    quad([x0,low,z0],[x1,low,z1],[x1,8.62,z1],[x0,8.62,z0],wool,FABRIC,17)
+    quad([shell,low,z0],[x0,low,z0],[x0,8.62,z0],[shell,8.62,z0],0x202228,PAINT,6)
+    box(x0+.006,(low+8.62)/2,z0+.012,.022,8.62-low,.03,bronze,METAL,'lnf',5)
+    box(x0+.30,(base+.5+8.3)/2,z0-.012,.045,7.8-base,.012,0xffc48a,ACCENT,'n',0)
+    // Surround loudspeakers, angled down towards the seats.
+    if(i%2===1)for(const [a,b,c,d,color,kind] of [
+      [[7.98,base+4.2,z0+1.42],[7.98,base+4.2,z0+1.0],[8.08,base+4.78,z0+1.0],[8.08,base+4.78,z0+1.42],0x101012,TEXTILE],
+      [[8.08,base+4.78,z0+1.0],[8.6,base+4.78,z0+1.0],[8.6,base+4.78,z0+1.42],[8.08,base+4.78,z0+1.42],0x19191c,PAINT],
+      [[7.98,base+4.2,z0+1.42],[8.08,base+4.78,z0+1.42],[8.6,base+4.78,z0+1.42],[8.6,base+4.1,z0+1.42],0x19191c,PAINT],
+      [[8.6,base+4.1,z0+1.0],[8.6,base+4.78,z0+1.0],[8.08,base+4.78,z0+1.0],[7.98,base+4.2,z0+1.0],0x19191c,PAINT],
+      [[8.6,base+4.1,z0+1.42],[8.6,base+4.1,z0+1.0],[7.98,base+4.2,z0+1.0],[7.98,base+4.2,z0+1.42],0x19191c,PAINT]
+    ])quad(a,d,c,b,color,kind,18)
   }
-  // The projection opening remains exactly aligned with the live player.
-  // Matte surround and narrow bronze reveal, without curtains or stage.
-  const {width,top}=screenSize(true), w=width/2, h=top-9*w/8, mid=(top+h)/2
-  box(0,mid,-.22,width+.65,top-h+.68,.32,0x0d0d10)
-  for(const s of sides){
-    box(s*(w+.24),mid,-.025,.06,top-h+.56,.05,0x96734d)
-    box(0,mid+s*((top-h)/2+.25),-.025,width+.54,.052,.05,0x96734d)
-    box(s*7.99,4.66,-.22,1.48,8.9,.30,0x292225,textile)
-    for(let i=0;i<7;i++)box(s*(7.37+i*.195),4.66,-.025,.072,8.65,.12,0x563b30,timber)
-    box(s*7.20,4.66,.025,.03,8.9,.04,0xcb9862,emitter)
-  }
-  box(0,.42,.12,14.4,.68,.34,0x221c20,textile)
-  quad([-w,h,0],[w,h,0],[w,top,0],[-w,top,0],-1)
-  // Generously rounded individual cinema seats. The split cushion/headrest,
-  // contoured back shell and dark piping keep the silhouette readable.
-  for(const z of rows)for(const s of sides){
-    const y=z*slope
-    for(let i=0;i<5;i++){
-      const x=s*(1.5+.9*i)
-      box(x,y+.16,z,.57,.30,.59,0x242024)
-      cushion(x,y,z-.09,[[.27,.28,.30],[.31,.34,.35],[.38,.372,.388],
-        [.46,.37,.38],[.51,.337,.35],[.535,.285,.29],[.54,0,0]],0x78212d)
-      cushion(x,y,z+.22,[[.26,.29,.095],[.48,.35,.10],[.93,.384,.13,.057],
-        [1.16,.38,.13,.105],[1.29,.34,.105,.11],[1.34,.255,.065,.109],[1.34,0,0,.109]],0x302329,.44)
-      cushion(x,y,z+.09,[[.49,.28,.082],[.57,.333,.095],[.91,.351,.112,.07],
-        [1.06,.34,.108,.103],[1.12,.285,.081,.111],[1.13,0,0,.111]],0x922c3b)
-      cushion(x,y,z+.16,[[1.05,.26,.10],[1.10,.333,.125],[1.21,.352,.133,.016],
-        [1.30,.331,.115,.022],[1.35,.26,.069,.028],[1.36,0,0,.028]],0xa13c48)
-      // Rear panel, piping and softly rounded armrests.
-      cushion(x,y,z+.365,[[.33,.28,.025],[.56,.316,.037],[1.02,.33,.043,.067],
-        [1.16,.29,.027,.07],[1.2,.20,.014,.07],[1.20,0,0,.07]],0x32282c,.40,12,textile)
-      for(const side of i===4?sides:[-s]){
-        const u=x+side*.45
-        cushion(u,y,z,[[.10,.053,.31],[.18,.085,.38],[.52,.084,.39],
-          [.61,.092,.405],[.64,.088,.38],[.64,0,0]],0x2c2428,.36,12)
-        cushion(u,y,z-.015,[[.61,.074,.385],[.645,.089,.41],[.685,.086,.405],
-          [.708,.071,.37],[.708,0,0]],0x483338,.38,12)
-        form(u,y+.709,z-.275,[[0,.072,.072],[.009,.072,.072],[.009,.054,.054]],0xc9a778,1,12)
-        form(u,y+.719,z-.275,[[0,0,0],[0,.056,.056]],0x110f11,1,12)
-      }
+  // Slim handrail that follows the side steps.
+  const rail=[]
+  const railAt=z=>rise*min(n,(z-edge(0))/pitch)+.94
+  for(const z of [edge(0)+.4,edge(3),edge(n),edge(n)+.7])rail.push([z,.019,.019])
+  loft(rail,0x9a8468,{n:8,kind:METAL,density:10,place:(x,z,w)=>[8.12+x,railAt(z)+w,z]})
+  for(let i=0;i<=n;i++){const z=edge(i)+.55;box(8.23,railAt(z)-.03,z,.22,.022,.022,0x9a8468,METAL,'tbfn',6)}
+  // Dark ceiling, floating absorber rafts with recessed lamps and a light cove.
+  quad([0,ceiling,-.3],[shell,ceiling,-.3],[shell,ceiling,rear],[0,ceiling,rear],0x1c1c20,PAINT,6)
+  for(let i=0;i<bays;i++){
+    const z=1.2+bay*i
+    box(3.45,9.07,z,6.9,.10,1.92,0x2b2b31,FABRIC,'bfn',9)
+    box(6.905,9.07,z,.012,.10,1.92,0x2b2b31,PAINT,'r',6)
+    for(const x of lampSpots){
+      loft([[9.021,.098,.098],[9.012,.098,.098],[9.012,.076,.076]],0x3b332b,{n:12,place:(u,y,w)=>[x+u,y,z+w],kind:METAL})
+      loft([[9.016,.077,.077],[9.016,0,0]],0xffe2b8,{n:12,place:(u,y,w)=>[x+u,y,z+w],kind:LAMP})
     }
   }
-  return finish()
+  box((7.35+shell)/2,8.86,(rear-.3)/2,shell-7.35,.48,rear+.3,0x222226,PAINT,'bl',8)
+  box(7.40,9.12,(rear-.3)/2,.05,.03,rear-.6,0xffbd80,ACCENT,'t',0)
+  // Matte masking around the picture, set forward of a softly lit wall.
+  const {width,top}=screenSize(),w=width/2,h=top-9*w/8
+  quad([0,0,-.3],[shell,0,-.3],[shell,ceiling,-.3],[0,ceiling,-.3],0x24242a,FABRIC,11)
+  const frame=.17
+  box((w+frame/2),(top+h)/2,-.05,frame,top-h+2*frame,.16,0x09090b,PAINT,'flr',8)
+  box(w/2,top+frame/2,-.05,w,frame,.16,0x09090b,PAINT,'ftb',8)
+  box(w/2,h-frame/2,-.05,w,frame,.16,0x09090b,PAINT,'ftb',8)
+  box(w+frame+.012,(top+h)/2,-.15,.012,top-h+.1,.03,0xffb277,ACCENT,'r',0)
+  box(w/2,h-frame-.012,-.15,w,.012,.03,0xffb277,ACCENT,'b',0)
+  quad([0,h,0],[w,h,0],[w,top,0],[0,top,0],0,0,0)
+  // Lobby wall: flush double doors, wainscot, projection booth window.
+  const deck=n*rise,back=(x0,x1,y0,y1,z,color,kind,density=13)=>quad([x1,y0,z],[x0,y0,z],[x0,y1,z],[x1,y1,z],color,kind,density)
+  back(0,shell,deck,ceiling,rear,0x33353e,FABRIC)
+  box(3.6,deck+1.42,rear-.05,2.62,2.84,.12,0x5b4a3a,METAL,'nlrt',10)
+  for(const k of sides){
+    box(3.6+k*.62,deck+1.36,rear-.13,1.21,2.70,.06,0x4a3227,WOOD,'nlr',16)
+    box(3.6+k*.24,deck+1.55,rear-.166,.13,1.15,.012,0x0c0f14,METAL,'n',12)
+    box(3.6+k*.20,deck+1.02,rear-.20,.035,.46,.035,0xb9a388,METAL,'nlrt',10)
+  }
+  box(.62,7.35,rear-.05,.95,.62,.10,0x111114,PAINT,'nlrtb',10)
+  box(.62,7.35,rear-.105,.80,.47,.012,0x15181f,METAL,'n',10)
+  for(const [x0,x1] of [[.12,2.1],[5.1,8.2]])box((x0+x1)/2,deck+.62,rear-.045,x1-x0,1.24,.09,0x4a3227,WOOD,'ntlr',14)
+  s.pack([[0,0,1024,atlas.y],[atlas.tile*atlas.columns,atlas.y,1024-atlas.tile*atlas.columns,1024-atlas.y]],atlas.size)
+  return {...s.finish(),floors}
 }
 
-// One tiny, shared print; reuse the existing app's Marvel wordmark path.
-const shirtPrintWidth=256,shirtPrintHeight=64
-function shirtPrint(){
+// Lettering is not mirrored, so it is a small mesh of its own.
+function signModel() {
+  const s=sculptor(),deck=rows.length*rise
+  const plate=(corners,u0,u1,v0,v1)=>{
+    const i=s.quad(...corners,0xffffff,PRINT,0)
+    ;[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].forEach((uv,k)=>s.setChart(i+k,uv))
+  }
+  for(const side of sides){
+    const x=side*3.6,y=deck+3.02,z=rear-.12
+    plate([[x+.36,y,z],[x-.36,y,z],[x-.36,y+.2,z],[x+.36,y+.2,z]],0,.5,.02,.23)
+    rows.forEach((row,i)=>{
+      const u=.5+i/12,a=side*.985,h=i*rise+.40,zz=row-.02
+      plate([[a,h,zz-side*.06],[a,h,zz+side*.06],[a,h+.12,zz+side*.06],[a,h+.12,zz-side*.06]],u+.004,u+1/12-.004,.02,.23)
+    })
+  }
+  return s.finish()
+}
+
+// ------------------------------------------------------------------ viewers
+// Bind pose: standing, arms down, facing -Z. The fraction of a bone number
+// blends towards the next bone, so elbows, knees and wrists bend smoothly.
+const CHEST=0,HEAD=1,ARM=[2,5],LEG=[8,11],BONES=14
+const hipAt=.93,kneeAt=.505,ankleAt=.085,shoulderAt=1.405,elbowAt=1.13,wristAt=.885,hipX=.086,armX=.192
+function joint(parent,x,y,z,angle=0,lean=0) {
+  const ca=cos(angle),sa=sin(angle)
+  return (u,v,w)=>parent(x+u+lean*v,y+v*ca-w*sa,z+w*ca+v*sa)
+}
+function viewerModel(coarse) {
+  const s=sculptor(coarse)
+  const piece=(frame,profile,color,n=10,power=1,kind=SHIRT,bone=CHEST)=>s.loft(profile,color,{n,power,place:frame,kind,bone})
+  const patch=(frame,color,a,b,c,d,kind=TRIM,bone=HEAD)=>s.quad(frame(...a),frame(...b),frame(...c),frame(...d),color,kind,0,bone)
+  const body=(x,y,z)=>[x,y,z], white=0xffffff
+  // T-shirt with natural waist and shoulder line, neck rib and hem.
+  piece(body,[[.875,.168,.118],[.885,.172,.122],[.95,.166,.116],[1.03,.160,.111],[1.12,.168,.114],[1.22,.182,.121,-.004],
+    [1.31,.196,.120,-.006],[1.365,.200,.104],[1.40,.186,.090],[1.428,.150,.080],[1.452,.104,.076],[1.464,.074,.072]],white,20,.78)
+  piece(body,[[.868,.166,.117],[.876,.1735,.1235],[.892,.1735,.1235]],0xb8b8b8,20,.78)
+  piece(body,[[1.440,.104,.074],[1.462,.080,.073,-.002],[1.472,.070,.067,-.003],[1.455,.060,.060]],0xb0b0b0,14)
+  piece(body,[[.80,.06,.06],[.835,.125,.095],[.90,.158,.112],[.98,.152,.108]],white,14,.8,DENIM)
+  piece(body,[[1.43,.060,.060],[1.49,.053,.054,-.004],[1.56,.052,.056,-.012]],0xe6dcd6,12,1,SKIN,.4)
+  // Head, scaled to a natural seven and a half heads of height.
+  const head=(x,y,z)=>[x*.9,1.49+(y-.045)*.9,z*.9-.022], skin=white, shade=0xdfc4b8
+  const hp=(frame,profile,color,n,power=1,kind=SKIN)=>piece(frame,profile,color,n,power,kind,HEAD)
+  hp(head,[[.067,0,0,-.068],[.074,.036,.046,-.064],[.094,.065,.073,-.037],
+    [.125,.086,.096,-.017],[.151,.097,.107,-.009],[.179,.097,.108,-.004],
+    [.203,.099,.112,-.005],[.249,.097,.108],[.29,.06,.083],[.31,0,0]],skin,20,.86)
+  hp(head,[[.133,0,0,-.119],[.139,.016,.011,-.117],[.147,.0115,.018,-.12],
+    [.16,.0085,.012,-.115],[.192,.007,.006,-.111]],0xf6ddd3,8)
+  for(const side of sides) {
+    const f=(x,y,z)=>head(x*side,y,z)
+    hp(joint(f,.099,.153,.001,0,.1),[[-.031,0,0],[-.02,.013,.014],[.012,.018,.022],[.03,.009,.015],[.032,0,0]],shade,8)
+    patch(f,0xf4ece4,[.019,.175,-.1135],[.038,.168,-.1115],[.061,.178,-.0985],[.038,.183,-.1115])
+    const eye=joint(f,.038,.176,-.111)
+    hp(eye,[[-.008,0,0],[-.005,.007,.004],[.003,.008,.005],[.008,.005,.003]],0x2b1c1e,8,1,TRIM)
+    patch(eye,0xffffff,[-.004,.002,-.006],[0,.002,-.006],[0,.006,-.006],[-.004,.006,-.006])
+    patch(f,0x3a2526,[.018,.174,-.1145],[.038,.181,-.1165],[.041,.186,-.1145],[.029,.183,-.1145])
+    patch(f,0x3a2526,[.038,.181,-.1165],[.061,.176,-.0995],[.066,.18,-.0975],[.041,.186,-.1145])
+    patch(f,white,[.016,.195,-.1185],[.047,.2,-.1125],[.051,.21,-.1095],[.019,.205,-.1185],HAIR)
+    patch(f,white,[.047,.2,-.1125],[.074,.196,-.0895],[.065,.204,-.0985],[.051,.21,-.1095],HAIR)
+    patch(f,0xb56a60,[0,.103,-.1165],[.019,.106,-.1115],[.03,.113,-.1105],[0,.112,-.1185])
+    patch(f,0x7c4240,[0,.109,-.1195],[.022,.11,-.1145],[.032,.115,-.1095],[0,.113,-.1195])
+    hp(joint(head,side*.092,.2,-.041,0,-side*.08),[[-.042,.006,.008],[-.012,.013,.025],[.052,.016,.044],[.085,0,0]],0xd8d8d8,8,1,HAIR)
+  }
+  hp(head,[[.099,.052,.038,.048],[.124,.08,.053,.046],[.169,.102,.086,.032],[.213,.113,.11,.01],[.247,.115,.13,-.003],
+    [.29,.099,.109],[.323,.063,.076],[.337,0,0]],0xe8e8e8,18,.87,HAIR)
+  hp(joint(head,.008,.28,-.057,0,.48),[[-.047,0,0,-.048],[-.026,.084,.063,-.021],
+    [.008,.11,.083],[.046,.092,.067,.009],[.065,.051,.047,.016],[.072,0,0,.028]],white,14,.86,HAIR)
+  for(let i=0;i<4;i++)hp(joint(head,-.082+.036*i,.27,-.125+.005*abs(i-2),0,.64),
+    [[-.054+.009*i,0,0],[-.012,.028,.021],[.023,.034,.028,.008],[.051,.024,.019,.043],[.069,0,0,.078]],i%2?white:0xf2f2f2,8,1,HAIR)
+  sides.forEach((side,k)=>{
+    const a=ARM[k],l=LEG[k]
+    const arm=(x,y,z)=>[side*armX+x,y,z]
+    piece(arm,[[1.30,.047,.050,0,a],[1.20,.044,.046,0,a],[1.165,.041,.043,0,a+.12],[1.13,.040,.042,.002,a+.5],[1.095,.041,.043,0,a+.88],
+      [1.05,.041,.044,0,a+1],[.97,.034,.037,0,a+1],[.90,.026,.030,0,a+1],[.87,.024,.030,0,a+1.6]],white,12,1,SKIN)
+    piece(arm,[[1.205,.058,.064],[1.212,.060,.067],[1.29,.056,.066],[1.35,.050,.062],[1.385,.040,.052],[1.408,.022,.034],[1.414,0,0]],white,14,.92,SHIRT,a)
+    piece(arm,[[1.205,.0600,.0670],[1.222,.0608,.0680]],0x9c2730,14,.92,TRIM,a)
+    // Relaxed mitten hand with separate fingers at close range.
+    piece(arm,[[.80,.013,.034,-.002],[.825,.016,.040,-.002],[.86,.017,.037,0],[.885,.022,.029,0]],white,8,.8,SKIN,a+2)
+    for(let i=0;i<4&&!coarse;i++)piece(joint(arm,-side*.004,.812,-.028+.0185*i,.10,side*.10),
+      [[-.074+.007*abs(1.4-i),0,0],[-.066+.007*abs(1.4-i),.0075,.0075],[-.03,.0085,.0088],[.004,.0095,.0095]],white,6,1,SKIN,a+2)
+    if(!coarse)piece(joint(arm,-side*.010,.852,-.034,.42),[[-.058,0,0],[-.05,.008,.009],[-.02,.010,.011],[.012,.012,.012]],white,6,1,SKIN,a+2)
+    if(side<0){
+      piece(arm,[[.897,.030,.034],[.921,.031,.036]],0x16171c,12,1,TRIM,a+1)
+      piece(joint(arm,-.032,.909,0),[[-.02,.006,.019],[.02,.006,.019]],0x7d828e,8,.5,TRIM,a+1)
+    }
+    const leg=(x,y,z)=>[side*hipX+x,y,z]
+    piece(leg,[[.985,.050,.060,.004,l],[.95,.078,.092,.004,l],[.87,.084,.098,.003,l],[.74,.076,.086,0,l],[.60,.063,.069,0,l],[.545,.060,.065,-.002,l+.15],
+      [.505,.059,.064,-.003,l+.5],[.465,.057,.063,0,l+.85],[.38,.058,.068,.008,l+1],[.25,.052,.060,.006,l+1],[.13,.049,.056,.002,l+1],[.085,.052,.062,-.002,l+1]],white,14,.9,DENIM)
+    piece(leg,[[.082,.050,.060,-.002],[.080,.054,.064,-.002],[.100,.053,.062,-.001]],0xbcbcbc,14,.9,DENIM,l+1)
+    const shoe=(x,y,z)=>[side*hipX+x,y,z], f=l+2
+    piece(shoe,[[0,0,0,-.05],[0,.046,.128,-.05],[.012,.050,.133,-.05],[.030,.050,.133,-.05]],0xe6e2dc,14,.7,TRIM,f)
+    piece(shoe,[[.030,.049,.131,-.05],[.052,.048,.124,-.045],[.078,.047,.092,-.018],[.115,.044,.062,.006],[.12,0,0,.006]],0x1d212b,14,.7,TRIM,f)
+    if(!coarse){
+      piece(shoe,[[.031,.0505,.070,-.115],[.052,.049,.062,-.112],[.068,.034,.046,-.100],[.070,0,0,-.095]],0x363b4a,12,.8,TRIM,f)
+      for(let i=0;i<3;i++)patch(shoe,0xe9e5df,[-.026,.073+.011*i,-.092+.018*i],[.026,.073+.011*i,-.092+.018*i],[.025,.078+.011*i,-.084+.018*i],[-.025,.078+.011*i,-.084+.018*i],TRIM,f)
+    }
+  })
+  return s.finish()
+}
+
+// Rigid transforms as three rows of four, composed parent first.
+const compose=(a,b)=>{
+  const m=new Array(12)
+  for(let r=0;r<3;r++){
+    const [x,y,z,w]=[a[4*r],a[4*r+1],a[4*r+2],a[4*r+3]]
+    for(let c=0;c<4;c++)m[4*r+c]=x*b[c]+y*b[4+c]+z*b[8+c]+(c===3?w:0)
+  }
+  return m
+}
+// Rotate about a bind pose pivot: pitch swings limbs forward, roll outward, yaw twists.
+function hinge(parent,x,y,z,pitch=0,roll=0,yaw=0,dx=0,dy=0,dz=0) {
+  const cp=cos(pitch),sp=sin(pitch),cr=cos(roll),sr=sin(roll),cy=cos(yaw),sy=sin(yaw)
+  const r=[cy*cr-sy*sp*sr,-cy*sr-sy*sp*cr,-sy*cp, cp*sr,cp*cr,-sp, sy*cr+cy*sp*sr,-sy*sr+cy*sp*cr,cy*cp]
+  const m=[]
+  ;[x+dx,y+dy,z+dz].forEach((t,i)=>m.push(r[3*i],r[3*i+1],r[3*i+2],t-r[3*i]*x-r[3*i+1]*y-r[3*i+2]*z))
+  return parent?compose(parent,m):m
+}
+// Two-link leg. Returns hip and knee angles that place the ankle exactly.
+function bendLeg(dy,dz) {
+  const a=hipAt-kneeAt,b=kneeAt-ankleAt,d=clamp(hypot(dy,dz),.22,(a+b)*.9995)
+  const hip=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1)),knee=Math.acos(clamp((a*a+b*b-d*d)/(2*a*b),-1,1))
+  return [Math.atan2(-dz,-dy)+hip,knee-PI]
+}
+const strideRate=4.19, reachStep=PI/strideRate/2
+function poseViewer(p,out=new Float32Array(BONES*12)) {
+  const t=ease(clamp(p.sit??(p.seat?1:0),0,1)),g=p.gait*(1-t),phase=p.step
+  const c=cos(p.facing),s=sin(p.facing),base=footing(p.z)
+  const floorY=mix(base,ground(p.x,p.z),t)
+  // Hips dip as the feet part and settle into the cushion when seated.
+  const dip=g*(.022+.018*cos(2*phase)),hipY=mix(hipAt-.012-dip,.635,t)
+  const lean=mix(.05*g,-.15,t),sway=.014*g*sin(phase)
+  const root=[c,0,-s,p.x+s*0, 0,1,0,floorY, s,0,c,p.z+.17*t]
+  const chest=hinge(root,0,hipAt,0,-lean,0,.07*g*sin(phase),sway,hipY-hipAt,0)
+  const bones=new Array(BONES)
+  bones[CHEST]=chest
+  bones[HEAD]=hinge(chest,0,1.50,-.01,lean*.9+.03*t,0,-.06*g*sin(phase))
+  sides.forEach((side,k)=>{
+    const swing=-side*sin(phase)*g, a=ARM[k], l=LEG[k]
+    const upper=hinge(chest,side*armX,shoulderAt,0,mix(.04+.44*swing,.08,t),side*mix(.07,.29,t))
+    const fore=hinge(upper,side*armX,elbowAt,0,mix(.20+.26*g+.20*max(0,swing)*g,1.17,t),side*mix(-.03,-.58,t))
+    bones[a]=upper;bones[a+1]=fore;bones[a+2]=hinge(fore,side*armX,wristAt,0,mix(.08,-.12,t),side*mix(-.05,.05,t))
+    // The support foot stays planted on the real step; the other swings through.
+    const cycle=((phase/(2*PI)+(side>0?.5:0))%1+1)%1
+    let z=0,lift=0,h=ground(p.x,p.z)-floorY
+    if(g>0){
+      const step=reachStep*g, level=d=>ground(p.x+s*d,p.z-c*d)-floorY
+      if(cycle<.5){z=mix(-step,step,cycle*2);h=level(-z)}
+      else{
+        const q=cycle*2-1,from=level(-step),to=level(step),e=ease(q)
+        z=mix(step,-step,e);h=mix(from,to,e);lift=sin(PI*q)*(.085*g+.5*abs(to-from))
+      }
+      h=mix(ground(p.x,p.z)-floorY,h,g)
+    }
+    z=mix(z,-.50,t);h=mix(h,0,t)
+    const toe=g*(cycle>=.5?.45*sin(PI*(cycle*2-1))*(cycle<.75?-1:.5):0)
+    const [hip,knee]=bendLeg(h+lift+ankleAt-hipY,z)
+    const thigh=hinge(root,side*hipX,hipAt,0,hip,side*.05*t,0,sway,hipY-hipAt,0)
+    const shin=hinge(thigh,side*hipX,kneeAt,0,knee,-side*.03*t)
+    bones[l]=thigh;bones[l+1]=shin;bones[l+2]=hinge(shin,side*hipX,ankleAt,0,-hip-knee+toe)
+  })
+  bones.forEach((m,i)=>out.set(m,12*i))
+  return out
+}
+// Skin, hair, shirt, trousers. Friends get a stable look from their id.
+const looks=[[0xf4b292,0x35262a,0x2a2d38,0x3a4560],[0xd99a74,0x1d1719,0x47201f,0x2a2c33],[0xf0bfa0,0x5a3a26,0x23402f,0x454b57],
+  [0xb77953,0x171214,0x26344f,0x30333c],[0xeab08e,0x6b4a2f,0x3b2a49,0x2c3a55],[0xc98a63,0x241a1a,0x4a4a50,0x23262e]]
+function lookOf(p) {
+  if(!p.remote)return looks[0]
+  let h=0
+  for(const c of String(p.id))h=(Math.imul(h,31)+c.charCodeAt(0))>>>0
+  return looks[1+h%(looks.length-1)]
+}
+
+// One tiny, shared print sheet: the app's Marvel wordmark, exit sign and row letters.
+function printSheet() {
   const tile=document.createElement('canvas')
-  tile.width=shirtPrintWidth;tile.height=shirtPrintHeight
+  tile.width=512;tile.height=256
   const ctx=tile.getContext('2d')
+  ctx.save();ctx.scale(2,2)
   ctx.fillStyle='#ed1d24';ctx.fillRect(0,8,123,48)
   ctx.save();ctx.translate(0,8);ctx.scale(123/1000,48/402.473)
   ctx.translate(215.19,86.608);ctx.fillStyle='#fff'
@@ -392,512 +508,410 @@ function shirtPrint(){
   ctx.fillStyle='#f5f5f5';ctx.fillRect(128,8,128,2);ctx.fillRect(128,54,128,2)
   ctx.font='700 48px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
   ctx.fillText('STUDIOS',192,33,122)
+  ctx.restore()
+  ctx.fillStyle='#0c3b22';ctx.fillRect(0,192,256,64)
+  ctx.fillStyle='#dffbe9';ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.font='700 40px Arial, sans-serif';ctx.fillText('LỐI RA  ➜',128,225,236)
+  ctx.fillStyle='#17130f';ctx.fillRect(256,192,256,64);ctx.fillStyle='#ffdca6';ctx.font='700 46px Arial, sans-serif'
+  rows.forEach((_,i)=>ctx.fillText('ABCDEF'[i],256+(i+.5)*512/12,226))
   return tile
 }
-const torsoTop=p=>p.z*slope+1.44+(p.seat?-.29:-.064*p.gait*sin(p.step)**2)
-// Standing and seated viewers share one articulated figure. All coordinates
-// below are in metres in the actor's frame, with the face towards -Z.
-function joint(parent,x,y,z,angle=0,lean=0) {
-  const ca=cos(angle),sa=sin(angle)
-  return (u,v,w)=>parent(x+u+lean*v,y+v*ca-w*sa,z+w*ca+v*sa)
-}
-function tailor(form,quad) {
-  const piece=(frame,profile,color,n=10,power=1,mat=1)=>
-    form(0,0,0,profile,color,power,n,frame,mat,true)
-  function patch(frame,color,a,b,c,d,light=1) {
-    quad(frame(...a),frame(...b),frame(...c),frame(...d),color,light,1)
-  }
-  return {piece,patch}
-}
 
-// Build the face, hair and T-shirt once. All viewers use the same rigid
-// geometry; their jointed arms and legs are posed separately below.
-let viewerBust
-function buildViewerBust() {
-  const {finish,form,quad}=mesh()
-  const {piece,patch}=tailor(form,quad)
-  const chest=(x,y,z)=>[x,y,z]
-  const skin=0xf4b292, shade=0xd68b71, hair=0x302327
-  const shirt=0x262932, rib=0x191a21
-  // Crew neck, dropped shoulder seam, soft folds and twin-stitched hem.
-  piece(chest,[[-.546,.199,.149],[-.493,.198,.15],[-.46,.186,.14],
-    [-.422,.188,.137],[-.345,.175,.126],[-.225,.199,.136,-.003],
-    [-.128,.216,.145,-.009],[-.063,.232,.125],[-.017,.187,.098],
-    [.022,.083,.079],[.022,0,0]],shirt,12,.70,7)
-  piece(chest,[[-.555,.2,.151],[-.537,.201,.151]],rib,12,.70)
-  piece(chest,[[-.004,.084,.078],[.04,.063,.062],[.141,.068,.066,-.014]],shade,12)
-  piece(chest,[[.009,.112,.095],[.025,.098,.085],[.031,.076,.07],[.016,.065,.065]],rib,12)
-  const head=joint(chest,0,0,-.02)
-  // The chin, cheekbones, brow and temples have separate cross sections.
-  piece(head,[[.067,0,0,-.068],[.074,.036,.046,-.064],[.094,.065,.073,-.037],
-    [.125,.086,.096,-.017],[.151,.097,.107,-.009],[.179,.097,.108,-.004],
-    [.203,.099,.112,-.005],[.249,.097,.108],[.29,.06,.083],[.31,0,0]],skin,16,.84)
-  piece(head,[[.133,0,0,-.119],[.139,.017,.011,-.117],[.147,.012,.018,-.12],
-    [.16,.009,.012,-.115],[.192,.007,.006,-.111]],0xf2a989,8)
-  for(const side of sides) {
-    const f=(x,y,z)=>head(x*side,y,z)
-    piece(joint(f,.099,.153,.001,0,.1),[[-.031,0,0],[-.02,.013,.014],
-      [.012,.018,.022],[.03,.009,.015],[.032,0,0]],skin,6)
-    piece(joint(f,.109,.156,-.011),[[-.016,0,0],[0,.007,.011],[.016,0,0]],shade,6)
-    // Almond-shaped eyelids, recessed warm irises and a single catchlight.
-    patch(f,0xfff2e3,[.019,.175,-.113],[.038,.168,-.111],[.061,.178,-.098],[.038,.183,-.111])
-    const eye=joint(f,.038,.176,-.111)
-    piece(eye,[[-.008,0,0],[-.005,.007,.004],[.003,.008,.005],[.008,.005,.003]],0x362327,8)
-    patch(eye,0xfff7e7,[-.004,.002,-.006],[0,.002,-.006],[0,.006,-.006],[-.004,.006,-.006])
-    patch(f,0x452829,[.018,.174,-.114],[.038,.181,-.116],[.041,.186,-.114],[.029,.183,-.114])
-    patch(f,0x452829,[.038,.181,-.116],[.061,.176,-.099],[.066,.18,-.097],[.041,.186,-.114])
-    patch(f,hair,[.016,.195,-.118],[.047,.2,-.112],[.051,.21,-.109],[.019,.205,-.118])
-    patch(f,hair,[.047,.2,-.112],[.074,.196,-.089],[.065,.204,-.098],[.051,.21,-.109])
-    patch(f,0xcd7969,[0,.103,-.116],[.019,.106,-.111],[.03,.113,-.11],[0,.112,-.118])
-    patch(f,0x863e3c,[0,.109,-.119],[.022,.11,-.114],[.032,.115,-.109],[0,.113,-.119])
-  }
-  // Tapered nape and an asymmetric sweep. The fringe is modelled in relief.
-  piece(head,[[.099,.052,.038,.048],[.124,.08,.053,.046],
-    [.169,.102,.086,.032],[.213,.113,.11,.01],[.247,.115,.13,-.003],
-    [.29,.099,.109],[.323,.063,.076],[.337,0,0]],0x35262a,16,.87)
-  for(const side of sides){
-    piece(joint(head,side*.092,.2,-.041,0,-side*.08),[[-.042,.006,.008],
-      [-.012,.013,.025],[.052,.016,.044],[.085,0,0]],hair,8)
-  }
-  piece(joint(head,.008,.28,-.057,0,.48),[[-.047,0,0,-.048],[-.026,.084,.063,-.021],
-    [.008,.11,.083],[.046,.092,.067,.009],[.065,.051,.047,.016],[.072,0,0,.028]],0x392728,12,.86)
-  for(let i=0;i<4;i++){
-    piece(joint(head,-.082+.036*i,.27,-.125+.005*abs(i-2),0,.64),
-      [[-.054+.009*i,0,0],[-.012,.028,.021],[.023,.034,.028,.008],
-       [.051,.024,.019,.043],[.069,0,0,.078]],i%2?0x412d2a:0x49312c,6)
-  }
-  return finish().slice()
-}
-
-function cinemaViewer(p,storage) {
-  const {finish,form,quad,appendRigid}=mesh(storage)
-  const c=cos(p.facing),s=sin(p.facing),floor=p.z*slope
-  const top=torsoTop(p)-floor, hip=top-.51
-  const gait=p.seat?0:p.gait, sway=.019*gait*cos(p.step)
-  const skin=0xf4b292, shirt=0x262932, rib=0x191a21, denim=0x394152
-  const accent=p.remote?0x6387ac:0xc33139
-  const root=(x,y,z)=>[p.x+c*x-s*z,floor+y,p.z+s*x+c*z]
-  const {piece,patch}=tailor(form,quad)
-  const chest=joint(root,sway,top,0)
-  if(!viewerBust)viewerBust=buildViewerBust()
-  appendRigid(viewerBust,p.x+c*sway,floor+top,p.z+s*sway,c,s)
-  if(!p.seat)piece(chest,[[-.626,.043,.044],[-.603,.098,.065],[-.541,.161,.098]],denim,8,.8,5)
-  for(const side of sides){
-    const stride=side*.315*sin(p.step)*gait
-    // Swing from the shoulder, then bend the elbow independently. A seated
-    // viewer rests both forearms forward instead of dropping them through the chair.
-    const swing=p.seat ? .02:-.105-1.22*stride
-    const elbow=p.seat?1.19:.18-stride*1.48
-    const upper=joint(chest,side*.202,-.074,0,swing,-side*.15)
-    piece(upper,[[-.301,.048,.049],[-.268,.049,.05],[-.207,.06,.066],
-      [-.118,.062,.064]],skin,8)
-    piece(upper,[[-.165,.073,.081],[-.105,.078,.086],[-.032,.078,.086],
-      [.017,.068,.08],[.049,.047,.06],[.061,0,0]],shirt,8,.9,5)
-    piece(upper,[[-.168,.074,.082],[-.155,.075,.083]],rib,8,.9)
-    piece(upper,[[-.153,.075,.083],[-.147,.076,.084]],accent,8,.9)
-    const fore=joint(chest,side*.246,-.074-.292*cos(swing),-.292*sin(swing),elbow,side*(p.seat ? .205:.05))
-    piece(fore,[[-.275,.03,.034],[-.216,.033,.038],[-.134,.043,.048],
-      [-.078,.053,.056],[-.025,.052,.051],[.006,.049,.05],[.018,.046,.047]],skin,8)
-    if(side<0){
-      piece(fore,[[-.245,.037,.044],[-.208,.039,.046]],rib,8,.82)
-      piece(joint(fore,-.036,-.227,0),[[-.023,.007,.022],[.023,.007,.022]],0x808594,8,.48)
-      piece(joint(fore,-.039,-.227,0),[[-.019,.007,.018],[.019,.007,.018]],0x182332,8,.48)
+// Tiling material detail, synthesised once: carpet pile, woven cloth, leather
+// pebble and soft fibre noise in the four channels of one mipmapped texture.
+function grainSheet(size=256) {
+  const data=new Uint8Array(size*size*4)
+  let seed=7
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const lattice=n=>{const v=Float32Array.from({length:n*n},random);return (x,y)=>{
+    const fx=x*n/size,fy=y*n/size,ix=floor(fx),iy=floor(fy),u=ease(fx-ix),v2=ease(fy-iy),at=(a,b)=>v[(b%n)*n+a%n]
+    return mix(mix(at(ix,iy),at(ix+1,iy),u),mix(at(ix,iy+1),at(ix+1,iy+1),u),v2)}}
+  const n8=lattice(8),n24=lattice(24),n64=lattice(64),n128=lattice(128),long=lattice(32)
+  const cells=22,points=Array.from({length:cells*cells},()=>[random(),random()])
+  for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i+=4){
+    const loop=.5+.5*sin(x*2*PI*32/size+3*n24(x,y))*sin(y*2*PI*32/size+3*n24(y,x))
+    data[i]=255*clamp(.16+.34*loop+.30*n128(x,y)+.22*n24(x,y),0,1)
+    const warp=.5+.5*cos(2*PI*x*32/size),weft=.5+.5*cos(2*PI*y*32/size),over=(floor(x*32/size)+floor(y*32/size))%2
+    data[i+1]=255*clamp(.22+.44*(over?warp:weft)+.32*n64(x,y),0,1)
+    // Distance to the nearest cell borders gives a natural pebbled hide.
+    const px=x*cells/size,py=y*cells/size
+    let a=9,b=9
+    for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
+      const cx=floor(px)+u,cy=floor(py)+v,q=points[((cy+cells)%cells)*cells+(cx+cells)%cells]
+      const d=hypot(cx+q[0]-px,cy+q[1]-py)
+      if(d<a){b=a;a=d}else if(d<b)b=d
     }
-    const hand=joint(fore,0,-.257,0,-.08,side*.09)
-    piece(hand,[[-.114,.018,.036],[-.084,.029,.045],[-.042,.032,.046],[0,.03,.034]],skin,6,.78)
-    for(let i=0;i<4;i++){
-      const tip=-.153+.009*abs(1-i)
-      piece(joint(hand,-side*.004,0,-.03+.02*i,0,side*.08),
-        [[tip,0,0],[tip+.009,.013,.009],[-.107,.017,.011],[-.098,.019,.011]],skin,5)
+    data[i+2]=255*clamp(.18+1.5*min(.42,b-a)+.12*n128(x,y),0,1)
+    data[i+3]=255*clamp(.45*n8(x,y)+.35*n24(x,y)+.2*long(x*7%size,y),0,1)
+  }
+  return data
+}
+
+let models
+export function buildHall() {
+  return models??={room:roomModel(),seat:[seatModel(false),seatModel(true)],viewer:[viewerModel(false),viewerModel(true)],signs:signModel(),seats,atlas,kinds:{LAMP,ACCENT,STEP},screen:screenSize()}
+}
+const seatTile=s=>s.row*atlas.columns+floor((abs(s.x)-1.05)/.9)
+
+// The atlas ships as four greyscale panels in one WebP, two by two.
+export async function loadLight(url,timeout=6000) {
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),timeout)
+  try{
+    const reply=await fetch(url,{signal:stop.signal})
+    if(!reply.ok)return null
+    const picture=await createImageBitmap(await reply.blob()),n=atlas.size
+    if(picture.width!==2*n||picture.height!==2*n)return null
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=n
+    const ctx=canvas.getContext('2d',{willReadFrequently:true}),data=new Uint8Array(n*n*4)
+    for(let c=0;c<4;c++){
+      ctx.drawImage(picture,-(c%2)*n,-(c>>1)*n)
+      const pixels=ctx.getImageData(0,0,n,n).data
+      for(let i=0;i<pixels.length;i+=4)data[i+c]=pixels[i+1]
     }
-    piece(joint(hand,-side*.02,-.048,-.043,.22),[[-.05,0,0],[-.035,.012,.014],[0,.016,.017],[.023,0,0]],skin,5)
+    picture.close()
+    return data
+  }catch{return null}finally{clearTimeout(timer)}
+}
+// Without the baked atlas the hall stays usable under even, neutral light.
+const flatLight=()=>new Uint8Array(atlas.size*atlas.size*4).fill(118)
 
-    // Solve a two-link leg against the sloping aisle. Keep the soles on
-    // the carpet in the support phase and lift only the returning foot.
-    const x=side*.099, z=p.seat?-.47:-stride
-    const lift=.125*gait*max(0,side*cos(p.step))
-    const ankle=p.seat ? .131:.108+slope*(s*x+c*z)+lift
-    const reach=hip-ankle
-    const bend=Math.acos(clamp(hypot(z,reach)/.832,0,1))
-    const thigh=p.seat?1.35:Math.atan2(-z,reach)+bend
-    const shin=p.seat ? .115:thigh-2*bend
-    const leg=joint(root,x+sway,hip,0,thigh,sway/.416)
-    piece(leg,[[-.461,0,0],[-.435,.069,.073],[-.381,.07,.073],
-      [-.29,.074,.081],[-.185,.082,.094],[-.076,.088,.105,.003],
-      [.026,.085,.093,.005],[.06,0,0]],denim,8,.85,5)
-    const calf=joint(root,x,hip-.416*cos(thigh),-.416*sin(thigh),shin)
-    piece(calf,[[-.393,.054,.059],[-.33,.058,.062,.006],
-      [-.307,.053,.061],[-.17,.068,.075,.011],[-.107,.069,.071,.007],
-      [-.048,.065,.067],[.003,.067,.073],[.029,.058,.063],[.048,0,0]],0x353d4c,8,.88,5)
-    piece(calf,[[-.412,.054,.057],[-.379,.056,.061]],0x252a37,8,.9)
-    const shoe=(u,v,w)=>root(x+u,ankle+v+(p.seat?0:slope*(s*u+c*w)),z+w)
-    piece(shoe,[[-.106,0,0,-.05],[-.106,.063,.136,-.05],[-.094,.067,.139,-.05],
-      [-.068,.068,.14,-.05]],0xeee8df,12,.64)
-    piece(shoe,[[-.069,.067,.138,-.049],[-.046,.065,.136,-.049],
-      [-.025,.064,.106,-.026],[.019,.059,.073,.005],[.024,0,0]],0x212632,12,.64)
-    piece(shoe,[[-.068,.069,.078,-.114],[-.045,.069,.076,-.115],[-.026,.052,.063,-.109],[-.025,0,0,-.095]],0x393e4e,12,.78)
-    piece(shoe,[[-.037,.044,.013,.074],[-.009,.035,.01,.079]],accent,8,.76)
-    for(let i=0;i<3;i++){
-      const d=.011*i
-      patch(shoe,0xe9e5df,[-.033,-.012+d,-.122+d*1.6],[.033,-.012+d,-.122+d*1.6],
-        [.032,-.007+d,-.114+d*1.6],[-.032,-.007+d,-.114+d*1.6])
+// Light reaching a viewer's body, read from the floor or worked out for the screen.
+function probeAt(light,floors,chart,x,z) {
+  const u=min(abs(x),shell-.05),f=floors.findLast(f=>u>=f.x0-1e-6&&u<=f.x1&&z>=f.z0-1e-6&&z<=f.z1)||floors[0]
+  const s=clamp((u-f.x0)/(f.x1-f.x0),0,1),t=clamp((f.z1-z)/(f.z1-f.z0),0,1),n=atlas.size
+  const px=floor(mix(chart[2*f.i],chart[2*(f.i+1)],s)*n),py=floor(mix(chart[2*f.i+1],chart[2*(f.i+3)+1],t)*n)
+  const read=c=>(light[(py*n+px)*4+c]/255)**2
+  return [max(.16,read(0)),max(.10,read(1)),min(1,3.2/(1+.045*z*z)),.35*read(3)+.05]
+}
+
+// ------------------------------------------------------------------ renderer
+// gloss, grain contrast, bump depth (mm) and grain channel per surface kind.
+const finishes=[[0,0,0,0],[.18,.10,.1,3],[0,.62,2.2,0],[0,.30,.7,1],[.36,.22,.5,2],[.8,.05,0,3],[.38,.42,.12,3],[.10,.28,.35,1],
+  [0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[.10,.05,0,3],[.10,.34,.25,3],[.02,.16,.25,1],[.02,.34,.3,1],[.25,.06,0,3]]
+const vertexSource=`
+  precision highp float;
+  attribute vec3 point;
+  attribute vec4 color, normal, place;
+  attribute vec2 chart;
+  uniform vec3 eye, right, up, forward;
+  uniform vec2 scale, lens;
+  uniform vec4 finishes[17], bones[42], tiles;
+  uniform vec3 tint[4];
+  uniform float actor;
+  varying vec3 world, facing, texel;
+  varying vec4 paint, finish;
+  varying vec2 uv;
+  void main(){
+    vec3 p=point, n=normal.xyz, base=color.rgb;
+    float kind=floor(color.a*255.+.5);
+    texel=point;uv=chart;
+    if(actor>.5){
+      float bone=normal.w*127./8., first=floor(bone+.03), blend=bone-first;
+      int k=int(first)*3;
+      vec4 a=bones[k],b=bones[k+1],c=bones[k+2],h=vec4(p,1.);
+      if(blend>.06){a=mix(a,bones[k+3],blend);b=mix(b,bones[k+4],blend);c=mix(c,bones[k+5],blend);}
+      n=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n));
+      p=vec3(dot(a,h),dot(b,h),dot(c,h));
+      if(kind<15.5)base*=tint[int(kind)-12];
+    }else{
+      float side=sign(place.w), tile=abs(place.w)-2.;
+      p+=place.xyz;p.x*=side;n.x*=side;texel=p;
+      if(tile>-.5)uv+=tiles.xy+tiles.z*vec2(mod(tile,tiles.w),floor(tile/tiles.w+.01));
     }
+    vec3 d=p-eye;
+    float depth=dot(d,forward);
+    gl_Position=vec4(scale*vec2(dot(d,right),dot(d,up))+lens*depth,depth*1.003-.10,depth);
+    world=p;facing=n;paint=vec4(base,kind);finish=finishes[int(kind)];
+  }`
+const fragmentSource=derivatives=>`${derivatives?'#extension GL_OES_standard_derivatives : enable':''}
+  precision highp float;
+  varying vec3 world, facing, texel;
+  varying vec4 paint, finish;
+  varying vec2 uv;
+  uniform vec3 eye;
+  uniform mat4 lamps;
+  uniform vec4 glow, probe, blobs[4];
+  uniform float actor;
+  uniform sampler2D light, grain, prints;
+  // Filmic curve, display encoding and a half-step of noise against dark banding.
+  void show(vec3 c){
+    c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);
+    float noise=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    gl_FragColor=vec4(pow(c,vec3(.4545))+(noise-.5)/255.,1.);
   }
-  return finish()
-}
+  void main(){
+    float kind=paint.a;
+    if(kind<.5){gl_FragColor=vec4(0.);return;}
+    vec3 base=paint.rgb*paint.rgb;
+    if(kind>7.5&&kind<11.5){
+      if(kind>10.5){
+        vec3 ink=texture2D(prints,uv).rgb;
+        show(ink*ink*(uv.x<.5?glow.w:.10+.5*glow.y));
+      }else show(base*(kind<8.5?glow.x:kind<9.5?glow.y:glow.z));
+      return;
+    }
+    vec3 n=normalize(facing), view=eye-world;
+    float range=length(view);view/=range;
+    // One mipmapped fetch, planar mapped along the dominant axis.
+    vec3 a=abs(n);
+    vec2 at=a.y>.62?texel.xz:a.x>.58?texel.zy:texel.xy;
+    if(kind>5.5&&kind<6.5)at*=vec2(1.,.09);
+    vec4 cloth=texture2D(grain,at*(kind<2.5&&kind>1.5?1.9:kind<3.5?2.6:kind<4.5?2.9:3.4));
+    float h=finish.w<.5?cloth.r:finish.w<1.5?cloth.g:finish.w<2.5?cloth.b:cloth.a;
+    base*=1.+(h-.5)*finish.y*2.;
+    vec4 lit;
+    if(actor>.5){
+      lit=probe*vec4(.46+.50*n.y+.16*n.z,.55+.45*abs(n.x),max(0.,.42-.58*n.z),.6-.4*n.y);
+      if(kind>13.5&&kind<14.5){
+        vec2 logo=vec2(texel.x*sign(texel.z)/.27+.5,.5+.5*(texel.y-1.215)/.0675);
+        if(abs(texel.z)>.05&&logo.x>0.&&logo.x<1.&&logo.y>.5&&logo.y<1.){
+          vec4 mark=texture2D(prints,logo);
+          base=mix(base,mark.rgb*mark.rgb*.8,mark.a);
+        }
+      }
+    }else{
+      lit=texture2D(light,uv);lit*=lit;
+    }
+    if(kind>1.5&&kind<2.5){
+      // Broad woven pattern plus soft contact shadows under nearby viewers.
+      vec4 broad=texture2D(grain,at*.23);
+      base*=.72+.56*broad.a;
+      float shade=1.;
+      for(int i=0;i<4;i++){
+        vec3 d=world-blobs[i].xyz;
+        float q=max(0.,1.-dot(d*vec3(1.,.7,1.),d)*4.6);
+        shade*=1.-blobs[i].w*q*q;
+      }
+      lit*=shade;
+    }else if(kind>2.5&&kind<3.5&&a.y<.5){
+      // Upholstered panel joints on the acoustic walls.
+      float seam=abs(fract(world.y/1.436+.02)-.5)*1.436;
+      base*=1.-.62*(1.-smoothstep(.006,.012+range*.0011,.718-seam))*(1.-smoothstep(9.,26.,range));
+    }
+    vec3 bumped=n;
+    ${derivatives?`if(finish.z>0.&&range<9.){
+      float height=h*finish.z*.001*(1.-range/9.);
+      vec3 px=dFdx(world),py=dFdy(world),r1=cross(py,n),r2=cross(n,px);
+      float det=dot(px,r1);
+      vec3 slope=sign(det)*(dFdx(height)*r1+dFdy(height)*r2);
+      bumped=normalize(abs(det)*n-slope*1.4);
+      lit*=clamp(1.+1.5*dot(bumped-n,vec3(0.,.62,-.78)),.5,1.6);
+    }`:''}
+    vec3 color=base*(lamps*lit).rgb;
+    float facingEye=clamp(dot(bumped,view),0.,1.), rim=1.-facingEye;
+    if(finish.x>.04){
+      // Glossy reflections of the picture and lamps, found by plane intersection.
+      vec3 r=reflect(-view,bumped);
+      float rough=1.15-finish.x, fresnel=.035+.35*finish.x*finish.x+.6*rim*rim*rim*rim*rim;
+      vec3 tone=mix(vec3(1.),base*3.,step(4.5,kind)*step(kind,5.5));
+      if(r.z<-.02){
+        float t=-world.z/r.z, soft=.35+rough*rough*t*.75;
+        vec2 hit=abs(world.xy+r.xy*t-vec2(0.,5.19))-vec2(6.74,3.79);
+        color+=lamps[2].rgb*tone*fresnel*finish.x*min(1.,lit.z*5.)*(1.-smoothstep(-soft,soft,max(hit.x,hit.y)))*.62;
+      }
+      if(r.y>.05&&lamps[0].x>.001){
+        float t=(9.-world.y)/r.y, soft=.14+rough*rough*t*.46;
+        vec2 hit=world.xz+r.xz*t;
+        vec2 d=vec2(abs(abs(hit.x)-3.8)-1.6,(fract((hit.y-1.2)/2.4+.5)-.5)*2.4);
+        float q=dot(d,d)/(soft*soft);
+        color+=lamps[0].rgb*tone*fresnel*finish.x*min(1.,lit.x*3.)*.6/(1.+q*q);
+      }
+    }else color*=1.+.55*rim*rim*rim;
+    show(color);
+  }`
 
-function person(p,storage) {
-  if(p.solo)return cinemaViewer(p,storage)
-  const {finish,form}=mesh(storage)
-  const c=cos(p.facing),s=sin(p.facing), bob=p.seat ? -.28 : -.035*p.gait*abs(sin(p.step))
-  function part(x,y,z,rings,color,angle=0,material=1) {
-    const ac=cos(angle),as=sin(angle)
-    form(0,0,0,rings,color,1,10,(u,v,w)=>{
-      const a=x+u,b=z+w*ac+v*as
-      return [p.x+c*a-s*b,p.z*slope+y+v*ac-w*as,p.z+s*a+c*b]
-    },material)
-  }
-  const skin=0xc48667, jacket=p.remote?0x354e72:0xa2232a, denim=0x29262d
-  const top=1.44+bob
-  part(0,top,0,[[-.57,.18,.126],[-.49,.196,.138],[-.36,.174,.13],[-.09,.24,.145],[-.025,.214,.115],[.025,.095,.09]],jacket)
-  part(0,top,0,[[-.57,.19,.135],[-.51,.2,.144]],0x21181e)
-  part(0,top,0,[[0,.074,.074],[.13,.073,.069]],skin)
-  part(0,top,0,[[.06,.06,.07,-.05],[.14,.105,.115,-.023],[.24,.106,.119],[.29,.08,.1],[.31,0,0]],skin)
-  part(0,top,0,[[.113,.08,.06,.046],[.216,.121,.126,.01],[.28,.118,.135,-.008],[.326,.078,.1],[.344,0,0]],0x231b1a)
-  part(0,top,0,[[-.18,.12,.065,.134],[-.1,.168,.085,.12],[.034,.14,.125,.045],[.045,.09,.11,.045]],0x38161b)
-  part(0,top,0,[[-.28,.213,.144],[-.235,.22,.151]],0xf4dbb1)
-  for(const side of sides) {
-    part(.043*side,top+.174,-.124,[[-.009,0,0],[0,.014,.009],[.009,0,0]],0x291d20)
-    // Triangle wave for a planted foot, smooth return with toe clearance.
-    // Solve the two leg segments from hip to target ankle on the ramp.
-    const stride=side*Math.asin(sin(p.step))/4.45*p.gait
-    const fz=p.seat ? -.42 : -stride
-    const foot=p.seat ? .11 : .049+slope*c*fz+.135*max(0,side*cos(p.step))*p.gait
-    const hip=.916+bob
-    const reach=hip-foot-.086
-    const bend=Math.acos(clamp(hypot(stride,reach)/.844,0,1))
-    const a=p.seat ? 1.5 : Math.atan2(stride,reach)+bend
-    const knee=p.seat ? 0 : a-2*bend
-    part(side*.1,hip,0,[[-.458,.071,.07],[-.19,.092,.094],[0,.098,.102],[.04,.08,.08]],denim,a)
-    const kz=-.422*sin(a), ky=hip-.422*cos(a)
-    part(side*.1,ky,kz,[[-.43,.05,.05],[-.21,.069,.071],[0,.074,.074],[.046,.067,.066]],0x353039,knee)
-    part(side*.1,foot,fz,[[-.03,.072,.14,-.04],[.014,.075,.145,-.04],[.02,0,0]],0xc9d1de)
-    part(side*.1,foot,fz,[[.012,.072,.14,-.04],[.073,.065,.106,-.023],[.105,.052,.06]],0x182133)
-    const arm=p.seat ? .18 : -stride*1.05, elbow=p.seat ? 1.42 : arm+.23
-    part(side*.243,top-.06,0,[[-.31,.068,.068],[-.075,.081,.084],[0,.071,.073],[.055,0,0]],jacket,arm)
-    part(side*.243,top-.06,0,[[-.182,.078,.08],[-.132,.081,.084]],0xf4dbb1,arm)
-    const ey=top-.06-.29*cos(arm), ez=-.29*sin(arm)
-    part(side*.245,ey,ez,[[-.264,.051,.052],[0,.069,.07]],jacket,elbow)
-    part(side*.245,ey-.25*cos(elbow),ez-.25*sin(elbow),[[-.139,0,0],[-.11,.033,.046],[0,.043,.041]],skin,elbow)
-  }
-  return finish()
-}
-
-// Positions retain full float precision. Baked colours need only 8 bits
-// per channel; the material selector is an exact byte. A static vertex
-// therefore takes 16 bytes rather than 28, with no new texture allocations.
-function packVertices(data,target) {
-  const count=data.length/7,bytes=count*16
-  if(!target||target.byteLength<bytes)target=new Uint8Array(bytes)
-  const floats=new Float32Array(target.buffer,target.byteOffset,target.byteLength/4)
-  for(let i=0,j=0,k=0;i<count;i++,j+=7,k+=16){
-    floats[k/4]=data[j];floats[k/4+1]=data[j+1];floats[k/4+2]=data[j+2]
-    for(let c=0;c<3;c++)target[k+12+c]=Math.round(clamp(data[j+3+c],0,1)*255)
-    target[k+15]=data[j+6]
-  }
-  return target.subarray(0,bytes)
-}
-
-function renderer(gl,solo) {
-  const program=gl.createProgram()
-  function shader(type,source) {
+function renderer(gl,light) {
+  const hall=buildHall(),program=gl.createProgram()
+  const instancing=gl.getExtension('ANGLE_instanced_arrays'),derivatives=gl.getExtension('OES_standard_derivatives')
+  for(const [type,source] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource(derivatives)]]) {
     const sh=gl.createShader(type)
-    gl.shaderSource(sh,source)
-    gl.compileShader(sh)
-    gl.attachShader(program,sh)
-    gl.deleteShader(sh)
+    gl.shaderSource(sh,source);gl.compileShader(sh);gl.attachShader(program,sh);gl.deleteShader(sh)
   }
-  shader(gl.VERTEX_SHADER,`
-    attribute vec3 point;
-    attribute vec4 color;
-    uniform vec3 eye, right, up, forward;
-    uniform vec2 scale, lens;
-    varying vec4 paint;
-    varying vec3 world;
-    void main(){
-      vec3 d=point-eye;
-      float depth=dot(d,forward);
-      gl_Position=vec4(scale*vec2(dot(d,right),dot(d,up))+lens*depth,depth*1.003-.10,depth);
-      paint=vec4(color.rgb,color.a*255.);
-      world=point;
-    }`)
-  shader(gl.FRAGMENT_SHADER,`
-    precision mediump float;
-    varying vec4 paint;
-    varying vec3 world;
-    uniform vec2 walker, viewport;
-    uniform float dim, wallShift;
-    uniform sampler2D shirtTexture;
-    uniform vec4 shirtPose;
-    uniform float shirtTop;
-    // A stable, inexpensive world-space weave. No downloaded textures, large
-    // render targets, post-processing or per-frame shadow maps.
-    float grain(vec2 p){
-      vec2 q=fract(p*vec2(.1031,.11369));
-      q+=dot(q,q.yx+19.19);
-      return fract(q.x*q.y);
-    }
-    void main(){
-      if(paint.a<.5){gl_FragColor=vec4(0.);return;}
-      vec3 light=paint.rgb;
-      float y=world.y-world.z*.105;
-      float x=abs(world.x);
-      float edge=abs(x-.94);
-      float rail=abs(fract(world.z/2.3)-.5)*2.3;
-      if(wallShift>1.){
-        float mat=paint.a>6.5?5.:paint.a;
-        float distanceToEye=1./max(gl_FragCoord.w,.001);
-        float detail=1.-smoothstep(6.,22.,distanceToEye);
-        float glow=1./(1.+rail*rail*5.+pow(max(0.,abs(y-3.34)-.34),2.)*2.5);
-        float wall=smoothstep(6.9,8.65,x);
-        if(mat>1.5&&mat<2.5){
-          // Woven pile, subtle mottled colours and contact shading under seating.
-          float fleck=grain(floor(world.xz*104.));
-          float tuft=grain(floor(world.xz*19.));
-          float pattern=(.83+.29*tuft)+detail*(fleck-.5)*.38;
-          light*=pattern;
-          light+=vec3(.030,.014,.014)*detail*fleck;
-          float row=clamp(floor((world.z-5.)/1.9+.5),0.,4.);
-          vec2 gap=vec2(max(0.,abs(x-3.3)-2.15),world.z-5.-1.9*row);
-          light*=1.-.55/(1.+dot(gap,gap)*5.);
-          light*=1.-.63*exp(-length((world.xz-walker)*vec2(3.,2.3)));
-          float aisle=min(abs(x-1.03),abs(x-5.99));
-          light+=vec3(.19,.072,.027)*exp(-aisle*8.)*smoothstep(1.,2.,world.z)*(1.-smoothstep(13.4,14.,world.z));
-        }else if(mat>2.5&&mat<3.5){
-          // Long vertical pores and varying walnut strips.
-          float across=world.x+world.z;
-          float pore=grain(vec2(floor(across*90.),floor(world.y*3.)));
-          float striation=sin(across*64.+sin(world.y*1.8)*.8);
-          light*=.92+.14*pore+.07*striation*detail;
-        }else if(mat>3.5&&mat<4.5){
-          float leather=grain(floor(vec2(world.x+world.z,world.y)*96.));
-          light*=.99+(leather-.5)*.065*detail;
-          light+=vec3(.026,.018,.015)*smoothstep(.70,1.25,y);
-        }else if(mat>4.5&&mat<5.5){
-          float weave=grain(floor(vec2(world.x+world.z,world.y)*72.));
-          light*=.97+.065*weave*detail;
-        }
-        if(paint.a>6.5){
-          // Project the print in the moving avatar's local coordinates: no
-          // extra vertex attributes, mesh batches or per-frame texture uploads.
-          vec2 delta=world.xz-shirtPose.xy;
-          vec2 local=vec2(dot(delta,shirtPose.zw),dot(delta,vec2(-shirtPose.w,shirtPose.z)));
-          vec2 uv=vec2(local.x*(local.y>=0.?1.:-1.)/.323+.5,(world.y-shirtTop+.27)/.115);
-          if(abs(local.y)>.052&&uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
-            vec4 logo=texture2D(shirtTexture,uv);
-            light=mix(light,logo.rgb*.88,logo.a);
-          }
-        }
-        if(mat<5.5){
-          // Baked warm light pools, subdued reflections and soft crevice shadows.
-          light*=.85+.13*smoothstep(.12,1.2,y);
-          light+=vec3(.26,.15,.077)*wall*glow;
-          light+=vec3(.075,.038,.021)*exp(-abs(x-8.4)*1.6)*smoothstep(7.2,9.0,world.y);
-          light+=vec3(.12,.073,.045)*exp(-abs(world.z)*.32);
-          float rearGlow=exp(-abs(world.z-19.0)*2.)*exp(-abs(y-.26)*2.8);
-          light+=vec3(.12,.057,.019)*rearGlow;
-          light+=vec3(.038,.025,.021)*exp(-rail*rail*.85)*smoothstep(.1,2.3,y);
-          light*=.97-.13*smoothstep(.72,1.42,length(gl_FragCoord.xy/viewport*2.-1.));
-          light*=dim;
-        }else{
-          // Low-level illuminated paths remain visible with house lights off.
-          light*=.42+.58*dim;
-        }
-        gl_FragColor=vec4(min(light,vec3(1.)),1.);
-        return;
-      }
-      if(y<.03){
-        light+=vec3(.35,.114,.05)*exp(-edge*6.)*smoothstep(1.,2.,world.z);
-        light*=.96+.04*sin(world.x*88.)*cos(world.z*85.);
-        float row=clamp(floor((world.z-5.)/1.9+.5),0.,4.);
-        vec2 gap=vec2(max(0.,abs(x-3.3)-2.18),world.z-5.-1.9*row);
-        light*=1.-.78/(1.+dot(gap,gap)*2.7);
-        light*=1.-.72*exp(-length((world.xz-walker)*vec2(3.,2.)));
-      }
-      if(x>6.7+wallShift)light+=vec3(.65,.39,.18)*exp(-rail*3.-max(0.,abs(world.y-4.9)-.65)*1.9);
-      if(y>.03 && y<1.38)light*=.66+.34*smoothstep(.15,1.34,y);
-      light+=vec3(.12,.068,.039)*exp(-abs(world.z)*.52);
-      light+=vec3(.18,.09,.043)*exp(-abs(x-6.94-wallShift)*2.)*smoothstep(7.,9.,world.y);
-      light*=1.-.16*smoothstep(.6,1.4,length(gl_FragCoord.xy/viewport*2.-1.));
-      gl_FragColor=vec4(light*dim,1.);
-    }`)
   gl.linkProgram(program)
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) {
+    const why=gl.getProgramInfoLog(program)
     gl.deleteProgram(program)
-    throw Error('Không thể khởi tạo shader')
+    throw Error('Không thể khởi tạo shader '+(why||''))
   }
   gl.useProgram(program)
   gl.enable(gl.DEPTH_TEST)
-  const uniforms={}
-  for(const name of ['eye','right','up','forward','scale','lens','walker','viewport','dim','wallShift','shirtTexture','shirtPose','shirtTop']) uniforms[name]=gl.getUniformLocation(program,name)
-  const pos=gl.getAttribLocation(program,'point'),color=gl.getAttribLocation(program,'color')
-  gl.enableVertexAttribArray(pos)
-  gl.enableVertexAttribArray(color)
-  // A single 256 x 64 RGBA texture per WebGL context (~85 KiB incl. mips).
-  const shirt=solo?gl.createTexture():null
-  if(shirt){
-    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shirt)
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,shirtPrint())
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  const uniforms={},names=gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS)
+  for(let i=0;i<names;i++){const name=gl.getActiveUniform(program,i).name;uniforms[name.replace('[0]','')]=gl.getUniformLocation(program,name)}
+  const slot={}
+  for(const name of ['point','color','normal','chart','place'])slot[name]=gl.getAttribLocation(program,name)
+  for(const name of ['point','color','normal','chart'])gl.enableVertexAttribArray(slot[name])
+  function texture(unit,upload,{repeat=false,mips=false}={}) {
+    const t=gl.createTexture()
+    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t)
+    upload()
+    const wrap=repeat?gl.REPEAT:gl.CLAMP_TO_EDGE
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap)
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
-    gl.generateMipmap(gl.TEXTURE_2D)
-    gl.uniform1i(uniforms.shirtTexture,0)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR)
+    if(mips){
+      gl.generateMipmap(gl.TEXTURE_2D)
+      const sharp=gl.getExtension('EXT_texture_filter_anisotropic')
+      if(sharp)gl.texParameterf(gl.TEXTURE_2D,sharp.TEXTURE_MAX_ANISOTROPY_EXT,4)
+    }
+    return t
   }
-  function shirtUniforms(p){
-    if(!shirt)return
-    gl.uniform4f(uniforms.shirtPose,p.x,p.z,cos(p.facing),sin(p.facing))
-    gl.uniform1f(uniforms.shirtTop,torsoTop(p))
+  const pixels=(data,n)=>()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,data)
+  const textures=[
+    texture(0,pixels(light,atlas.size)),
+    texture(1,pixels(grainSheet(),256),{repeat:true,mips:true}),
+    texture(2,()=>{
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,printSheet())
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
+    },{mips:true})]
+  ;['light','grain','prints'].forEach((name,i)=>gl.uniform1i(uniforms[name],i))
+  gl.uniform4fv(uniforms.finishes,finishes.flat())
+  gl.uniform4f(uniforms.tiles,atlas.x/atlas.size,atlas.y/atlas.size,atlas.tile/atlas.size,atlas.columns)
+  const buffers=[]
+  function buffer(target,data,usage=gl.STATIC_DRAW) {
+    const b=gl.createBuffer();buffers.push(b)
+    gl.bindBuffer(target,b);gl.bufferData(target,data,usage)
+    return b
   }
-  const room=gl.createBuffer(),avatar=gl.createBuffer()
-  // Do not retain the CPU copy of the immutable room after upload.
-  const roomCount=(()=>{
-    const geometry=hall(solo)
-    gl.bindBuffer(gl.ARRAY_BUFFER,room)
-    gl.bufferData(gl.ARRAY_BUFFER,packVertices(geometry),gl.STATIC_DRAW)
-    return geometry.length/7
-  })()
-  let bodyFloats=new Float32Array(solo?77824:65536),bodyPacked,bodyCount=0,bodyCapacity=0,pose=''
-  const peerBuffers=new Map()
-  let peerFloats,peerPacked
-  function draw(n) {
-    gl.vertexAttribPointer(pos,3,gl.FLOAT,false,16,0)
-    gl.vertexAttribPointer(color,4,gl.UNSIGNED_BYTE,true,16,12)
-    gl.drawArrays(gl.TRIANGLES,0,n)
+  const upload=m=>({vertices:buffer(gl.ARRAY_BUFFER,m.vertices),index:buffer(gl.ELEMENT_ARRAY_BUFFER,m.index),size:m.index.length})
+  const mesh={room:upload(hall.room),signs:upload(hall.signs),seat:hall.seat.map(upload),viewer:hall.viewer.map(upload)}
+  const places=new Float32Array(seats.length*4),placeBuffer=buffer(gl.ARRAY_BUFFER,places.byteLength,gl.DYNAMIC_DRAW)
+  function use(m) {
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.vertices)
+    gl.vertexAttribPointer(slot.point,3,gl.FLOAT,false,24,0)
+    gl.vertexAttribPointer(slot.color,4,gl.UNSIGNED_BYTE,true,24,12)
+    gl.vertexAttribPointer(slot.normal,4,gl.BYTE,true,24,16)
+    gl.vertexAttribPointer(slot.chart,2,gl.UNSIGNED_SHORT,true,24,20)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.index)
   }
+  function draw(m,list) {
+    use(m)
+    if(instancing&&list.length>2){
+      places.set(list.flat())
+      gl.bindBuffer(gl.ARRAY_BUFFER,placeBuffer)
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,places.subarray(0,list.length*4))
+      gl.enableVertexAttribArray(slot.place)
+      gl.vertexAttribPointer(slot.place,4,gl.FLOAT,false,16,0)
+      instancing.vertexAttribDivisorANGLE(slot.place,1)
+      instancing.drawElementsInstancedANGLE(gl.TRIANGLES,m.size,gl.UNSIGNED_SHORT,0,list.length)
+      gl.disableVertexAttribArray(slot.place)
+    }else for(const place of list){
+      gl.vertexAttrib4fv(slot.place,place)
+      gl.drawElements(gl.TRIANGLES,m.size,gl.UNSIGNED_SHORT,0)
+    }
+  }
+  const bones=new Float32Array(BONES*12),tint=new Float32Array(12),blobs=new Float32Array(16)
+  const seatPlaces=seats.map(s=>[abs(s.x),s.row*rise,s.z,sign(s.x)*(seatTile(s)+2)])
   return {
-    frame(p,cam,dim,peers=[]) {
+    frame(viewers,cam,lamps,coarse=false) {
       gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-      for(const name of ['eye','right','up','forward']) gl.uniform3fv(uniforms[name],cam[name])
+      for(const name of ['eye','right','up','forward'])gl.uniform3fv(uniforms[name],cam[name])
       gl.uniform2f(uniforms.scale,2*cam.f/cam.width,2*cam.f/cam.height)
-      gl.uniform2f(uniforms.lens,2*(cam.ox||0)/cam.width,2*(cam.oy||0)/cam.height)
-      gl.uniform2f(uniforms.walker,p.x,p.z)
-      gl.uniform2f(uniforms.viewport,gl.drawingBufferWidth,gl.drawingBufferHeight)
-      gl.uniform1f(uniforms.dim,dim)
-      gl.uniform1f(uniforms.wallShift,solo?1.75:0)
-      gl.bindBuffer(gl.ARRAY_BUFFER,room)
-      draw(roomCount)
-      if(!p.seat){
-        gl.bindBuffer(gl.ARRAY_BUFFER,avatar)
-        const nextPose=[p.x,p.z,p.facing,p.step,p.gait,Boolean(p.seat)].join('|')
-        if(nextPose!==pose){
-          pose=nextPose
-          const body=person(p,bodyFloats)
-          if(bodyFloats.buffer!==body.buffer) bodyFloats=new Float32Array(body.buffer)
-          const packed=packVertices(body,bodyPacked)
-          if(bodyPacked?.buffer!==packed.buffer) bodyPacked=new Uint8Array(packed.buffer)
-          bodyCount=body.length/7
-          if(packed.byteLength>bodyCapacity){
-            bodyCapacity=packed.byteLength
-            gl.bufferData(gl.ARRAY_BUFFER,bodyCapacity,gl.DYNAMIC_DRAW)
-          }
-          gl.bufferSubData(gl.ARRAY_BUFFER,0,packed)
-        }
-        shirtUniforms(p)
-        draw(bodyCount)
+      gl.uniform2f(uniforms.lens,2*cam.ox/cam.width,2*cam.oy/cam.height)
+      gl.uniformMatrix4fv(uniforms.lamps,false,lamps.matrix)
+      gl.uniform4fv(uniforms.glow,lamps.glow)
+      const shown=viewers.filter(v=>inView(cam,v.x,footing(v.z)+.9,v.z,1.1))
+      blobs.fill(0)
+      shown.slice(0,4).forEach((v,i)=>blobs.set([v.x,footing(v.z),v.z,.62*(1-.6*(v.sit||0))],4*i))
+      gl.uniform4fv(uniforms.blobs,blobs)
+      // Near objects first: early depth rejection saves most hidden shading.
+      gl.uniform1f(uniforms.actor,1)
+      for(const v of shown){
+        const range=hypot(v.x-cam.eye[0],v.z-cam.eye[2])
+        gl.uniform4fv(uniforms.bones,poseViewer(v,bones))
+        lookOf(v).forEach((c,i)=>tint.set([(c>>16&255)/255,(c>>8&255)/255,(c&255)/255],3*i))
+        gl.uniform3fv(uniforms.tint,tint)
+        gl.uniform4fv(uniforms.probe,probeAt(light,hall.room.floors,hall.room.chart,v.seat||v.sit>.5?.5:v.x,v.z))
+        draw(mesh.viewer[coarse||range>7?1:0],[[0,0,0,1]])
       }
-      if(peers.length||peerBuffers.size){
-      const present=new Set(peers.map(q=>q.id))
-      for(const [id,b] of peerBuffers)if(!present.has(id)){gl.deleteBuffer(b.buffer);peerBuffers.delete(id)}
-      for(const q of peers){
-        let b=peerBuffers.get(q.id)
-        if(!b){b={buffer:gl.createBuffer(),pose:'',count:0,capacity:0};peerBuffers.set(q.id,b)}
-        gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer)
-        const key=[q.x,q.z,q.facing,q.step,q.gait,q.seat].join('|')
-        if(key!==b.pose){
-          const geo=person(q,peerFloats)
-          if(peerFloats?.buffer!==geo.buffer)peerFloats=new Float32Array(geo.buffer)
-          const pack=packVertices(geo,peerPacked)
-          if(peerPacked?.buffer!==pack.buffer)peerPacked=new Uint8Array(pack.buffer)
-          if(pack.byteLength>b.capacity){b.capacity=pack.byteLength;gl.bufferData(gl.ARRAY_BUFFER,b.capacity,gl.DYNAMIC_DRAW)}
-          gl.bufferSubData(gl.ARRAY_BUFFER,0,pack);b.pose=key;b.count=geo.length/7
-        }
-        shirtUniforms(q)
-        draw(b.count)
-      }
-      }
+      gl.uniform1f(uniforms.actor,0)
+      const near=[],far=[]
+      seats.forEach((s,i)=>{
+        if(!inView(cam,s.x,s.row*rise+.62,s.z,.85))return
+        const range=hypot(s.x-cam.eye[0],s.row*rise+.8-cam.eye[1],s.z-cam.eye[2])
+        ;(coarse||range>4.2?far:near).push([range,seatPlaces[i]])
+      })
+      ;[near,far].forEach((list,i)=>{if(list.length)draw(mesh.seat[i],list.sort((a,b)=>a[0]-b[0]).map(q=>q[1]))})
+      draw(mesh.room,[[0,0,0,1],[0,0,0,-1]])
+      draw(mesh.signs,[[0,0,0,1]])
     },
     dispose() {
-      for(const b of peerBuffers.values())gl.deleteBuffer(b.buffer)
-      peerBuffers.clear();peerFloats=peerPacked=null
-      bodyFloats=bodyPacked=null
-      gl.deleteBuffer(room)
-      gl.deleteBuffer(avatar)
-      if(shirt)gl.deleteTexture(shirt)
+      buffers.forEach(b=>gl.deleteBuffer(b))
+      textures.forEach(t=>gl.deleteTexture(t))
       gl.useProgram(null)
       gl.deleteProgram(program)
     }
   }
 }
 
-// Seated view has no chase boom. Use a small lens shift so the four
-// corners fit even at A01/A10 without excessive keystone distortion.
-function seatedCamera(p,width,height) {
-  const {width:span,top}=screenSize(true), bottom=top-span*9/16
-  const eye=[p.x,p.seat.z*slope+1.48,p.z-.08]
+// ------------------------------------------------------------------- cameras
+function inView(cam,x,y,z,r) {
+  const d=[x-cam.eye[0],y-cam.eye[1],z-cam.eye[2]],dot=v=>v[0]*d[0]+v[1]*d[1]+v[2]*d[2]
+  const depth=dot(cam.forward)
+  if(depth<-r)return false
+  const u=cam.width/2/cam.f,v=cam.height/2/cam.f,ox=cam.ox/cam.f,oy=cam.oy/cam.f
+  return abs(dot(cam.right)+ox*depth)<u*max(depth,0)+r*(1+u)&&abs(dot(cam.up)+oy*depth)<v*max(depth,0)+r*(1+v)
+}
+
+// Seated view: just high enough to clear a viewer in the row ahead, no boom. A small lens shift
+// fits all four corners even at A01/A10 without excessive keystone distortion.
+function seatedView(p,width,height) {
+  const {width:span,top}=screenSize(), bottom=top-span*9/16
+  const eye=[p.x,p.seat.row*rise+1.42,p.seat.z-.06]
   const center=Math.atan2(-p.x,p.seat.z)
-  const yaw=center*.38, pitch=Math.atan2((top+bottom)/2-eye[1],hypot(p.x,eye[2]))*.36
+  const yaw=center*.08, pitch=Math.atan2((top+bottom)/2-eye[1],hypot(p.x,eye[2]))*.08
   const sy=sin(yaw),cy=cos(yaw),sp=sin(pitch),cp=cos(pitch)
   let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity
-  for(const edge of sides)for(const y of [top,bottom]){
-    const x=edge*span/2-eye[0],dy=y-eye[1]
+  for(const side of sides)for(const y of [top,bottom]){
+    const x=side*span/2-eye[0],dy=y-eye[1]
     const z=x*sy+eye[2]*cy,depth=z*cp+dy*sp
     const u=(x*cy-eye[2]*sy)/depth,v=(dy*cp-z*sp)/depth
     left=min(left,u);right=max(right,u);low=min(low,v);high=max(high,v)
   }
   // Front rows fill more of the field of view. Preserve room around the
   // screen and subtitles, with the same projection on CPU, GPU and DOM.
-  const fill=.93-.018*(p.seat.z-5)
+  const fill=.89-.014*(p.seat.z-5)
   const f=min(width/(right-left),height/(high-low))*fill*(1+.28*p.zoom)
-  const ox=-f*(right+left)/2, oy=-f*(high+low)/2+height*.014
-  const a=yaw+(p.yaw-center),b=pitch-p.tilt
-  const s=sin(a),c=cos(a),h=sin(b),k=cos(b)
-  return {width,height,f,solo:true,eye,ox,oy,
-    right:[c,0,s],up:[-s*h,k,c*h],forward:[s*k,h,-c*k]}
+  return {eye,yaw:yaw+(p.yaw-center),pitch:p.tilt-pitch,f,
+    ox:-f*(right+left)/2,oy:-f*(high+low)/2+height*.022,boom:0}
+}
+
+// Walking view: an eye-level boom over the shoulder that shortens at walls
+// and becomes a true first-person view when zoomed in.
+function walkingView(p,width,height) {
+  const near=max(0,p.zoom),far=max(0,-p.zoom)
+  const angle=clamp(.15-.08*near+p.tilt,-1.1,1.3)
+  const s=sin(p.yaw),c=cos(p.yaw),y=footing(p.z)+mix(1.74,1.64,near)
+  const back=[-s*cos(angle),sin(angle),c*cos(angle)]
+  const reach=(at,dir,lo,hi)=>abs(dir)<1e-4?Infinity:((dir>0?hi:lo)-at)/dir
+  const boom=max(0,min(3.3*(1-near)+3.4*far,reach(p.x,back[0],-8,8),reach(p.z,back[2],.6,18.9),reach(y,back[1],-9,8.4)))
+  const z=p.z+back[2]*boom
+  // Stay above the seat backs of the higher rows behind. Zooming out also
+  // widens the lens, so it still works with the rear wall right behind.
+  return {eye:[p.x+back[0]*boom,max(y+back[1]*boom,footing(z)+1.42),z],
+    yaw:p.yaw,pitch:angle-.10*(1-near),f:min(height*.92,width*1.05)*(1-.3*far),ox:0,oy:0,boom}
 }
 
 function camera(p,width,height) {
-  if(p.solo&&p.seat)return seatedCamera(p,width,height)
-  const s=sin(p.yaw),c=cos(p.yaw)
-  // Shorten the boom at a wall, looking down to keep the walker in frame.
-  const wallLimit=p.solo?8.71:6.96, rearLimit=p.solo?18.64:17.94
-  const distance=min(p.seat ? 3.1 : (p.solo?7.2:6.3)-3.2*p.zoom, (wallLimit+Math.sign(s)*p.x)/max(.001,abs(s)),
-    (c>0 ? rearLimit-p.z : p.z-.35)/max(.001,abs(c)))
-  // Zoom towards the screen, tilting up from a walking shot to a seated view.
-  // On a high orbit, lift the eye instead of losing the avatar below the frame.
-  const lift=max(0,p.tilt)
-  const zoom=max(0,p.zoom)
-  let f=min(height*(1.06+.14*zoom),width*(1.08-.19*zoom))
-  let rise=3.48-1.12*p.zoom+lift*3.6
-  let angle=Math.atan2(rise,distance)-.392-.32*zoom+p.tilt-.38*lift
-  if(p.solo){
-    rise=3.65-1.1*p.zoom+lift*3.6
-    f=min(height*(.84+.12*zoom+.10*min(p.zoom,0)),width*(1.05-.14*zoom))
-    angle=Math.atan2(rise,distance)-.30-.18*zoom+p.tilt-.38*lift
+  const t=ease(clamp(p.sit??(p.seat?1:0),0,1))
+  let v
+  if(t<=0)v=walkingView(p,width,height)
+  else if(t>=1)v=seatedView(p.seat?p:p.chair,width,height)
+  else{
+    // Move between standing and sitting in one continuous motion.
+    const a=walkingView(p.seat?p.stood:p,width,height),b=seatedView(p.seat?p:p.chair,width,height),m=k=>mix(a[k],b[k],t)
+    v={eye:a.eye.map((n,i)=>mix(n,b.eye[i],t)),yaw:a.yaw+t*Math.atan2(sin(b.yaw-a.yaw),cos(b.yaw-a.yaw)),
+      pitch:m('pitch'),f:m('f'),ox:m('ox'),oy:m('oy'),boom:m('boom')}
   }
-  const cp=cos(angle),sp=sin(angle)
-  return {width,height,f,solo:p.solo,eye:[p.x-s*distance,p.z*slope+rise,p.z+c*distance],
-    right:[c,0,s],up:[s*sp,cp,-c*sp],forward:[s*cp,-sp,-c*cp]}
+  const s=sin(v.yaw),c=cos(v.yaw),cp=cos(v.pitch),sp=sin(v.pitch)
+  return {width,height,f:v.f,ox:v.ox,oy:v.oy,eye:v.eye,boom:v.boom,right:[c,0,s],up:[s*sp,cp,-c*sp],forward:[s*cp,-sp,-c*cp]}
 }
 
 // CSS and GL use the same camera. The DOM plane retains audio, origin,
 // permissions and iframe/video identity even when behind the camera.
-function project(screen,{eye,right,up,forward,f,solo,ox=0,oy=0},planeWidth=960) {
-  const {width:screenWidth,top:screenTop}=screenSize(solo)
+function project(screen,{eye,right,up,forward,f,ox=0,oy=0},planeWidth=960) {
+  const {width:screenWidth,top:screenTop}=screenSize()
   const unit=screenWidth/planeWidth
   const column=(x,y,z)=>{
     const dot=v=>v[0]*x+v[1]*y+v[2]*z
@@ -909,89 +923,220 @@ function project(screen,{eye,right,up,forward,f,solo,ox=0,oy=0},planeWidth=960) 
   screen.style.transform='matrix3d('+matrix.join(',')+')'
 }
 
-export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guestSpawn=false) {
+// -------------------------------------------------------------------- lights
+// `house` runs from 0 (film) to 1 (doors open). The picture colour is linear.
+function lampState(house,picture) {
+  const h=house*house, accent=.035+.965*house, step=.42+.58*house, k=1.15+.55*(1-house)
+  const matrix=new Float32Array(16)
+  matrix.set([2.5*h*k,2.02*h*k,1.58*h*k,0, 1.7*accent*k,1.1*accent*k,.62*accent*k,0,
+    picture[0]*3.7*k,picture[1]*3.7*k,picture[2]*3.7*k,0, 1.5*step*k,.88*step*k,.42*step*k,0])
+  return {matrix,glow:new Float32Array([.02+3.2*h,.05+1.5*accent,.9*step,.55+.35*house])}
+}
+// Average linear colour of a 16x9 picture. Reading pixels waits for the GPU for
+// tens of milliseconds, so this runs in a worker and never holds up the film.
+const readerSource=`const c=new OffscreenCanvas(16,9).getContext('2d',{willReadFrequently:true})
+onmessage=({data})=>{
+  c.drawImage(data,0,0);data.close()
+  const p=c.getImageData(0,0,16,9).data,s=[0,0,0]
+  for(let i=0;i<p.length;i+=4)for(let k=0;k<3;k++)s[k]+=(p[i+k]/255)**2.2/144
+  postMessage(s)
+}`
+function pictureReader() {
+  const url=URL.createObjectURL(new Blob([readerSource],{type:'text/javascript'}))
+  const worker=new Worker(url)
+  URL.revokeObjectURL(url)
+  return worker
+}
+const standbyPicture=[.030,.012,.012], filmPicture=[.26,.29,.34]
+
+export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guestSpawn=false,light=null,level='auto',look=1) {
   // Avoid paying for multisampling on dense displays and smaller devices.
-  const antialias=navigator.hardwareConcurrency>=8 && devicePixelRatio<=1
-  const gl=canvas.getContext('webgl',{alpha:true,antialias})
+  const antialias=level!=='low' && navigator.hardwareConcurrency>=8 && devicePixelRatio<=1
+  const gl=canvas.getContext('webgl',{alpha:true,antialias,powerPreference:'low-power'})
   canvas.dataset.renderer=gl?'WebGL':'CPU'
+  canvas.dataset.light=light?'baked':'flat'
   let gpu
-  try { gpu=gl ? renderer(gl,Boolean(onSeat)) : softwareHall(canvas,Boolean(onSeat)) }
+  const atlasData=light||flatLight()
+  try { gpu=gl ? renderer(gl,atlasData) : softwareHall(canvas,atlasData) }
   catch (error) {
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
     throw error
   }
-  const p=spawn(Boolean(onSeat)),keys=new Set(),events=new AbortController()
-  if(guestSpawn){p.x=(Math.random()-.5)*1.2;p.z=14.1+Math.random()*1.8}
-  let peers=[],peerSignature=""
+  const p=spawn(),keys=new Set(),events=new AbortController()
+  if(guestSpawn){p.x=(Math.random()-.5)*3;p.z=16+Math.random()*1.6}
+  const peers=new Map()
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Both premium Marvel desktop modes use Full HD; keep phones lightweight.
+  // Desktop projects a Full HD plane; keep phones lightweight.
   const hdPlane=matchMedia('(min-width: 761px) and (pointer: fine)')
-  let request=0,last=0,quality=min(devicePixelRatio,1.5),slow=0,motionUntil=0,restoreTimer=0
-  let suspended=false,disposed=false,dim=1,drag,joystick,jx=0,jy=0
+  let request=0,last=0,tuned=1,slow=0,calm=0,patience=240,motionUntil=0,restoreTimer=0,lightTimer=0
+  let suspended=false,disposed=false,drag,joystick,jx=0,jy=0,dirty=true
   const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal})
   const schedule=()=>{
+    dirty=true
     if(!request&&!disposed&&!suspended&&!document.hidden) request=requestAnimationFrame(frame)
   }
-  let standing=null
-  function toggleSeat(target) {
-    if(!onSeat||suspended)return
-    if(p.seat){
-      // Restore the known clear standing position instead of clipping a row.
-      Object.assign(p,standing)
-      standing=null
-    }else{
-      const seat=target||nearestSeat(p,canSeat)
-      if(!seat||!canSeat(seat.id))return
-      standing={...p,gait:0,step:0}
-      Object.assign(p,{seat,x:seat.x,z:seat.z-.1,yaw:Math.atan2(-seat.x,seat.z),
-        facing:0,tilt:0,zoom:0,gait:0,step:0})
+
+  // Lamp levels glide to their targets; the picture adds its own light.
+  const glide={house:1,picture:standbyPicture.slice()}
+  let houseTarget=1,pictureTarget=standbyPicture,playing=false,sampler=0
+  let reader=null,probing=0
+  const blockedSources=new Set()
+  function settle(dt) {
+    let busy=false
+    const step=(now,to,rate)=>{
+      if(reduced||abs(to-now)<.004)return to
+      busy=true
+      return mix(now,to,1-Math.exp(-dt*rate))
     }
+    glide.house=step(glide.house,houseTarget,2.1)
+    glide.picture=glide.picture.map((v,i)=>step(v,pictureTarget[i],5))
+    return busy
+  }
+  // Average colour of the picture, a few times a second, only when the browser
+  // allows reading it (same-origin files, CORS or a shared tab). Protected or
+  // embedded sources keep a steady neutral light instead.
+  async function samplePicture() {
+    // A newer call always replaces the loop that is still running.
+    const turn=++probing
+    clearTimeout(sampler)
+    if(disposed||suspended||!playing||!gl||level==='low'||document.hidden)return
+    const video=screen.querySelector('video'),source=video?.currentSrc||video?.srcObject
+    if(video&&video.readyState>=2&&video.videoWidth&&!blockedSources.has(source)&&!(video.paused&&pictureTarget!==filmPicture)){
+      try{
+        const small=await createImageBitmap(video,{resizeWidth:16,resizeHeight:9,resizeQuality:'low'})
+        if(disposed||turn!==probing)return small.close()
+        reader??=pictureReader()
+        const sum=await new Promise((resolve,reject)=>{
+          reader.onmessage=e=>resolve(e.data);reader.onerror=reject
+          reader.postMessage(small,[small])
+        })
+        const next=sum.map(v=>.012+.95*v)
+        if(turn===probing&&playing&&next.some((v,i)=>abs(v-pictureTarget[i])>.025)){pictureTarget=next;glow()}
+      }catch(error){
+        // InvalidStateError only means no frame yet. Anything else, usually a
+        // cross-origin source without CORS, will not change: leave it alone.
+        if(error.name!=='InvalidStateError'){
+          blockedSources.add(source)
+          if(turn===probing&&playing){pictureTarget=filmPicture;glow()}
+        }
+      }
+    }
+    if(turn===probing&&playing&&!suspended&&!disposed)sampler=setTimeout(samplePicture,400)
+  }
+  // Light-only changes need far fewer frames than motion. A seated viewer is
+  // watching the film, so the dim room around it gets by with even less.
+  const watching=()=>playing&&p.sit===1
+  const glow=(ms=watching()?110:66)=>{if(!lightTimer&&!request)lightTimer=setTimeout(()=>{lightTimer=0;schedule()},ms)}
+
+  function toggleSeat(target) {
+    // A viewer who loses the seat gives it up even while the film is enlarged.
+    if(!onSeat||suspended&&!p.seat)return
+    const midway=p.sit>0&&p.sit<1
+    if(p.seat){
+      // Stand in the clear legroom in front of the chair, never inside a row.
+      // Changing your mind on the way returns to where you came from.
+      p.chair={x:p.x,seat:p.seat,yaw:p.yaw,tilt:p.tilt,zoom:p.zoom}
+      Object.assign(p,{seat:null,z:p.seat.z-.95,yaw:0,tilt:0,facing:0,gait:0,step:0,zoom:p.stood?.zoom??0},midway?p.stood:null)
+    }else{
+      const back=midway&&!target&&p.chair&&canSeat(p.chair.seat.id)
+      const seat=target||(back?p.chair.seat:nearestSeat(p,canSeat))
+      if(!seat||!canSeat(seat.id))return
+      const {x,z,yaw,tilt,zoom,facing}=p
+      p.stood={x,z,yaw,tilt,zoom,facing}
+      Object.assign(p,{seat,x:seat.x,z:seat.z-.1,yaw:Math.atan2(-seat.x,seat.z),
+        facing:0,tilt:0,zoom:0,gait:0,step:0},back?{yaw:p.chair.yaw,tilt:p.chair.tilt,zoom:p.chair.zoom}:null)
+    }
+    if(reduced)p.sit=p.seat?1:0
     canvas.parentElement.style.cursor=''
     onSeat(p.seat?.id||'')
     release()
   }
+
+  // Glide each friend between network poses instead of jumping at packet rate.
+  function movePeers(now,dt) {
+    let busy=false,visible=false
+    for(const q of peers.values()){
+      const t=q.span?min(1,(now-q.since)/q.span):1
+      const x=mix(q.from.x,q.to.x,t),z=mix(q.from.z,q.to.z,t),moved=hypot(x-q.x,z-q.z)
+      const turn=Math.atan2(sin(q.to.facing-q.facing),cos(q.to.facing-q.facing))
+      const sit=q.to.seat?1:0,facing=abs(turn)<.004?q.to.facing:q.facing+turn*min(1,dt*10)
+      const walking=!q.to.seat&&t<1&&hypot(q.to.x-q.from.x,q.to.z-q.from.z)>.02
+      const gait=clamp(q.gait+(walking?1:-1)*dt*6,0,1)
+      const next=reduced?sit:clamp(q.sit+sign(sit-q.sit)*dt/.7,min(q.sit,sit),max(q.sit,sit))
+      if(moved||facing!==q.facing||gait!==q.gait||next!==q.sit){
+        if(cam&&inView(cam,x,footing(z)+.9,z,1.3))visible=true
+        busy=true
+      }
+      Object.assign(q,{x,z,facing,gait,sit:next,step:q.step+moved*strideRate,seat:q.to.seat})
+      if(t<1)busy=true
+    }
+    return {busy,visible}
+  }
+
+  let cam=null
   function frame(now) {
     request=0
     if(disposed||suspended||document.hidden)return
     try {
-      const dt=min(.085,last?(now-last)/1000:.016)
+      const gap=last?now-last:16
+      const dt=min(.085,gap/1000)
       last=now
-      slow=dt>.038 ? slow+1 : max(0,slow-1)
-      if(slow===6){ quality=max(.6,quality*.72); slow=0 }
       const x=+keys.has('KeyD')-keys.has('KeyA')+jx
       const z=+keys.has('KeyS')-keys.has('KeyW')+jy
-      const speed=dt*2.45/max(1,hypot(x,z))
+      const speed=dt*2/max(1,hypot(x,z))
       const dx=(x*cos(p.yaw)-z*sin(p.yaw))*speed
       const dz=(x*sin(p.yaw)+z*cos(p.yaw))*speed
       const distance=walk(p,dx,dz)
       if(!p.seat&&(x||z)) {
         const turn=Math.atan2(dx,-dz)-p.facing
-        p.facing+=Math.atan2(sin(turn),cos(turn))*(reduced?1:min(1,dt*15))
+        p.facing+=Math.atan2(sin(turn),cos(turn))*(reduced?1:min(1,dt*11))
       }
-      p.step+=distance*4.45
-      p.gait=clamp(p.gait+(distance?1:-1)*dt*9,0,1)
+      p.step+=distance*strideRate
+      p.gait=clamp(p.gait+(distance?1:-1)*dt*7,0,1)
+      const goal=p.seat?1:0,sitting=p.sit!==goal
+      if(sitting)p.sit=reduced?goal:clamp(p.sit+sign(goal-p.sit)*dt/.75,min(p.sit,goal),max(p.sit,goal))
+      const friends=movePeers(now,dt)
+      const fading=settle(dt)
+      const moving=Boolean(distance||p.gait||drag?.moved||sitting)
+      // Adapt to sustained frame time with hysteresis; recovery is cautious.
+      if(moving&&level==='auto'){
+        // Battery savers cap at 30 fps; fewer pixels would not help there.
+        slow=gap>38 ? slow+1 : max(0,slow-.34)
+        calm=gap>22 ? 0 : calm+1
+        if(slow>=8&&tuned>.5){tuned=max(.5,tuned*.8);slow=calm=0;patience=min(3000,patience*2)}
+        else if(calm>patience&&tuned<1){tuned=min(1,tuned*1.25);calm=0}
+      }
       const width=canvas.clientWidth,height=canvas.clientHeight
       if(!width||!height)return
-      // The Full HD DOM video never shares this framebuffer. Keep the original
-      // still-frame quality, but reduce GPU fill and MSAA surfaces while walking.
-      // A short hold avoids reallocating the large framebuffer between quick taps.
-      const moving=distance||p.gait||drag?.moved
-      const desktopMotion=Boolean(gl&&p.solo&&hdPlane.matches)
-      if(desktopMotion&&moving)motionUntil=now+240
-      const motionBudget=desktopMotion&&(moving||now<motionUntil)
-      if(restoreTimer){clearTimeout(restoreTimer);restoreTimer=0}
-      if(motionBudget&&!moving)restoreTimer=setTimeout(schedule,max(16,motionUntil-now+8))
-      const pixels=gl?(motionBudget?1050000:1800000):moving?280000:1150000
-      const scale=min(moving||motionBudget ? quality : max(quality,antialias?1:1.35),
-        Math.sqrt(pixels/(width*height)))
+      // The Full HD DOM video never shares this framebuffer, so the picture
+      // stays sharp at every graphics level. A short hold avoids reallocating
+      // the framebuffer between quick taps.
+      if(gl&&moving)motionUntil=now+240
+      const motion=Boolean(gl)&&now<motionUntil
+      clearTimeout(restoreTimer);restoreTimer=0
+      if(motion&&!moving)restoreTimer=setTimeout(schedule,max(16,motionUntil-now+8))
+      const budget={low:[.62e6,.9e6],medium:[1.3e6,1.8e6],high:[2.1e6,3.2e6],auto:[1.05e6*tuned,2.1e6]}[level]
+      const pixels=gl?min(budget[motion?0:1],watching()&&level!=='high'?1.1e6:Infinity):moving?.28e6:1.15e6
+      const low=level==='low',ratio=low?.8:min(devicePixelRatio,1.5)
+      const scale=min(moving||motion ? ratio*(level==='auto'?sqrt(tuned):1) : low?ratio:max(ratio,antialias&&level!=='high'?1:1.35),sqrt(pixels/(width*height)))
       const w=Math.round(width*scale),h=Math.round(height*scale)
-      if(canvas.width!==w)canvas.width=w; if(canvas.height!==h)canvas.height=h
-      const cam=camera(p,width,height)
-      project(screen,cam,p.solo && hdPlane.matches ? 1920 : 960)
-      gpu.frame(p,cam,dim,peers)
-      if(distance||p.gait) schedule()
+      // Resizing clears the canvas, so this frame must be drawn.
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}
+      cam=camera(p,width,height)
+      project(screen,cam,hdPlane.matches ? 1920 : 960)
+      if(dirty||moving||fading||friends.visible){
+        dirty=false
+        // Hide the player's own body once the camera reaches the head.
+        const leap=p.stood&&p.seat&&hypot(p.stood.x-p.x,p.stood.z-p.z)>1.6
+        const own=cam.boom>.75&&!(p.sit>0&&leap)&&p.sit<.55
+        gpu.frame(own?[p,...peers.values()]:[...peers.values()],cam,lampState(glide.house,glide.picture),low)
+      }
+      if(moving||friends.busy&&!watching()){if(!request)request=requestAnimationFrame(frame)}
+      // Fading lamps look continuous at 30 frames a second on any display.
+      else if(friends.busy||abs(glide.house-houseTarget)>.004)glow(28)
+      else if(fading)glow()
       else last=0
-    } catch {fail()}
+    } catch(error) {console.error(error);fail()}
   }
   function release() {
     keys.clear()
@@ -1013,9 +1158,9 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
     keys.add(e.code)
     schedule()
   })
-  on(window,'keyup',e=>{keys.delete(e.code);schedule()})
+  on(window,'keyup',e=>{if(keys.delete(e.code))schedule()})
   on(window,'blur',release)
-  on(document,'visibilitychange',release)
+  on(document,'visibilitychange',()=>{release();if(!document.hidden&&playing)samplePicture()})
   on(document,'focusin',e=>{if(e.target.matches('input,textarea,select'))release()})
   function steer(e) {
     const r=stick.getBoundingClientRect()
@@ -1050,15 +1195,15 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
       canvas.parentElement.setPointerCapture(e.pointerId)
       drag.moved=true
     }
-    // Mouse orbit in the solo hall is more deliberate; touch and legacy rooms
-    // retain their existing drag response.
-    const slowMouse=p.solo&&e.pointerType==='mouse'
-    p.yaw-=(e.clientX-drag.x)*(slowMouse ? .0015 : .006)
-    p.tilt=clamp(p.tilt-(e.clientY-drag.y)*(slowMouse ? .0008 : .003),-.38,.86)
+    // A deliberate mouse and a quicker thumb.
+    const mouse=e.pointerType==='mouse'
+    p.yaw-=(e.clientX-drag.x)*look*(mouse ? .0022 : .006)
+    p.tilt=clamp(p.tilt-(e.clientY-drag.y)*look*(mouse ? .0014 : .003),-.8,.8)
     if(p.seat){
+      // Enough to turn towards the friend in the next seat.
       const center=Math.atan2(-p.x,p.seat.z)
-      p.yaw=clamp(p.yaw,center-.58,center+.58)
-      p.tilt=clamp(p.tilt,-.34,.34)
+      p.yaw=clamp(p.yaw,center-1.25,center+1.25)
+      p.tilt=clamp(p.tilt,-.45,.5)
     }
     drag.x=e.clientX;drag.y=e.clientY
     schedule()
@@ -1079,7 +1224,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
     p.zoom=clamp(p.zoom-e.deltaY*(e.deltaMode ? .045 : .0015),-.55,1)
     schedule()
   })
-  on(canvas,'webglcontextlost',e=>{e.preventDefault();fail()})
+  on(canvas,'webglcontextlost',e=>{e.preventDefault();if(!disposed)fail()})
   const resize=new ResizeObserver(schedule)
   resize.observe(canvas)
   schedule()
@@ -1088,67 +1233,129 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
     toggleSeat,
     getPose(){const round=n=>Math.round(n*1000)/1000;return {x:round(p.x),z:round(p.z),facing:round(p.facing%(2*PI)),step:round(p.step%(2*PI)),gait:round(p.gait),seat:p.seat?.id||''}},
     setPeers(next){
-      const sig=JSON.stringify(next)
-      if(sig===peerSignature)return
-      peerSignature=sig;peers=next;canvas.dataset.peers=String(peers.length);schedule()
+      const now=performance.now(),ids=new Set(next.map(q=>q.id))
+      let changed=false
+      for(const id of peers.keys())if(!ids.has(id)){peers.delete(id);changed=true}
+      for(const q of next){
+        const old=peers.get(q.id)
+        if(old&&['x','z','facing','seat'].every(k=>old.to[k]===q[k]))continue
+        changed=true
+        const to={x:q.x,z:q.z,facing:q.facing,seat:q.seat}
+        if(!old||hypot(q.x-old.x,q.z-old.z)>4){
+          peers.set(q.id,{...q,to,from:to,since:now,arrived:now,span:0,sit:q.seat?1:0,gait:0,step:0})
+          continue
+        }
+        // Spread the move over the observed packet spacing plus a little slack.
+        const spacing=clamp(now-old.arrived,120,320)
+        Object.assign(old,{from:{x:old.x,z:old.z},to,since:now,arrived:now,span:spacing*1.2})
+      }
+      canvas.dataset.peers=String(peers.size)
+      if(changed)schedule()
     },
-    reset(){Object.assign(p,spawn(p.solo));standing=null;onSeat?.('');release()},
-    update(focus,light){
-      suspended=focus;dim=light
+    reset(){Object.assign(p,spawn(),{stood:null,chair:null});onSeat?.('');release()},
+    // focus: picture fills the window. house: lamp level. film: a picture is showing.
+    update(focus,house,film=false){
+      suspended=focus;houseTarget=house
+      if(film!==playing){
+        playing=film
+        pictureTarget=film?filmPicture:standbyPicture
+      }
       if(focus){
-        if(restoreTimer){clearTimeout(restoreTimer);restoreTimer=0}
+        clearTimeout(restoreTimer);clearTimeout(lightTimer);restoreTimer=lightTimer=0
         motionUntil=0
+        // Nobody sees the hall now, so the lamps finish their fade at once.
+        glide.house=house;glide.picture=pictureTarget.slice()
         release()
         // The projected video remains mounted; the invisible 3D framebuffer
         // does not need to hold a full-resolution colour/depth surface.
-        if(p.solo){canvas.width=1;canvas.height=1;gpu.suspend?.()}
-      }else schedule()
+        canvas.width=1;canvas.height=1;gpu.suspend?.()
+      }else{
+        schedule()
+        if(playing)samplePicture()
+      }
+    },
+    tune(nextLevel,nextLook){
+      look=nextLook
+      if(nextLevel===level)return
+      level=nextLevel;tuned=1;slow=calm=0
+      if(playing&&level==='low')pictureTarget=filmPicture
+      schedule()
+      if(playing)samplePicture()
     },
     dispose(){
       disposed=true
       cancelAnimationFrame(request)
-      clearTimeout(restoreTimer)
+      for(const t of [restoreTimer,lightTimer,sampler])clearTimeout(t)
       resize.disconnect()
       events.abort()
+      peers.clear()
+      reader?.terminate()
       gpu.dispose()
       gl?.getExtension('WEBGL_lose_context')?.loseContext()
     }
   }
 }
 
-// For desktops without WebGL, rasterize the same world coordinates when WebGL is unavailable.
-function softwareHall(canvas,solo) {
-  const ctx=canvas.getContext('2d'), room=hall(solo,true)
-  let image, depth, width, height
-  const print=solo?shirtPrint().getContext('2d').getImageData(0,0,shirtPrintWidth,shirtPrintHeight).data:null
-  // Only printed torso triangles visit this sampler in the software fallback.
-  function printSampler(p,cam){
-    if(!print||!p?.solo)return null
-    const c=cos(p.facing),s=sin(p.facing),top=torsoTop(p)
-    const inv=cam.width/(cam.f*width),{eye,forward,right,up}=cam
-    return (x,y,recip)=>{
-      const dx=(x-width/2)*inv,dy=(height/2-y)*inv,d=1/recip
-      const wx=eye[0]+d*(forward[0]+right[0]*dx+up[0]*dy)-p.x
-      const wz=eye[2]+d*(forward[2]+right[2]*dx+up[2]*dy)-p.z
-      const ly=eye[1]+d*(forward[1]+up[1]*dy)-top
-      const z=-s*wx+c*wz,u=(c*wx+s*wz)*(z>=0?1:-1)/.323+.5,v=(ly+.27)/.115
-      if(abs(z)<=.052||u<0||u>1||v<0||v>1)return -1
-      return (min(shirtPrintHeight-1,Math.floor((1-v)*shirtPrintHeight))*shirtPrintWidth+min(shirtPrintWidth-1,Math.floor(u*shirtPrintWidth)))*4
+// For desktops without WebGL, rasterize the same hall with the same baked light.
+function softwareHall(canvas,light) {
+  const ctx=canvas.getContext('2d'),hall=buildHall(),n=atlas.size
+  const flat=[],shade=[]
+  let image,depth,width,height,colours,mood=''
+  const read=(u,v)=>{
+    const i=(clamp(floor(v*n),0,n-1)*n+clamp(floor(u*n),0,n-1))*4
+    return [0,1,2,3].map(c=>(light[i+c]/255)**2)
+  }
+  const lin=v=>(v/255)**2
+  function put(corners,color,kind,lit) {
+    for(const c of corners)flat.push(...c)
+    shade.push(lin(color[0]),lin(color[1]),lin(color[2]),...lit,kind)
+  }
+  function add(m,place) {
+    const side=sign(place[3]),tile=abs(place[3])-2
+    const du=tile>=0?(atlas.x+atlas.tile*(tile%atlas.columns))/n:0,dv=tile>=0?(atlas.y+atlas.tile*floor(tile/atlas.columns))/n:0
+    const at=i=>[side*(m.at[3*i]+place[0]),m.at[3*i+1]+place[1],m.at[3*i+2]+place[2]]
+    const uv=i=>[m.chart[2*i]+du,m.chart[2*i+1]+dv],wide=new Set()
+    // Large surfaces are divided so the baked gradients survive flat shading.
+    for(const c of m.charts)if(c.quad&&max(c.w,c.h)>14){
+      wide.add(c.i)
+      const q=[0,1,2,3].map(k=>at(c.i+k)),t=[0,1,2,3].map(k=>uv(c.i+k)),nu=min(14,ceil(c.w/11)),nv=min(14,ceil(c.h/11))
+      const lerp=(s,a,b)=>s[0].map((_,k)=>mix(mix(s[0][k],s[1][k],a),mix(s[3][k],s[2][k],a),b))
+      const color=m.paint.slice(4*c.i,4*c.i+4)
+      for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){
+        const p=(a,b)=>lerp(q,(i+a)/nu,(j+b)/nv),lit=read(...lerp(t,(i+.5)/nu,(j+.5)/nv))
+        put([p(0,0),p(1,0),p(1,1)],color,color[3],lit);put([p(0,0),p(1,1),p(0,1)],color,color[3],lit)
+      }
+    }
+    for(let k=0;k<m.index.length;k+=3){
+      const [a,b,c]=m.index.subarray(k,k+3)
+      if(wide.has(a))continue
+      const s=[uv(a),uv(b),uv(c)]
+      put([at(a),at(b),at(c)],m.paint.slice(4*a,4*a+4),m.paint[4*a+3],read((s[0][0]+s[1][0]+s[2][0])/3,(s[0][1]+s[1][1]+s[2][1])/3))
     }
   }
-  function triangle(a,b,c,r,g,blue,alpha,sample,dim) {
+  add(hall.room,[0,0,0,1]);add(hall.room,[0,0,0,-1])
+  for(const s of seats)add(hall.seat[1],[abs(s.x),s.row*rise,s.z,sign(s.x)*(seatTile(s)+2)])
+  const room=new Float32Array(flat),finish=new Float32Array(shade)
+  flat.length=shade.length=0
+  const show=c=>{c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0,1);return 255*c**.4545}
+  function light3(s,o,lamps,out,k) {
+    const kind=s[o+7],m=lamps.matrix
+    if(kind>=LAMP&&kind<PRINT)for(let c=0;c<3;c++)out[k+c]=show(s[o+c]*lamps.glow[kind-LAMP])
+    else for(let c=0;c<3;c++)out[k+c]=show(s[o+c]*(m[c]*s[o+3]+m[4+c]*s[o+4]+m[8+c]*s[o+5]+m[12+c]*s[o+6]))
+    out[k+3]=kind?255:0
+  }
+  function triangle(a,b,c,r,g,blue,alpha) {
     if(a[1]>b[1]) [a,b]=[b,a]
     if(b[1]>c[1]) [b,c]=[c,b]
     if(a[1]>b[1]) [a,b]=[b,a]
-    const stop=min(height,Math.ceil(c[1]))
-    const bytes=image.data
-    for(let y=max(0,Math.ceil(a[1]));y<stop;y++){
+    const stop=min(height,ceil(c[1])),bytes=image.data
+    for(let y=max(0,ceil(a[1]));y<stop;y++){
       const lo=y<b[1]?a:b, hi=y<b[1]?b:c
       const t=(y-a[1])/(c[1]-a[1]),u=(y-lo[1])/(hi[1]-lo[1])
       let x0=a[0]+t*(c[0]-a[0]),x1=lo[0]+u*(hi[0]-lo[0])
       let d0=a[2]+t*(c[2]-a[2]),d1=lo[2]+u*(hi[2]-lo[2])
       if(x1<x0){[x1,x0]=[x0,x1];[d1,d0]=[d0,d1]}
-      const left=max(0,Math.ceil(x0)),right=min(width,Math.ceil(x1))
+      const left=max(0,ceil(x0)),right=min(width,ceil(x1))
       if(left>=right)continue
       const dd=(d1-d0)/(x1-x0)
       let d=d0+dd*(left-x0)
@@ -1157,35 +1364,21 @@ function softwareHall(canvas,solo) {
         depth[i]=d
         const k=4*i
         bytes[k]=r;bytes[k+1]=g;bytes[k+2]=blue;bytes[k+3]=alpha
-        if(sample){
-          const j=sample(i%width,y,d)
-          if(j>=0&&print[j+3]){
-            const blend=print[j+3]/255,lit=.88*dim*blend
-            bytes[k]=r*(1-blend)+print[j]*lit
-            bytes[k+1]=g*(1-blend)+print[j+1]*lit
-            bytes[k+2]=blue*(1-blend)+print[j+2]*lit
-          }
-        }
       }
     }
   }
-  function draw(data,cam,dim,avatarPose){
-    const sample=printSampler(avatarPose,cam)
-    const {right,up,forward,eye}=cam
-    const f=cam.f*width/cam.width
-    for(let i=0;i<data.length;i+=21){
-      const points=[]
-      let z=0
-      for(let j=i;j<i+21;j+=7){
-        z+=data[j+2]
-        const a=data[j]-eye[0],b=data[j+1]-eye[1],c=data[j+2]-eye[2]
-        points.push([a*right[0]+c*right[2],a*up[0]+b*up[1]+c*up[2],a*forward[0]+b*forward[1]+c*forward[2]])
+  function draw(points,tones,cam) {
+    const {right,up,forward,eye}=cam,f=cam.f*width/cam.width,near=.05
+    for(let i=0,k=0;i<points.length;i+=9,k+=4){
+      const corner=[]
+      for(let j=i;j<i+9;j+=3){
+        const a=points[j]-eye[0],b=points[j+1]-eye[1],c=points[j+2]-eye[2]
+        corner.push([a*right[0]+c*right[2],a*up[0]+b*up[1]+c*up[2],a*forward[0]+b*forward[1]+c*forward[2]])
       }
       const poly=[]
-      const near=.05
       for(let j=0;j<3;j++){
-        const a=points[j],b=points[(j+1)%3]
-        if(a[2]>=near)poly.push(a)
+        const a=corner[j],b=corner[(j+1)%3]
+        if(a[2]>=near)poly.push(a.slice())
         if((a[2]>=near)!==(b[2]>=near)){
           const u=(near-a[2])/(b[2]-a[2])
           poly.push([a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1]),near])
@@ -1194,71 +1387,52 @@ function softwareHall(canvas,solo) {
       if(poly.length<3)continue
       for(const v of poly){
         v[2]=1/v[2]
-        v[0]=width/2+(cam.ox||0)*width/cam.width+f*v[0]*v[2]
-        v[1]=height/2-(cam.oy||0)*height/cam.height-f*v[1]*v[2]
+        v[0]=width/2+cam.ox*width/cam.width+f*v[0]*v[2]
+        v[1]=height/2-cam.oy*height/cam.height-f*v[1]*v[2]
       }
-      const light=Math.exp(-abs(z/3)*.52)
-      for(let k=2;k<poly.length;k++)triangle(poly[0],poly[k-1],poly[k],
-        (data[i+3]+light*.12)*255*dim,(data[i+4]+light*.068)*255*dim,
-        (data[i+5]+light*.039)*255*dim,255*data[i+6],data[i+6]===7?sample:null,dim)
+      for(let j=2;j<poly.length;j++)triangle(poly[0],poly[j-1],poly[j],tones[k],tones[k+1],tones[k+2],tones[k+3])
     }
   }
-  // Reconstruct the visible surface from reciprocal depth. Light only the
-  // finished image, so the lamps cannot bleed onto the player or the avatar.
-  function illuminate(p,cam,dim) {
-    const {eye,forward,right,up}=cam, bytes=image.data
-    const inv=cam.width/(cam.f*width)
-    for(let v=0,i=0;v<height;v++){
-      const dy=(height/2-v)*inv-(cam.oy||0)/cam.f
-      const rx=forward[0]+up[0]*dy,ry=forward[1]+up[1]*dy,rz=forward[2]+up[2]*dy
-      for(let u=0;u<width;u++,i++){
-        const k=i*4
-        if(!bytes[k+3])continue
-        const d=1/depth[i], dx=(u-width/2)*inv-(cam.ox||0)/cam.f
-        const x=eye[0]+d*(rx+dx*right[0]), z=eye[2]+d*(rz+dx*right[2])
-        const y=eye[1]+d*ry,h=y-z*slope
-        let gain=1,warm=0
-        if(abs(x)>6.7+(solo?1.75:0)){
-          const edge=z-2.3*(Math.floor(z/2.3)+.5)
-          const lamp=max(0,abs(y-4.9)-.6)
-          warm=155/(1+edge*edge*15+lamp*lamp*8)+70/(1+(9-y)**2*6)
-        }else if(h<.035){
-          const row=clamp(Math.round((z-5)/1.9),0,4)
-          const gap=max(0,abs(abs(x)-3.3)-2.18)
-          gain-=.78/(1+(gap*gap+(z-5-1.9*row)**2)*2.7)
-          gain*=1-.85/(1+24*(x-p.x)**2+14*(z-p.z)**2)
-          warm=86/(1+100*(abs(x)-.94)**2)
-        }else if(h<1.38) gain=.65+.35*h/1.38
-        gain*=1-.12*((u/width-.5)**2+(v/height-.5)**2)*3
-        warm*=dim
-        bytes[k]=gain*(bytes[k]+warm)
-        bytes[k+1]=gain*(bytes[k+1]+warm*.5)
-        bytes[k+2]=gain*(bytes[k+2]+warm*.2)
+  // The same bones as the GPU path, applied on the CPU to the light model.
+  function drawViewer(v,cam,lamps) {
+    const m=hall.viewer[1],bones=poseViewer(v),look=lookOf(v),probe=probeAt(light,hall.room.floors,hall.room.chart,v.sit>.5?.5:v.x,v.z)
+    const points=new Float32Array(m.index.length*3),tones=new Uint8ClampedArray(m.index.length/3*4),s=new Float32Array(8)
+    const move=(i,o)=>{
+      const bone=m.normals[4*i+3],first=floor(bone+.03),blend=bone-first
+      for(let r=0;r<3;r++){
+        const row=b=>{const q=12*b+4*r;return bones[q]*m.at[3*i]+bones[q+1]*m.at[3*i+1]+bones[q+2]*m.at[3*i+2]+bones[q+3]}
+        points[o+r]=blend>.06?mix(row(first),row(first+1),blend):row(first)
       }
     }
-  }
-  let scratch
-  function drawViewer(p,cam,dim){
-    const vertices=person(p,scratch)
-    if(scratch?.buffer!==vertices.buffer)scratch=new Float32Array(vertices.buffer)
-    draw(vertices,cam,dim,p)
+    for(let k=0;k<m.index.length;k+=3){
+      const a=m.index[k],kind=m.paint[4*a+3],own=kind<TRIM?look[kind-SKIN]:0xffffff
+      for(let j=0;j<3;j++)move(m.index[k+j],3*(k+j))
+      const up=m.normals[4*a+1]
+      s.set([16,8,0].map((b,c)=>lin(m.paint[4*a+c]*(own>>b&255)/255)))
+      s.set([probe[0]*(.62+.38*up),probe[1]*.8,probe[2]*.35,probe[3]*.6,kind],3)
+      light3(s,0,lamps,tones,k/3*4)
+    }
+    draw(points,tones,cam)
   }
   return {
-    frame(p,cam,dim,peers=[]){
-      if(width!==canvas.width||height!==canvas.height){
+    frame(viewers,cam,lamps){
+      if(width!==canvas.width||height!==canvas.height||!image){
         width=canvas.width;height=canvas.height
         image=ctx.createImageData(width,height)
         depth=new Float32Array(width*height)
       }
       depth.fill(0)
       image.data.fill(0)
-      draw(room,cam,dim)
-      if(!p.seat)drawViewer(p,cam,dim)
-      for(const q of peers)drawViewer(q,cam,dim)
-      illuminate(p,cam,dim)
+      const key=[...lamps.matrix].map(v=>v.toFixed(2)).join()
+      if(key!==mood){
+        mood=key;colours??=new Uint8ClampedArray(finish.length/2)
+        for(let o=0,k=0;o<finish.length;o+=8,k+=4)light3(finish,o,lamps,colours,k)
+      }
+      draw(room,colours,cam)
+      for(const v of viewers)if(inView(cam,v.x,footing(v.z)+.9,v.z,1.1))drawViewer(v,cam,lamps)
       ctx.putImageData(image,0,0)
     },
-    suspend(){scratch=image=depth=null;width=height=0},
-    dispose(){scratch=image=depth=null}
+    suspend(){image=depth=null;width=height=0},
+    dispose(){image=depth=colours=null}
   }
 }

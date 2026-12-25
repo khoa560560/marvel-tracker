@@ -1,10 +1,11 @@
 {
-  "version": "2026.12.20-marvelhall.27",
+  "version": "2026.12.25-marvelhall.28",
   "assets": [
     "index.html",
     "manifest.webmanifest",
     "assets/index-LiveTmdb2.js",
     "assets/marvel-hall.js",
+    "assets/marvel-hall-light.webp",
     "assets/index-D_ZjDGD4.css",
     "favicon.svg",
     "apple-touch-icon.png",
