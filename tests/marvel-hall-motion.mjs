@@ -72,16 +72,19 @@ try{
   const samples=await page.evaluate(async()=>{
     const v=document.createElement('video'),d=document.createElement('canvas'),x=d.getContext('2d');v.muted=true;v.srcObject=d.captureStream(20);s.append(v)
     const paint=setInterval(()=>{x.fillStyle='#'+(Math.random()*4096|0).toString(16).padStart(3,'0');x.fillRect(0,0,300,150)},40);await v.play()
+    // Reading pixels back on the main thread would freeze the film for tens of milliseconds.
+    window.reads=0;const get=CanvasRenderingContext2D.prototype.getImageData;CanvasRenderingContext2D.prototype.getImageData=function(...a){reads++;return get.apply(this,a)}
     const real=createImageBitmap;let n=0;window.createImageBitmap=async(...a)=>{n++;await new Promise(r=>setTimeout(r,25));return real(...a)}
     for(let i=0;i<5;i++){hall.update(false,0,true);await new Promise(r=>setTimeout(r,5));hall.update(false,0,false)}
     hall.update(false,0,true);await new Promise(r=>setTimeout(r,60));n=0;await new Promise(r=>setTimeout(r,1200));clearInterval(paint);hall.update(false,1,false);v.remove();return n
   })
   assert(samples>=2&&samples<=6,'one sampling loop: '+samples)
+  assert.equal(await page.evaluate(()=>reads),0,'colours are read in the worker')
   await page.waitForTimeout(3000)
   // Film light fades in; the lamps fade out and come back.
   for(const [house,film] of [[0,true],[1,false]]){
     const fade=await page.evaluate(async([h,f])=>{lamps.length=0;hall.update(false,h,f);await new Promise(r=>setTimeout(r,3200));return lamps},[house,film])
-    assert(fade.length>10,'lamps change gradually')
+    assert(fade.length>10&&fade.length<130,'lamps change gradually, near 30 frames a second: '+fade.length)
     assert(Math.abs(fade.at(-1)-fade[0])>1&&fade.slice(1).every((v,i)=>Math.abs(v-fade[i])<.7),'no sudden jump in brightness')
     await quiet('a light change')
   }

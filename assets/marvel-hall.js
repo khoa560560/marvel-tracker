@@ -932,6 +932,21 @@ function lampState(house,picture) {
     picture[0]*3.7*k,picture[1]*3.7*k,picture[2]*3.7*k,0, 1.5*step*k,.88*step*k,.42*step*k,0])
   return {matrix,glow:new Float32Array([.02+3.2*h,.05+1.5*accent,.9*step,.55+.35*house])}
 }
+// Average linear colour of a 16x9 picture. Reading pixels waits for the GPU for
+// tens of milliseconds, so this runs in a worker and never holds up the film.
+const readerSource=`const c=new OffscreenCanvas(16,9).getContext('2d',{willReadFrequently:true})
+onmessage=({data})=>{
+  c.drawImage(data,0,0);data.close()
+  const p=c.getImageData(0,0,16,9).data,s=[0,0,0]
+  for(let i=0;i<p.length;i+=4)for(let k=0;k<3;k++)s[k]+=(p[i+k]/255)**2.2/144
+  postMessage(s)
+}`
+function pictureReader() {
+  const url=URL.createObjectURL(new Blob([readerSource],{type:'text/javascript'}))
+  const worker=new Worker(url)
+  URL.revokeObjectURL(url)
+  return worker
+}
 const standbyPicture=[.030,.012,.012], filmPicture=[.26,.29,.34]
 
 export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guestSpawn=false,light=null,level='auto',look=1) {
@@ -964,7 +979,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   // Lamp levels glide to their targets; the picture adds its own light.
   const glide={house:1,picture:standbyPicture.slice()}
   let houseTarget=1,pictureTarget=standbyPicture,playing=false,sampler=0
-  let probe=null,probing=0
+  let reader=null,probing=0
   const blockedSources=new Set()
   function settle(dt) {
     let busy=false
@@ -990,19 +1005,19 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
       try{
         const small=await createImageBitmap(video,{resizeWidth:16,resizeHeight:9,resizeQuality:'low'})
         if(disposed||turn!==probing)return small.close()
-        probe??=Object.assign(document.createElement('canvas'),{width:16,height:9}).getContext('2d',{willReadFrequently:true})
-        probe.drawImage(small,0,0);small.close()
-        const px=probe.getImageData(0,0,16,9).data,sum=[0,0,0]
-        for(let i=0;i<px.length;i+=4)for(let c=0;c<3;c++)sum[c]+=(px[i+c]/255)**2.2/144
+        reader??=pictureReader()
+        const sum=await new Promise((resolve,reject)=>{
+          reader.onmessage=e=>resolve(e.data);reader.onerror=reject
+          reader.postMessage(small,[small])
+        })
         const next=sum.map(v=>.012+.95*v)
-        if(playing&&next.some((v,i)=>abs(v-pictureTarget[i])>.015)){pictureTarget=next;glow()}
+        if(turn===probing&&playing&&next.some((v,i)=>abs(v-pictureTarget[i])>.015)){pictureTarget=next;glow()}
       }catch(error){
-        // A cross-origin source without CORS taints the probe for good: drop it
-        // and leave that source alone. Other errors only mean no frame yet.
-        if(error.name==='SecurityError'){
-          probe=null
+        // InvalidStateError only means no frame yet. Anything else, usually a
+        // cross-origin source without CORS, will not change: leave it alone.
+        if(error.name!=='InvalidStateError'){
           blockedSources.add(source)
-          if(playing){pictureTarget=filmPicture;glow()}
+          if(turn===probing&&playing){pictureTarget=filmPicture;glow()}
         }
       }
     }
@@ -1011,7 +1026,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   // Light-only changes need far fewer frames than motion. A seated viewer is
   // watching the film, so the dim room around it gets by with even less.
   const watching=()=>playing&&p.sit===1
-  const glow=()=>{if(!lightTimer&&!request)lightTimer=setTimeout(()=>{lightTimer=0;schedule()},watching()?110:66)}
+  const glow=(ms=watching()?110:66)=>{if(!lightTimer&&!request)lightTimer=setTimeout(()=>{lightTimer=0;schedule()},ms)}
 
   function toggleSeat(target) {
     // A viewer who loses the seat gives it up even while the film is enlarged.
@@ -1116,7 +1131,9 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
         const own=cam.boom>.75&&!(p.sit>0&&leap)&&p.sit<.55
         gpu.frame(own?[p,...peers.values()]:[...peers.values()],cam,lampState(glide.house,glide.picture),low)
       }
-      if(moving||friends.busy||abs(glide.house-houseTarget)>.004){if(!request)request=requestAnimationFrame(frame)}
+      if(moving||friends.busy&&!watching()){if(!request)request=requestAnimationFrame(frame)}
+      // Fading lamps look continuous at 30 frames a second on any display.
+      else if(friends.busy||abs(glide.house-houseTarget)>.004)glow(28)
       else if(fading)glow()
       else last=0
     } catch(error) {console.error(error);fail()}
@@ -1272,6 +1289,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
       resize.disconnect()
       events.abort()
       peers.clear()
+      reader?.terminate()
       gpu.dispose()
       gl?.getExtension('WEBGL_lose_context')?.loseContext()
     }
