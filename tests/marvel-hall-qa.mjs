@@ -39,7 +39,8 @@ async function check(mobile){
     ? r.fulfill({json:{results:[]}}) : r.abort())
   let sockets=0
   await page.routeWebSocket(/supabase/,ws=>{sockets++;ws.close()})
-  if(!mobile) await page.route('**/marvel-hall.js*',r=>r.abort(),{times:1})
+  let down=true
+  if(!mobile) await page.route('**/marvel-hall.js*',r=>down?r.abort():r.continue())
   else{
     // The engine is held back until the light atlas has been asked for as well.
     const atlas=page.waitForRequest(/marvel-hall-light/,{timeout:5000}).catch(()=>errors.push('the light atlas waits for the engine'))
@@ -59,15 +60,21 @@ async function check(mobile){
   const dialog=page.locator('[role=dialog]')
   assert.equal(await dialog.locator('input,select').count(),0)
   const marvel=dialog.getByRole('button',{name:'Marvel',exact:true})
+  const asked=[]
   if(!mobile){
-    const asked=[];page.on('request',r=>{if(r.url().includes('/marvel-hall'))asked.push(r.url())})
+    page.on('request',r=>{if(r.url().includes('/marvel-hall'))asked.push(r.url())})
     await dialog.getByRole('button',{name:/^T1/}).hover();await page.waitForTimeout(200)
     assert.deepEqual(asked,[],'pointing at T1 loads nothing of the Marvel hall')
     await marvel.hover();await page.waitForTimeout(400)
     assert(asked.some(u=>u.includes('marvel-hall.js'))&&asked.some(u=>u.includes('marvel-hall-light')),'the hall is made ready while the pointer is on its card')
   }
   await marvel.click()
-  if(!mobile) await page.locator('.mh-notice button').click()
+  if(!mobile){
+    const engine=()=>asked.filter(u=>u.includes('marvel-hall.js')).length
+    await page.locator('.mh-notice button').waitFor()
+    assert.equal(engine(),2,'a download that failed under the pointer is tried again at the click')
+    down=false;await page.locator('.mh-notice button').click()
+  }
   await page.locator('.app-main-pane').waitFor({state:'detached'})
   const canvas=page.locator('.mh-hall[data-state=ready] canvas')
   await canvas.waitFor()

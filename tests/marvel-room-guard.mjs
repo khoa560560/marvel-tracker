@@ -106,11 +106,12 @@ async function open(url,context){
     const src=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src')
     Object.defineProperty(HTMLMediaElement.prototype,'src',{...src,set(v){loaded.push(v);src.set.call(this,v)}})
   })
-  // The server's list of viewers often comes late: "deaf" pages miss its changes. A "dead" link carries nothing and reports nothing.
+  // The server's list of viewers often comes late: "deaf" pages miss its changes. A "dead" link carries nothing and reports nothing, a "held" one delivers later.
   await page.routeWebSocket(/supabase/,ws=>{
-    const server=ws.connectToServer();page.link=ws
-    ws.onMessage(m=>{if(page.dead!==ws)server.send(m)})
-    server.onMessage(m=>{if(page.dead!==ws&&!(page.deaf&&String(m).includes('presence_diff')))ws.send(m)})
+    if(page.refused)return ws.close({code:1001})
+    const server=ws.connectToServer(),pass=run=>page.held?page.held.push(run):run();page.link=ws
+    ws.onMessage(m=>{if(page.dead!==ws)pass(()=>server.send(m))})
+    server.onMessage(m=>{if(page.dead!==ws&&!(page.deaf&&String(m).includes('presence_diff')))pass(()=>ws.send(m))})
   })
   await page.goto(base+url);return page
 }
@@ -120,7 +121,9 @@ async function invited(page){
   return'/'+new URL(await page.evaluate(()=>invitation)).search
 }
 async function room(){
-  const host=await open('/?cinema=marvel'),invite=await invited(host),link=new URLSearchParams(invite.slice(1))
+  // Another tab where the cinema was only opened must not keep the host from getting this room back.
+  const idle=await open('/?cinema=marvel');await ready(idle)
+  const host=await open('/?cinema=marvel',idle.context()),invite=await invited(host),link=new URLSearchParams(invite.slice(1))
   await host.getByText(/người trong rạp/).waitFor()
   return{host,invite,code:link.get('room'),key:link.get('host')}
 }
@@ -252,9 +255,18 @@ try{
   await untouched([a.host,victim,late],'E','the host lost control after a reload')
   pass('a returning host shares the film that is already playing and controls it, even with the clock set back')
   // Wi-Fi that drops for a moment can leave a link that is dead but never closes.
-  victim.dead=victim.link;await press(a.host,'Tạm dừng');await paused(late,true)
-  await paused(victim,true,20000);await press(a.host,'Phát tiếp');await paused(victim,false)
+  // Supabase does not reconnect a hidden tab, so a hidden one must sit out a slow moment instead of hanging up.
+  await late.evaluate(()=>{for(const [k,v] of [['hidden',true],['visibilityState','hidden']])Object.defineProperty(document,k,{get:()=>v,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))})
+  const stall=sleep(14000);late.held=[];victim.dead=victim.link;await press(a.host,'Tạm dừng')
+  await paused(victim,true,20000)
   pass('a friend whose link died without a word is back in step within 20 seconds')
+  await stall;const held=late.held;late.held=null;for(const run of held)run();await paused(late,true)
+  await press(a.host,'Phát tiếp');await Promise.all([victim,late].map(p=>paused(p,false)))
+  pass('a slow moment does not cut off a hidden tab')
+  // The host stops the film while a friend is offline.
+  victim.refused=true;await victim.link.close({code:1001});await press(a.host,'Dừng phát');await late.waitForFunction(()=>!document.querySelector('.mh-player video'))
+  victim.refused=false;await victim.waitForFunction(()=>!document.querySelector('.mh-player video'))
+  pass('a friend who was offline when the host stopped the film does not keep watching alone')
   await a.host.goto(base+'/?cinema=marvel');await ready(a.host)
   // An intruder's entry under the host's name is still listed, and the host's own comes late.
   await reads(victim,/Chủ rạp không có trong phòng/);victim.deaf=true

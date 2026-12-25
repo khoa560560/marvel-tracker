@@ -164,6 +164,8 @@ async function main() {
   try {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('[data-earth-filter="true"]').waitFor({ timeout: 15000 });
+    // The filter appears a moment before its list of Earths.
+    await page.locator('[data-earth-opt="Earth-616"]').waitFor({ state: 'attached', timeout: 15000 });
 
     // 1. Dynamic Earth filter options check
     const opts = await page.locator('[data-earth-opt]').evaluateAll((els) =>

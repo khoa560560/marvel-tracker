@@ -1050,12 +1050,18 @@ const _roomStore=(mode,run)=>new Promise((ok,no)=>{
     tx.onabort=()=>{db.close();no(tx.error)};
   };
 });
-let _ownsRoom=!1,_claim=null;
-async function _hostKey(){
-  _ownsRoom=await(_claim||=new Promise(ok=>navigator.locks.request("marvel-room",{ifAvailable:true},l=>{ok(!!l);return l&&new Promise(()=>{})}).catch(()=>ok(!1))));
+let _ownsRoom=!1,_claim=null,_unclaim=null;
+async function _claimRoom(){
+  _ownsRoom=await(_claim||=new Promise(ok=>navigator.locks.request("marvel-room",{ifAvailable:true},l=>{ok(!!l);return l&&new Promise(free=>{_unclaim=free})}).catch(()=>ok(!1))));
   if(!_ownsRoom)_claim=null;
-  const room=_ownsRoom&&await _roomStore("readonly",s=>s.get("room"));
-  return room&&Date.now()-room.at<432e5?{...room,last:Number(localStorage.getItem("marvel-room-n"))||0}:_newKey();
+  return _ownsRoom;
+}
+async function _hostKey(){
+  const room=await _claimRoom()&&await _roomStore("readonly",s=>s.get("room"));
+  if(room&&Date.now()-room.at<432e5)return{...room,last:Number(localStorage.getItem("marvel-room-n"))||0};
+  // A tab with no room to keep must not stand in the way of the tab that opens one.
+  if(_ownsRoom){_ownsRoom=!1;_claim=null;_unclaim()}
+  return _newKey();
 }
 // Wraps one channel in place: packets leave signed, and only verified ones reach the room's handlers.
 function _guardRoom(ch,me,hostId){
@@ -1287,7 +1293,7 @@ const _loadHall=tag=>{
 };
 // Pointing at the Marvel card starts the work, so the hall is ready by the click. The next hall to open takes it.
 let _hallAhead=null;
-const _prepareHall=()=>{_hallAhead??=_loadHall("?v="+encodeURIComponent(_APP_VERSION));_hallAhead.catch(()=>{})};
+const _prepareHall=()=>{const hall=_hallAhead??=_loadHall("?v="+encodeURIComponent(_APP_VERSION));hall.catch(()=>{if(_hallAhead===hall)_hallAhead=null})};
 function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSeat,reservedSeat,guestSpawn,view=_mhView()}){
   const canvas=ve.useRef(null), screen=ve.useRef(null), stick=ve.useRef(null), scene=ve.useRef(null);
   const [attempt,retry]=ve.useState(0);
@@ -1307,7 +1313,7 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
       if(controls){controls.current=null;onSeat("")}
       setState("error");
     };
-    const timeout=setTimeout(fail,12000);
+    const timeout=setTimeout(fail,15000);
     if(attempt)_hallAhead=_loadHall("?retry="+Date.now());
     _prepareHall();
     const loading=_hallAhead;_hallAhead=null;
@@ -1966,7 +1972,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     captureSession.current++;
     if(fxTimerRef.current){clearTimeout(fxTimerRef.current);fxTimerRef.current=null}if(mvCdTimerRef.current){clearInterval(mvCdTimerRef.current);mvCdTimerRef.current=null}if(rtcTimeoutRef.current){clearTimeout(rtcTimeoutRef.current);rtcTimeoutRef.current=null}if(ytTickRef.current){clearInterval(ytTickRef.current);ytTickRef.current=null}setMvCountdown(null);setT1IntroOpen(!1);setT1Showcase({open:!1,tab:"hof",year:2025});
     for(const pc of pcsRef.current.values()){try{pc.close()}catch{}}
-    pcsRef.current.clear();pendingIceRef.current.clear();offerTsRef.current.clear();rtcRetryRef.current=0;shareBusyRef.current=!1;
+    pcsRef.current.clear();pendingIceRef.current.clear();offerTsRef.current.clear();rtcRetryRef.current=0;shareBusyRef.current=!1;stoppedFilm.current=!1;
     if(localStreamRef.current){
       localStreamRef.current.getTracks().forEach(t=>t.stop());
       localStreamRef.current=null;
@@ -2004,7 +2010,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     if(!keyRef.current){_showKbToast("Chưa mở được phòng chung an toàn. Hãy thử lại sau giây lát.");return;}
     const key=keyRef.current,code=key.code||"MCU-"+(100000+Math.floor(Math.random()*900000));
     if(key.code)_showKbToast("Đã mở lại phòng cũ. Bạn bè còn ở trong phòng sẽ xem tiếp cùng bạn.",4000);
-    else if(_ownsRoom)_roomStore("readwrite",s=>s.put({...key,code,at:Date.now()},"room")).catch(()=>{});
+    else _claimRoom().then(owns=>owns&&_roomStore("readwrite",s=>s.put({...key,code,at:Date.now()},"room"))).catch(()=>{});
     setParty(true);setHostCode(code);
     enterRoom(code,true,"marvel",physicalSeatRef.current,solo);
     void copyInviteFor(code,"marvel");
@@ -2616,6 +2622,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       }
     });
     const shareFilm=()=>{
+      // Friends who were offline when the film was stopped still have it on.
+      if(lockedTheme==="marvel"&&stoppedFilm.current&&!ytIdRef.current&&!extMediaRef.current&&!localStreamRef.current)ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:null,extMedia:null})});
       if(ytIdRef.current||extMediaRef.current)ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current?.groupStart?{...extMediaRef.current,groupStart:false}:extMediaRef.current,paused:isPausedRef.current,...(lockedTheme==="marvel"?{snapshot:true}:{})})});
     };
     ch.on("broadcast",{event:"wp-req"},({payload:p})=>{
@@ -2631,6 +2639,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
             if(isPausedRef.current)ch.send({type:"broadcast",event:"wp-pause",payload:stamp({from:peerIdRef.current,paused:!0})});
           },1400);
         }
+        else shareFilm();
         if(msgsRef.current.length>0)ch.send({type:"broadcast",event:"wp-chat-hist",payload:stamp({msgs:msgsRef.current.slice(-25)})});
         if(localStreamRef.current)createHostOfferFor(p.from);
       }
@@ -2817,7 +2826,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   // A dropped Wi-Fi can leave a dead link that never closes. Without this, Supabase notices only after 25-50 s.
   ve.useEffect(()=>{
     if(step!=="room"||themeId!=="marvel")return;
-    const beat=setInterval(()=>_getWpClient()?.realtime.sendHeartbeat(),6000);
+    // Supabase does not reconnect a hidden tab, so there a slow moment must not end the link.
+    const beat=setInterval(()=>{if(!document.hidden)_getWpClient()?.realtime.sendHeartbeat()},6000);
     return()=>clearInterval(beat);
   },[step,themeId]);
 
@@ -3036,7 +3046,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   };
   // Guests cannot start or stop the film, so say when nobody is holding it.
   const hostHere=members.some(m=>m.host),hostAway=themeId==="marvel"&&step==="room"&&!isHost&&rtStatus==="live"&&!hostHere;
-  const hostSeen=ve.useRef(!1),hostClosed=ve.useRef(!1);
+  const hostSeen=ve.useRef(!1),hostClosed=ve.useRef(!1),stoppedFilm=ve.useRef(!1);
   ve.useEffect(()=>{
     if(step!=="room")hostSeen.current=!1;
     else if(hostHere){hostSeen.current=!0;hostClosed.current=!1}
@@ -3166,7 +3176,7 @@ const handleHostTogglePause=()=>{
     setYtId(null);setExtMedia(null);setIsPaused(!1);setMediaErr("");setMediaLoading(!1);ytPosRef.current=0;
     if(solo)setLinkStatus({state:"idle",msg:"",suggestLiveTab:false});
     setStatusTxt("Đã dừng phát video.");
-    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:_stampWp({from:peerIdRef.current,ytId:null,extMedia:null})});
+    if(chRef.current){stoppedFilm.current=!0;chRef.current.send({type:"broadcast",event:"wp-yt",payload:_stampWp({from:peerIdRef.current,ytId:null,extMedia:null})})}
   };
   const handlePlayYt=(e,directUrl)=>{
     e&&e.preventDefault();
