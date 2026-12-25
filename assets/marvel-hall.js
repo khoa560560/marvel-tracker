@@ -897,7 +897,7 @@ function camera(p,width,height) {
   const t=ease(clamp(p.sit??(p.seat?1:0),0,1))
   let v
   if(t<=0)v=walkingView(p,width,height)
-  else if(t>=1)v=seatedView(p,width,height)
+  else if(t>=1)v=seatedView(p.seat?p:p.chair,width,height)
   else{
     // Move between standing and sitting in one continuous motion.
     const a=walkingView(p.seat?p.stood:p,width,height),b=seatedView(p.seat?p:p.chair,width,height),m=k=>mix(a[k],b[k],t)
@@ -964,9 +964,8 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   // Lamp levels glide to their targets; the picture adds its own light.
   const glide={house:1,picture:standbyPicture.slice()}
   let houseTarget=1,pictureTarget=standbyPicture,playing=false,sampler=0
-  const probeCanvas=document.createElement('canvas');probeCanvas.width=16;probeCanvas.height=9
-  let probeContext
-  const blockedSources=new WeakSet()
+  let probe=null,probing=0
+  const blockedSources=new Set()
   function settle(dt) {
     let busy=false
     const step=(now,to,rate)=>{
@@ -982,26 +981,32 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   // allows reading it (same-origin files, CORS or a shared tab). Protected or
   // embedded sources keep a steady neutral light instead.
   async function samplePicture() {
-    sampler=0
+    // A newer call always replaces the loop that is still running.
+    const turn=++probing
+    clearTimeout(sampler)
     if(disposed||suspended||!playing||!gl||level==='low'||document.hidden)return
-    const video=screen.querySelector('video')
-    if(video&&video.readyState>=2&&video.videoWidth&&!blockedSources.has(video)&&!(video.paused&&pictureTarget!==filmPicture)){
+    const video=screen.querySelector('video'),source=video?.currentSrc||video?.srcObject
+    if(video&&video.readyState>=2&&video.videoWidth&&!blockedSources.has(source)&&!(video.paused&&pictureTarget!==filmPicture)){
       try{
         const small=await createImageBitmap(video,{resizeWidth:16,resizeHeight:9,resizeQuality:'low'})
-        if(disposed)return small.close()
-        probeContext??=probeCanvas.getContext('2d',{willReadFrequently:true})
-        probeContext.drawImage(small,0,0);small.close()
-        const px=probeContext.getImageData(0,0,16,9).data,sum=[0,0,0]
+        if(disposed||turn!==probing)return small.close()
+        probe??=Object.assign(document.createElement('canvas'),{width:16,height:9}).getContext('2d',{willReadFrequently:true})
+        probe.drawImage(small,0,0);small.close()
+        const px=probe.getImageData(0,0,16,9).data,sum=[0,0,0]
         for(let i=0;i<px.length;i+=4)for(let c=0;c<3;c++)sum[c]+=(px[i+c]/255)**2.2/144
         const next=sum.map(v=>.012+.95*v)
         if(playing&&next.some((v,i)=>abs(v-pictureTarget[i])>.015)){pictureTarget=next;glow()}
-      }catch{
-        // Tainted by a cross-origin source without CORS. Do not try again.
-        blockedSources.add(video)
-        if(playing){pictureTarget=filmPicture;glow()}
+      }catch(error){
+        // A cross-origin source without CORS taints the probe for good: drop it
+        // and leave that source alone. Other errors only mean no frame yet.
+        if(error.name==='SecurityError'){
+          probe=null
+          blockedSources.add(source)
+          if(playing){pictureTarget=filmPicture;glow()}
+        }
       }
     }
-    if(playing&&!suspended&&!disposed)sampler=setTimeout(samplePicture,250)
+    if(turn===probing&&playing&&!suspended&&!disposed)sampler=setTimeout(samplePicture,250)
   }
   // Light-only changes need far fewer frames than motion. A seated viewer is
   // watching the film, so the dim room around it gets by with even less.
@@ -1009,18 +1014,22 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   const glow=()=>{if(!lightTimer&&!request)lightTimer=setTimeout(()=>{lightTimer=0;schedule()},watching()?110:66)}
 
   function toggleSeat(target) {
-    if(!onSeat||suspended)return
+    // A viewer who loses the seat gives it up even while the film is enlarged.
+    if(!onSeat||suspended&&!p.seat)return
+    const midway=p.sit>0&&p.sit<1
     if(p.seat){
       // Stand in the clear legroom in front of the chair, never inside a row.
+      // Changing your mind on the way returns to where you came from.
       p.chair={x:p.x,seat:p.seat,yaw:p.yaw,tilt:p.tilt,zoom:p.zoom}
-      Object.assign(p,{seat:null,z:p.seat.z-.95,yaw:0,tilt:0,facing:0,gait:0,step:0,zoom:p.stood?.zoom??0})
+      Object.assign(p,{seat:null,z:p.seat.z-.95,yaw:0,tilt:0,facing:0,gait:0,step:0,zoom:p.stood?.zoom??0},midway?p.stood:null)
     }else{
-      const seat=target||nearestSeat(p,canSeat)
+      const back=midway&&!target&&p.chair&&canSeat(p.chair.seat.id)
+      const seat=target||(back?p.chair.seat:nearestSeat(p,canSeat))
       if(!seat||!canSeat(seat.id))return
       const {x,z,yaw,tilt,zoom,facing}=p
       p.stood={x,z,yaw,tilt,zoom,facing}
       Object.assign(p,{seat,x:seat.x,z:seat.z-.1,yaw:Math.atan2(-seat.x,seat.z),
-        facing:0,tilt:0,zoom:0,gait:0,step:0})
+        facing:0,tilt:0,zoom:0,gait:0,step:0},back?{yaw:p.chair.yaw,tilt:p.chair.tilt,zoom:p.chair.zoom}:null)
     }
     if(reduced)p.sit=p.seat?1:0
     canvas.parentElement.style.cursor=''
@@ -1076,7 +1085,8 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
       const moving=Boolean(distance||p.gait||drag?.moved||sitting)
       // Adapt to sustained frame time with hysteresis; recovery is cautious.
       if(moving&&level==='auto'){
-        slow=gap>27 ? slow+1 : max(0,slow-.34)
+        // Battery savers cap at 30 fps; fewer pixels would not help there.
+        slow=gap>38 ? slow+1 : max(0,slow-.34)
         calm=gap>22 ? 0 : calm+1
         if(slow>=8&&tuned>.5){tuned=max(.5,tuned*.8);slow=calm=0;patience=min(3000,patience*2)}
         else if(calm>patience&&tuned<1){tuned=min(1,tuned*1.25);calm=0}
@@ -1086,17 +1096,17 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
       // The Full HD DOM video never shares this framebuffer, so the picture
       // stays sharp at every graphics level. A short hold avoids reallocating
       // the framebuffer between quick taps.
-      const desktop=Boolean(gl&&hdPlane.matches)
-      if(desktop&&moving)motionUntil=now+240
-      const motion=desktop&&(moving||now<motionUntil)
+      if(gl&&moving)motionUntil=now+240
+      const motion=Boolean(gl)&&now<motionUntil
       clearTimeout(restoreTimer);restoreTimer=0
       if(motion&&!moving)restoreTimer=setTimeout(schedule,max(16,motionUntil-now+8))
       const budget={low:[.62e6,.9e6],medium:[1.3e6,1.8e6],high:[2.1e6,3.2e6],auto:[1.5e6*tuned,2.1e6]}[level]
       const pixels=gl?min(budget[motion?0:1],watching()&&level!=='high'?1.1e6:Infinity):moving?.28e6:1.15e6
       const low=level==='low',ratio=low?.8:min(devicePixelRatio,1.5)
-      const scale=min(moving||motion ? ratio : low?ratio:max(ratio,antialias&&level!=='high'?1:1.35),sqrt(pixels/(width*height)))
+      const scale=min(moving||motion ? ratio*(level==='auto'?sqrt(tuned):1) : low?ratio:max(ratio,antialias&&level!=='high'?1:1.35),sqrt(pixels/(width*height)))
       const w=Math.round(width*scale),h=Math.round(height*scale)
-      if(canvas.width!==w)canvas.width=w; if(canvas.height!==h)canvas.height=h
+      // Resizing clears the canvas, so this frame must be drawn.
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}
       cam=camera(p,width,height)
       project(screen,cam,hdPlane.matches ? 1920 : 960)
       if(dirty||moving||fading||friends.visible){
@@ -1133,7 +1143,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   })
   on(window,'keyup',e=>{if(keys.delete(e.code))schedule()})
   on(window,'blur',release)
-  on(document,'visibilitychange',()=>{release();if(!document.hidden&&playing&&!sampler)samplePicture()})
+  on(document,'visibilitychange',()=>{release();if(!document.hidden&&playing)samplePicture()})
   on(document,'focusin',e=>{if(e.target.matches('input,textarea,select'))release()})
   function steer(e) {
     const r=stick.getBoundingClientRect()
@@ -1233,7 +1243,6 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
         playing=film
         pictureTarget=film?filmPicture:standbyPicture
       }
-      clearTimeout(sampler);sampler=0
       if(focus){
         clearTimeout(restoreTimer);clearTimeout(lightTimer);restoreTimer=lightTimer=0
         motionUntil=0
@@ -1252,8 +1261,9 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
       look=nextLook
       if(nextLevel===level)return
       level=nextLevel;tuned=1;slow=calm=0
+      if(playing&&level==='low')pictureTarget=filmPicture
       schedule()
-      if(playing&&!sampler)samplePicture()
+      if(playing)samplePicture()
     },
     dispose(){
       disposed=true
