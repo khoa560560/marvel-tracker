@@ -878,6 +878,8 @@ body:has(.mh-hall[data-focus=true]) .jarvis-fab.jarvis-in-cinema {display:none}
 .mh-venues img {max-width:85%;margin-bottom:8px}
 .mh-venues span,.mh-party-link {color:#d3c3c1;font-size:12px}
 .mh-party-link:hover {text-decoration:underline}
+.mh-party-link {position:relative}
+.mh-party-link::after {content:"";position:absolute;inset:-12px -16px}
 .mh-solo {--edge:max(16px,env(safe-area-inset-right));--foot:max(16px,env(safe-area-inset-bottom))}
 .mh-solo .mh-hall {position:absolute;inset:0}
 .mh-solo[data-seat]:not([data-seat=""]) .mh-stick {display:none}
