@@ -1277,6 +1277,16 @@ function _resolveInviteParams(rawRoom,rawTheme){
   if(/^\d{3,6}$/.test(cleanRaw))return{room:_normCode(cleanRaw,fallback),theme:fallback};
   return{room:cleanRaw.toUpperCase(),theme:fallback};
 }
+// What the hall needs before its canvas exists. The atlas comes with the engine and has its own time limit,
+// so a slow line only delays the hall, which still opens under even light when the baked atlas is missing.
+const _loadHall=tag=>{
+  const stop=new AbortController(),late=setTimeout(()=>stop.abort(),6000);
+  const atlas=fetch("./assets/marvel-hall-light.webp"+tag,{signal:stop.signal}).then(r=>r.blob()).catch(()=>null).finally(()=>clearTimeout(late));
+  return import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>({startHall,light:await loadLight(atlas)}));
+};
+// Pointing at the Marvel card starts the work, so the hall is ready by the click. The next hall to open takes it.
+let _hallAhead=null;
+const _prepareHall=()=>{_hallAhead??=_loadHall("?v="+encodeURIComponent(_APP_VERSION));_hallAhead.catch(()=>{})};
 function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSeat,reservedSeat,guestSpawn,view=_mhView()}){
   const canvas=ve.useRef(null), screen=ve.useRef(null), stick=ve.useRef(null), scene=ve.useRef(null);
   const [attempt,retry]=ve.useState(0);
@@ -1297,20 +1307,17 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
       setState("error");
     };
     const timeout=setTimeout(fail,12000);
-    const tag=attempt?"?retry="+Date.now():"?v="+encodeURIComponent(_APP_VERSION);
-    // The atlas comes with the engine and has its own time limit, so a slow line only delays the hall.
-    const stop=new AbortController(),late=setTimeout(()=>stop.abort(),6000);
-    const atlas=fetch("./assets/marvel-hall-light.webp"+tag,{signal:stop.signal}).then(r=>r.blob()).catch(()=>null);
-    import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>{
+    if(attempt)_hallAhead=_loadHall("?retry="+Date.now());
+    _prepareHall();
+    const loading=_hallAhead;_hallAhead=null;
+    loading.then(({startHall,light})=>{
       clearTimeout(timeout);
-      // The hall still opens under even light when the baked atlas is missing.
-      const light=await loadLight(atlas);
       if(!alive)return;
       scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false,guestSpawn,light,view.level,view.look);
       if(controls)controls.current=scene.current;
       setState("ready");
     }).catch(fail);
-    return()=>{alive=false;clearTimeout(timeout);clearTimeout(late);stop.abort();scene.current?.dispose();scene.current=null;if(controls)controls.current=null};
+    return()=>{alive=false;clearTimeout(timeout);scene.current?.dispose();scene.current=null;if(controls)controls.current=null};
   },[attempt]);
   ve.useEffect(()=>{scene.current?.update(focus,dim,Boolean(playing))},[state,dim,focus,playing]);
   ve.useEffect(()=>{scene.current?.tune(view.level,view.look)},[state,view.level,view.look]);
@@ -3513,7 +3520,7 @@ const handleHostTogglePause=()=>{
       C.jsx("button",{className:"mh-close",type:"button","aria-label":"Đóng",onClick:cl,children:"×"}),
       C.jsx("h2",{children:"Chọn rạp 3D"}),
       C.jsx("div",{className:"mh-venues",children:Object.values(_WP_THEMES).map(t=>C.jsxs("button",{
-        type:"button","aria-label":t.name,onClick:t.id==="marvel"?enterSolo:()=>setThemeId("t1"),
+        type:"button","aria-label":t.name,onClick:t.id==="marvel"?enterSolo:()=>setThemeId("t1"),onPointerEnter:t.id==="marvel"?_prepareHall:void 0,
         children:[C.jsx(_CinemaLogo,{id:t.id,size:"lg"}),C.jsx("strong",{children:t.name}),
           C.jsx("span",{children:t.id==="marvel"?"Vào rạp ngay":"Xem cùng bạn bè"})]
       },t.id))}),

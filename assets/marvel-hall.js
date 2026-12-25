@@ -559,22 +559,28 @@ export function buildHall() {
 }
 const seatTile=s=>s.row*atlas.columns+floor((abs(s.x)-1.05)/.9)
 
+let sheets
+const drawSheets=()=>({grain:grainSheet(),prints:printSheet()})
+
 // The atlas ships as four greyscale panels in one WebP, two by two. The request resolves to its blob.
 export async function loadLight(request) {
   try{
     const decoding=createImageBitmap(await request),n=atlas.size
-    // The browser decodes on another thread, so the room is built meanwhile.
-    buildHall()
+    // The browser decodes on another thread once it has had a moment to hand the file over.
+    // The room is built and its small textures are drawn meanwhile.
+    decoding.catch(()=>{})
+    await new Promise(r=>setTimeout(r,4))
+    buildHall();sheets??=drawSheets()
     const picture=await decoding
     if(picture.width!==2*n||picture.height!==2*n)return null
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=n
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=2*n
     const ctx=canvas.getContext('2d',{willReadFrequently:true}),data=new Uint8Array(n*n*4)
-    for(let c=0;c<4;c++){
-      ctx.drawImage(picture,-(c%2)*n,-(c>>1)*n)
-      const pixels=ctx.getImageData(0,0,n,n).data
-      for(let i=0;i<pixels.length;i+=4)data[i+c]=pixels[i+1]
+    ctx.drawImage(picture,0,0);picture.close()
+    const pixels=ctx.getImageData(0,0,2*n,2*n).data,right=4*n,below=8*n*n
+    canvas.width=0
+    for(let y=0,i=0;y<n;y++)for(let x=0,at=8*n*y;x<n;x++,at+=4){
+      data[i++]=pixels[at];data[i++]=pixels[at+right];data[i++]=pixels[at+below];data[i++]=pixels[at+below+right]
     }
-    picture.close();canvas.width=0
     return data
   }catch{return null}
 }
@@ -741,8 +747,8 @@ function renderer(gl,light) {
     gl.shaderSource(sh,source);gl.compileShader(sh);gl.attachShader(program,sh);gl.deleteShader(sh)
   }
   gl.linkProgram(program)
-  // The driver compiles on its own, so draw the small textures before asking for the result.
-  const grain=grainSheet(),prints=printSheet(),floors=floorLight(light,hall.room)
+  const {grain,prints}=sheets||drawSheets(),floors=floorLight(light,hall.room)
+  sheets=null
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) {
     const why=gl.getProgramInfoLog(program)
     gl.deleteProgram(program)
@@ -998,13 +1004,14 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   const blockedSources=new Set()
   function settle(dt) {
     let busy=false
-    const step=(now,to,rate)=>{
-      if(reduced||abs(to-now)<.004)return to
+    const step=(now,to,rate,near=.004)=>{
+      if(reduced||abs(to-now)<near)return to
       busy=true
       return mix(now,to,1-Math.exp(-dt*rate))
     }
     glide.house=step(glide.house,houseTarget,2.1)
-    glide.picture=glide.picture.map((v,i)=>step(v,pictureTarget[i],5))
+    // A seated viewer gets few frames, whose steps are larger than this last one, so the faint end is skipped.
+    glide.picture=glide.picture.map((v,i)=>step(v,pictureTarget[i],5,watching()?.012:.004))
     return busy
   }
   // Average colour of the picture, a few times a second, only when the browser

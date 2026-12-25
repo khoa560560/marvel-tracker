@@ -58,7 +58,15 @@ async function check(mobile){
   await page.locator('button[title*="Rạp chiếu 3D"]').first().click()
   const dialog=page.locator('[role=dialog]')
   assert.equal(await dialog.locator('input,select').count(),0)
-  await dialog.getByRole('button',{name:'Marvel',exact:true}).click()
+  const marvel=dialog.getByRole('button',{name:'Marvel',exact:true})
+  if(!mobile){
+    const asked=[];page.on('request',r=>{if(r.url().includes('/marvel-hall'))asked.push(r.url())})
+    await dialog.getByRole('button',{name:/^T1/}).hover();await page.waitForTimeout(200)
+    assert.deepEqual(asked,[],'pointing at T1 loads nothing of the Marvel hall')
+    await marvel.hover();await page.waitForTimeout(400)
+    assert(asked.some(u=>u.includes('marvel-hall.js'))&&asked.some(u=>u.includes('marvel-hall-light')),'the hall is made ready while the pointer is on its card')
+  }
+  await marvel.click()
   if(!mobile) await page.locator('.mh-notice button').click()
   await page.locator('.app-main-pane').waitFor({state:'detached'})
   const canvas=page.locator('.mh-hall[data-state=ready] canvas')
