@@ -139,7 +139,14 @@ try {
     v1Chrome: await v1.evaluate(() => !document.querySelector('video')),
     v2CocCoc: await v2.evaluate(() => !document.querySelector('video'))
   };
-  console.log(JSON.stringify({ coccocVer: coccoc.version(), chromeVer: chrome.version(), roomCode, firstAttempt, switchYt, switchBack, stopClean }, null, 2));
+  const failed = [
+    ...Object.entries(firstAttempt).filter(([, r]) => !r.ok).map(([v]) => 'first share to ' + v),
+    ...Object.entries(switchYt).filter(([, ok]) => !ok).map(([v]) => 'switch to YouTube on ' + v),
+    ...Object.entries(switchBack).filter(([, r]) => !r.ok).map(([v]) => 'switch back to the tab on ' + v),
+    ...Object.entries(stopClean).filter(([, ok]) => !ok).map(([v]) => 'stop on ' + v)
+  ];
+  console.log(JSON.stringify({ coccocVer: coccoc.version(), chromeVer: chrome.version(), roomCode, firstAttempt, switchYt, switchBack, stopClean, failed }, null, 2));
+  if (failed.length) process.exitCode = 1;
 } finally {
   await v2Ctx.close(); await v1Ctx.close(); await hostCtx.close();
   await chrome.close(); await coccoc.close(); server.close();

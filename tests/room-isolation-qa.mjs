@@ -2,9 +2,9 @@
  * Marvel Tracker — Complete Room Isolation QA Suite (Marvel Cinema & T1 Legacy Arena)
  *
  * Tests 6 independent browser contexts simultaneously (3 Marvel + 3 T1) on real Supabase Realtime
- * using identical numeric suffixes (MCU-XXXX vs T1-XXXX) plus real MP4/WebM playback,
- * wrong-lobby blocking, conflicting invite URLs, legacy wp-theme injection, cross-room payload spoofing,
- * leave-and-switch-cinema cleanup, offline/reconnect, mobile viewport, and regression checks.
+ * using identical digits (MCU-XXXXXX vs T1-XXXXXX) plus real WebM playback, wrong-room blocking,
+ * conflicting invite URLs, leave-and-switch-cinema cleanup, offline/reconnect, mobile viewport,
+ * and regression checks. Forged packets have their own suite: marvel-room-guard.mjs.
  *
  * Usage:
  *   NODE_PATH=<path-to-playwright-core-node_modules> node tests/room-isolation-qa.mjs [chrome|coccoc]
@@ -28,8 +28,9 @@ const BROWSER_PATHS = {
   coccoc: 'C:\\Program Files\\CocCoc\\Browser\\Application\\browser.exe',
 };
 
+// Two renditions of one ten minute film: told apart by their size, and neither ends during the test.
 const VIDEO_1 = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm';
-const VIDEO_2 = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+const VIDEO_2 = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.240p.vp9.webm';
 
 const results = [];
 function record(name, status, detail = '') {
@@ -103,24 +104,45 @@ function runStaticAndUnitChecks() {
   record('Unit: Room ID & Invite Resolver + No wp-theme', 'PASS', 'All 13 assertions passed');
 }
 
-async function openLobby(page, baseUrl, query = '') {
+// Only T1 still has a lobby. The Marvel cinema opens at once and friends come in through a link.
+async function pickT1(page) {
+  const wpBtn = page.locator('button[title*="Rạp chiếu 3D"]').first();
+  await wpBtn.waitFor({ timeout: 15000 });
+  await wpBtn.click();
+  await page.locator('.mh-choose').getByRole('button', { name: 'T1 Esports', exact: true }).click();
+}
+
+async function openT1Lobby(page, baseUrl, query = '') {
   await page.goto(baseUrl + query, { waitUntil: 'domcontentloaded' });
-  if (!query.includes('room=')) {
-    const wpBtn = page.locator('button[title*="Rạp chiếu 3D"]').first();
-    await wpBtn.waitFor({ timeout: 15000 });
-    await wpBtn.click();
-    await page.locator('.mh-party-link').click();
-  }
+  if (!query.includes('room=')) await pickT1(page);
   await page.locator('text=Một chỗ ngồi đang chờ bạn.').waitFor({ timeout: 15000 });
 }
 
-async function selectLobbyCinema(page, cinema) {
-  const label = cinema === 't1' ? 'T1 Esports' : 'Marvel';
-  await page.locator('div[role="dialog"] button', { hasText: label }).first().click();
+async function openMarvel(page, baseUrl, query = '/?cinema=marvel') {
+  await page.goto(baseUrl + query, { waitUntil: 'domcontentloaded' });
+  await page.locator('.mh-hall[data-state=ready]').waitFor({ timeout: 25000 });
 }
 
-async function joinOrCreateRoom(page, { cinema, nick, roomCode, seat }) {
-  await selectLobbyCinema(page, cinema);
+// The Marvel controls close by themselves when a film starts.
+async function dock(page) {
+  if (!(await page.locator('.mh-dock').count())) await page.locator('.mh-film').click();
+  return page.locator('.mh-dock');
+}
+
+async function press(page, name) {
+  await (await dock(page)).getByRole('button', { name, exact: true }).click();
+}
+
+async function marvelReads(page, text) {
+  await (await dock(page)).getByText(text).waitFor({ timeout: 15000 });
+}
+
+async function playMarvel(page, url) {
+  await (await dock(page)).getByLabel('Link phim').fill(url);
+  await press(page, 'Phát');
+}
+
+async function joinOrCreateRoom(page, { nick, roomCode, seat }) {
   const nickInput = page.locator('div[role="dialog"] input[placeholder*="Fan "]').first();
   await nickInput.fill(nick);
   const codeInput = page.locator('div[role="dialog"] input[placeholder*="VD:"]').first();
@@ -138,11 +160,6 @@ async function joinOrCreateRoom(page, { cinema, nick, roomCode, seat }) {
 
 async function waitForRoomTitle(page, expectedTitle) {
   await page.locator('div[role="dialog"] h2', { hasText: expectedTitle }).first().waitFor({ timeout: 15000 });
-}
-
-async function dismissIntroIfPresent(page) {
-  await page.keyboard.press('Escape').catch(() => {});
-  await page.waitForTimeout(250);
 }
 
 async function sendChat(page, text) {
@@ -206,7 +223,7 @@ async function main() {
 
   const consoleErrors = [];
   const contexts = [];
-  const newCtx = async (label, viewport = { width: 1366, height: 820 }) => {
+  const newCtx = async (label, viewport = { width: 1366, height: 820 }, nick = '') => {
     const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => consoleErrors.push(`[${label}:pageerror] ${e.message}`));
@@ -219,11 +236,13 @@ async function main() {
       }
     });
     // Skip intro overlay via sessionStorage so tests don't wait on cinematic splash
-    await page.addInitScript(() => {
+    await page.addInitScript((nick) => {
       try {
         sessionStorage.setItem('t1_intro_seen_v1', '1');
+        if (nick) localStorage.setItem('wp_nick_v1', nick);
       } catch {}
-    });
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.copied = t; } } });
+    }, nick);
     contexts.push(ctx);
     return { ctx, page };
   };
@@ -231,66 +250,59 @@ async function main() {
   const num = String(Math.floor(2000 + Math.random() * 7000));
   const MCU_ROOM = `MCU-${num}`;
   const T1_ROOM = `T1-${num}`;
-  console.log(`\nRunning 6-context isolation suite on [${BROWSER_ARG.toUpperCase()}] with shared digits: ${MCU_ROOM} & ${T1_ROOM}\n`);
+  console.log(`\nRunning 6-context isolation suite on [${BROWSER_ARG.toUpperCase()}]\n`);
 
   try {
-    const mvHost = await newCtx('mvHost');
-    const mvViewer = await newCtx('mvViewer');
-    const mvLate = await newCtx('mvLate');
+    const hall = { width: 1366, height: 850 }; // seat D05 is drawn at 570, 600 in this window
+    const mvHost = await newCtx('mvHost', hall, 'HostMarvel');
+    const mvViewer = await newCtx('mvViewer', hall, 'ViewerMarvel');
+    const mvLate = await newCtx('mvLate', hall, 'LateMarvel');
     const t1Host = await newCtx('t1Host');
     const t1Viewer = await newCtx('t1Viewer');
     const t1Late = await newCtx('t1Late');
 
-    // === TEST 1: Wrong-lobby blocking ===
-    await openLobby(mvHost.page, baseUrl);
-    await selectLobbyCinema(mvHost.page, 'marvel');
-    await mvHost.page.locator('div[role="dialog"] input[placeholder*="VD:"]').first().fill(T1_ROOM);
-    const mvAlert = await mvHost.page.locator('div[role="alert"]').first().textContent();
-    assert(mvAlert && mvAlert.includes('T1 Legacy Arena'), `Expected T1 mismatch alert in Marvel lobby, got: ${mvAlert}`);
-    await mvHost.page.locator('div[role="dialog"] button', { hasText: /Vào xem phòng/ }).first().click();
-    await mvHost.page.waitForTimeout(400);
-    assert(await mvHost.page.locator('text=Một chỗ ngồi đang chờ bạn.').isVisible(), 'Marvel lobby must block joining T1 room');
+    // === TEST 1: Wrong-room blocking ===
+    // The only text field of the Marvel cinema takes a film link, never a room code.
+    await openMarvel(mvHost.page, baseUrl);
+    await playMarvel(mvHost.page, T1_ROOM);
+    const mvAlert = await (await dock(mvHost.page)).locator('[role=alert]').textContent();
+    assert(mvAlert, 'A T1 code typed into the Marvel cinema must be refused with a message');
+    assert.equal(await mvHost.page.locator('.mh-solo').getAttribute('data-shared'), 'false', 'A T1 code opened a room from the Marvel cinema');
+    assert.equal(await mvHost.page.locator('.mh-dock input[type=text]').count(), 1, 'Marvel must not ask for a room code');
 
-    await openLobby(t1Host.page, baseUrl);
-    await selectLobbyCinema(t1Host.page, 't1');
+    await openT1Lobby(t1Host.page, baseUrl);
     await t1Host.page.locator('div[role="dialog"] input[placeholder*="VD:"]').first().fill(MCU_ROOM);
     const t1Alert = await t1Host.page.locator('div[role="alert"]').first().textContent();
     assert(t1Alert && t1Alert.includes('Marvel Cinema'), `Expected Marvel mismatch alert in T1 lobby, got: ${t1Alert}`);
     await t1Host.page.locator('div[role="dialog"] button', { hasText: /Vào xem phòng/ }).first().click();
     await t1Host.page.waitForTimeout(400);
     assert(await t1Host.page.locator('text=Một chỗ ngồi đang chờ bạn.').isVisible(), 'T1 lobby must block joining MCU room');
-    record('Wrong-lobby room code blocking (Marvel↔T1)', 'PASS', 'Vietnamese guidance shown, join blocked');
+    record('Wrong-room code blocking (Marvel↔T1)', 'PASS', 'Vietnamese guidance shown, join blocked');
 
     // === TEST 2: Conflicting invite URLs ===
-    await openLobby(mvViewer.page, baseUrl, `/?room=${MCU_ROOM}&theme=t1`);
-    const mvInvBtn = await mvViewer.page.locator('div[role="dialog"] button', { hasText: /Vào xem phòng/ }).first().textContent();
-    assert(mvInvBtn.includes(MCU_ROOM), `Expected ${MCU_ROOM} in CTA, got ${mvInvBtn}`);
-    assert.equal(await mvViewer.page.locator('div[role="alert"]').count(), 0, 'Conflicting URL theme=t1 must resolve to Marvel cleanly');
+    // A Marvel code always leads to the Marvel door, which stays shut without the host's proof in the link.
+    await mvViewer.page.goto(`${baseUrl}/?room=${MCU_ROOM}&theme=t1`, { waitUntil: 'domcontentloaded' });
+    await mvViewer.page.getByText('Không vào được rạp').waitFor({ timeout: 15000 });
+    await mvViewer.page.getByText(/xin chủ rạp gửi link mời mới/).waitFor();
+    assert.equal(await mvViewer.page.locator('text=Một chỗ ngồi đang chờ bạn.').count(), 0, 'A Marvel code must never open the T1 lobby');
 
-    await openLobby(t1Viewer.page, baseUrl, `/?room=${T1_ROOM}&theme=marvel`);
+    await openT1Lobby(t1Viewer.page, baseUrl, `/?room=${T1_ROOM}&theme=marvel&host=${'A'.repeat(22)}`);
     const t1InvBtn = await t1Viewer.page.locator('div[role="dialog"] button', { hasText: /Vào xem phòng/ }).first().textContent();
     assert(t1InvBtn.includes(T1_ROOM), `Expected ${T1_ROOM} in CTA, got ${t1InvBtn}`);
     assert.equal(await t1Viewer.page.locator('div[role="alert"]').count(), 0, 'Conflicting URL theme=marvel must resolve to T1 cleanly');
     record('Invite URL conflict resolution (room overrides theme)', 'PASS', `${MCU_ROOM}&theme=t1→Marvel, ${T1_ROOM}&theme=marvel→T1`);
 
     // === TEST 3: Create & Join 2 rooms with identical numeric suffix ===
-    // Create MCU_ROOM via Marvel Host (create room by setting hostCode? No: create via empty code would be random,
-    // so let's open empty room? Wait: to test identical numeric suffix MCU-XXXX & T1-XXXX, Host enters via lobby or we set roomCode.
-    // Note: In lobby, entering a code joins as viewer unless it matches myFixedCode; wait — let's check how Host is created!
-    // Let's create Marvel room first with empty code -> read generated MCU-XXXX, then use that EXACT numeric suffix for T1!
-    await mvHost.page.locator('div[role="dialog"] input[placeholder*="VD:"]').first().fill('');
-    const genBtnText = await mvHost.page.locator('div[role="dialog"] button', { hasText: /Tạo phòng MCU-/ }).first().textContent();
-    const genMatch = genBtnText.match(/MCU-(\d{4})/);
-    assert(genMatch, `Could not read generated MCU code from: ${genBtnText}`);
-    const SHARED_DIGITS = genMatch[1];
-    const LIVE_MCU = `MCU-${SHARED_DIGITS}`;
+    // The Marvel host invites first, then the T1 host gets a room with exactly the same digits.
+    await press(mvHost.page, 'Mời bạn / Xem chung');
+    await mvHost.page.waitForFunction(() => window.copied);
+    const invite = new URL(await mvHost.page.evaluate(() => window.copied));
+    const LIVE_MCU = invite.searchParams.get('room');
+    const SHARED_DIGITS = LIVE_MCU.match(/^MCU-(\d{6})$/)[1];
     const LIVE_T1 = `T1-${SHARED_DIGITS}`;
-    console.log(`Generated host code: ${LIVE_MCU} -> pairing with ${LIVE_T1}`);
+    await marvelReads(mvHost.page, '1 người trong rạp · Bạn là chủ rạp');
 
-    await joinOrCreateRoom(mvHost.page, { cinema: 'marvel', nick: 'HostMarvel', roomCode: '', seat: 'D06' });
-    await waitForRoomTitle(mvHost.page, 'MARVEL FAN CINEMA');
-
-    // Make T1 Host generate the EXACT same 4 digits as LIVE_MCU without affecting peerIdRef
+    // Make T1 Host generate the EXACT same digits as LIVE_MCU without affecting peerIdRef
     const targetRand = (Number(SHARED_DIGITS) - 1000 + 0.5) / 9000;
     await t1Host.page.locator('div[role="dialog"] input[placeholder*="VD:"]').first().fill('');
     await t1Host.page.evaluate((r) => {
@@ -302,11 +314,11 @@ async function main() {
       if (window.__origRand) Math.random = window.__origRand;
     });
     const t1GenText = await t1Host.page.locator('div[role="dialog"] button', { hasText: /Tạo phòng T1-/ }).first().textContent();
-    const t1GenMatch = t1GenText.match(/T1-(\d{4})/);
+    const t1GenMatch = t1GenText.match(/T1-(\d+)/);
     const ACTUAL_T1 = t1GenMatch ? `T1-${t1GenMatch[1]}` : LIVE_T1;
     assert.equal(ACTUAL_T1, LIVE_T1, `Expected exact shared digits ${LIVE_T1}, got ${ACTUAL_T1}`);
     console.log(`Paired identical-digit rooms: ${LIVE_MCU} & ${ACTUAL_T1}`);
-    await joinOrCreateRoom(t1Host.page, { cinema: 't1', nick: 'HostT1', roomCode: '', seat: 'D06' });
+    await joinOrCreateRoom(t1Host.page, { nick: 'HostT1', roomCode: '', seat: 'D05' });
     await waitForRoomTitle(t1Host.page, 'T1 LEGACY ARENA');
 
     // Verify NO in-room theme switcher exists in either room
@@ -317,34 +329,35 @@ async function main() {
     record('No in-room theme switcher UI', 'PASS', `Marvel room T1 logos=0, T1 room Marvel logos=0`);
 
     // Join Viewers to LIVE_MCU and ACTUAL_T1
-    await openLobby(mvViewer.page, baseUrl, `/?room=${LIVE_MCU}&theme=t1`);
-    await joinOrCreateRoom(mvViewer.page, { cinema: 'marvel', nick: 'ViewerMarvel', roomCode: LIVE_MCU, seat: 'D05' });
-    await waitForRoomTitle(mvViewer.page, 'MARVEL FAN CINEMA');
+    await openMarvel(mvViewer.page, baseUrl, `/${invite.search.replace('theme=marvel', 'theme=t1')}`);
 
-    await openLobby(t1Viewer.page, baseUrl, `/?room=${ACTUAL_T1}&theme=marvel`);
-    await joinOrCreateRoom(t1Viewer.page, { cinema: 't1', nick: 'ViewerT1', roomCode: ACTUAL_T1, seat: 'D05' });
+    await openT1Lobby(t1Viewer.page, baseUrl, `/?room=${ACTUAL_T1}&theme=marvel`);
+    await joinOrCreateRoom(t1Viewer.page, { nick: 'ViewerT1', roomCode: ACTUAL_T1, seat: 'D07' });
     await waitForRoomTitle(t1Viewer.page, 'T1 LEGACY ARENA');
 
     await mvHost.page.waitForTimeout(2000);
 
     // === TEST 4: Presence, Seat Lock, Chat, Reaction, Oxygen, Countdown Isolation ===
-    const mvHeader = await mvHost.page.locator('div[role="dialog"] p', { hasText: LIVE_MCU }).first().textContent();
+    await marvelReads(mvHost.page, '2 người trong rạp · Bạn là chủ rạp');
+    await marvelReads(mvViewer.page, '2 người trong rạp');
+    await marvelReads(mvViewer.page, /Chủ rạp điều khiển phim/);
+    for (const label of ['Phát', 'Live Tab / Màn hình', 'Dừng phát']) {
+      assert.equal(await mvViewer.page.locator('.mh-dock').getByRole('button', { name: label, exact: true }).count(), 0, `Marvel guest must not see "${label}"`);
+    }
     const t1Header = await t1Host.page.locator('div[role="dialog"] p', { hasText: ACTUAL_T1 }).first().textContent();
-    assert(mvHeader.includes('2 khán giả'), `Expected 2 members in Marvel, got: ${mvHeader}`);
     assert(t1Header.includes('2 khán giả'), `Expected 2 members in T1, got: ${t1Header}`);
 
     for(const page of [mvHost.page,mvViewer.page]){
       assert.equal(await page.locator('input[placeholder="Nhắn cho cả rạp..."]').count(),0,'Marvel chat removed');
     }
     await sendChat(t1Host.page, 'ISOLATION_MSG_T1_ONLY');
-    await mvViewer.page.locator('.mh-tab',{hasText:'KHÁN GIẢ'}).click();
-    await mvViewer.page.locator('.mh-guests').getByText(/HostMarvel/).first().waitFor();
-    assert.equal(await mvViewer.page.locator('.mh-guests').getByText(/HostT1/).count(),0);
     await t1Viewer.page.locator('text=ISOLATION_MSG_T1_ONLY').first().waitFor({ timeout: 8000 });
 
     const mvHasT1Msg = await mvViewer.page.locator('text=ISOLATION_MSG_T1_ONLY').count();
     const t1HasMvMsg = await t1Viewer.page.locator('text=HostMarvel').count();
     assert.equal(mvHasT1Msg, 0, 'Marvel viewer received T1 chat message!');
+    assert.equal(await mvViewer.page.locator('text=HostT1').count(), 0, 'T1 host leaked into Marvel!');
+    await marvelReads(mvViewer.page, '2 người trong rạp');
     assert.equal(t1HasMvMsg, 0, 'Marvel host leaked into T1!');
 
     // T1 Oxygen button -> T1 viewer sees oxygen chat, Marvel does NOT
@@ -355,20 +368,28 @@ async function main() {
       assert.equal(await mvViewer.page.locator('text=móc bình OXY').count(), 0, 'Marvel received T1 oxygen event!');
     }
 
-    // Seat lock isolation: both hosts sit on D06 independently without conflict
-    await mvViewer.page.locator('.mh-tab', { hasText: 'KHÁN GIẢ' }).click();
-    const occupiedSeat = mvViewer.page.locator('select[aria-label="Đổi ghế"] option[value="D06"]');
-    const mvSeatD06Title = await occupiedSeat.textContent();
-    assert(await occupiedSeat.isDisabled(), 'Marvel host seat must be locked');
-    await mvViewer.page.locator('.mh-tab', { hasText: 'PHÁT PHIM' }).click();
-    const t1SeatD06Title = await t1Viewer.page.locator('div[role="dialog"] button[title*="D06"]').first().getAttribute('title');
-    assert(mvSeatD06Title && mvSeatD06Title.includes('HostMarvel'), `Marvel D06 should belong to HostMarvel, got: ${mvSeatD06Title}`);
-    assert(t1SeatD06Title && t1SeatD06Title.includes('HostT1'), `T1 D06 should belong to HostT1, got: ${t1SeatD06Title}`);
+    // Seat lock isolation: both hosts sit on D05 independently without conflict
+    const seatOf = (page) => page.locator('.mh-solo').getAttribute('data-seat');
+    const clickD05 = async (page) => {
+      await press(page, 'Về lối giữa');
+      await page.waitForTimeout(300);
+      await page.mouse.click(570, 600);
+      await page.waitForTimeout(1500);
+      return seatOf(page);
+    };
+    assert.equal(await clickD05(mvHost.page), 'D05', 'D05 must be free in Marvel although the T1 host sits on the same number');
+    assert.equal(await clickD05(mvViewer.page), '', 'A Marvel guest took the seat of the host');
+    await mvViewer.page.keyboard.press('f');
+    await mvViewer.page.waitForTimeout(1500);
+    assert.notEqual(await seatOf(mvViewer.page), '', 'A Marvel guest must find another seat');
+    assert.equal(await seatOf(mvHost.page), 'D05', 'The guest pushed the Marvel host off the seat');
+    const t1SeatTitle = await t1Viewer.page.locator('div[role="dialog"] button[title*="D05"]').first().getAttribute('title');
+    assert(t1SeatTitle && t1SeatTitle.includes('HostT1'), `T1 D05 should belong to HostT1, got: ${t1SeatTitle}`);
 
     record('Presence, Chat, Seat Lock & T1 Oxygen Isolation', 'PASS', `${LIVE_MCU} vs ${ACTUAL_T1}: 0 cross-room leaks`);
 
     // === TEST 5: Simultaneous Real Video Playback (2 different sources) + Pause/Seek/Stop Isolation ===
-    await playLinkAsHost(mvHost.page, VIDEO_1);
+    await playMarvel(mvHost.page, VIDEO_1);
     await playLinkAsHost(t1Host.page, VIDEO_2);
 
     const [mvHostProg, mvViewProg, t1HostProg, t1ViewProg] = await Promise.all([
@@ -379,10 +400,11 @@ async function main() {
     ]);
     assert(mvHostProg && mvViewProg, `Marvel video failed to progress: host=${JSON.stringify(mvHostProg)} viewer=${JSON.stringify(mvViewProg)}`);
     assert(t1HostProg && t1ViewProg, `T1 video failed to progress: host=${JSON.stringify(t1HostProg)} viewer=${JSON.stringify(t1ViewProg)}`);
+    assert.deepEqual([mvHostProg.src, mvViewProg.src, t1HostProg.src, t1ViewProg.src], [VIDEO_1, VIDEO_1, VIDEO_2, VIDEO_2], 'A film crossed over to the other room');
     record('Simultaneous Real Video Playback (2 distinct sources)', 'PASS', `Marvel ${mvViewProg.w}x${mvViewProg.h} (+${mvViewProg.progressed}s) | T1 ${t1ViewProg.w}x${t1ViewProg.h} (+${t1ViewProg.progressed}s)`);
 
     // Pause Marvel -> Marvel Viewer pauses, T1 Viewer KEEPS PLAYING!
-    await mvHost.page.locator('button', { hasText: /Tạm dừng/ }).first().click();
+    await press(mvHost.page, 'Tạm dừng');
     await mvHost.page.waitForTimeout(1200);
     const mvViewerPaused = await getVideoState(mvViewer.page);
     const t1ViewerStillPlaying = await waitForVideoProgress(t1Viewer.page, 0.4, 8000);
@@ -395,10 +417,11 @@ async function main() {
     await t1Host.page.waitForTimeout(1000);
     const t1AfterSeek = await getVideoState(t1Viewer.page);
     const mvAfterT1Seek = await getVideoState(mvViewer.page);
-    assert(mvAfterT1Seek && mvAfterT1Seek.paused === true, 'Marvel state changed after T1 seek!');
+    assert(t1AfterSeek.t > t1BeforeSeek.t + 8, `T1 seek did not reach the T1 viewer: ${t1BeforeSeek.t}s→${t1AfterSeek.t}s`);
+    assert(mvAfterT1Seek && mvAfterT1Seek.paused === true && mvAfterT1Seek.t === mvViewerPaused.t, 'Marvel state changed after T1 seek!');
 
     // Resume Marvel, then Stop T1 -> Marvel keeps playing, T1 stops
-    await mvHost.page.locator('button', { hasText: /Phát tiếp/ }).first().click();
+    await press(mvHost.page, 'Phát tiếp');
     await mvHost.page.waitForTimeout(800);
     await t1Host.page.locator('button', { hasText: /Dừng/ }).first().click();
     await t1Host.page.waitForTimeout(1000);
@@ -412,12 +435,10 @@ async function main() {
     await playLinkAsHost(t1Host.page, VIDEO_2);
     await waitForVideoProgress(t1Host.page, 0.4, 15000);
 
-    await openLobby(mvLate.page, baseUrl, `/?room=${LIVE_MCU}`);
-    await joinOrCreateRoom(mvLate.page, { cinema: 'marvel', nick: 'LateMarvel', roomCode: LIVE_MCU, seat: 'C05' });
-    await waitForRoomTitle(mvLate.page, 'MARVEL FAN CINEMA');
+    await openMarvel(mvLate.page, baseUrl, `/${invite.search.replace('&theme=marvel', '')}`);
 
-    await openLobby(t1Late.page, baseUrl, `/?room=${ACTUAL_T1}`);
-    await joinOrCreateRoom(t1Late.page, { cinema: 't1', nick: 'LateT1', roomCode: ACTUAL_T1, seat: 'C05' });
+    await openT1Lobby(t1Late.page, baseUrl, `/?room=${ACTUAL_T1}`);
+    await joinOrCreateRoom(t1Late.page, { nick: 'LateT1', roomCode: ACTUAL_T1, seat: 'C05' });
     await waitForRoomTitle(t1Late.page, 'T1 LEGACY ARENA');
 
     const [mvLateProg, t1LateProg] = await Promise.all([
@@ -426,6 +447,10 @@ async function main() {
     ]);
     assert(mvLateProg, 'Marvel Late Joiner did not receive playing video');
     assert(t1LateProg, 'T1 Late Joiner did not receive playing video');
+    assert.deepEqual([mvLateProg.src, t1LateProg.src], [VIDEO_1, VIDEO_2], 'A late joiner got the film of the other room');
+    const [mvNow, mvLateNow] = await Promise.all([getVideoState(mvHost.page), getVideoState(mvLate.page)]);
+    assert(Math.abs(mvNow.t - mvLateNow.t) < 1.5, `Marvel Late Joiner is not in step: host ${mvNow.t}s, late ${mvLateNow.t}s`);
+    await marvelReads(mvHost.page, '3 người trong rạp · Bạn là chủ rạp');
     assert.equal(await mvLate.page.locator('input[placeholder="Nhắn cho cả rạp..."]').count(),0);
     await t1Late.page.locator('text=ISOLATION_MSG_T1_ONLY').first().waitFor({ timeout: 8000 });
     assert.equal(await mvLate.page.locator('text=ISOLATION_MSG_T1_ONLY').count(), 0, 'Marvel Late Joiner leaked T1 chat');
@@ -433,12 +458,13 @@ async function main() {
     record('Late Joiner Sync & Isolation (6 contexts active)', 'PASS', 'Both late joiners synced video, only T1 displayed chat');
 
     // === TEST 7: Leave Marvel -> Join T1 clean state transition ===
-    await mvLate.page.locator('button', { hasText: /Rời phòng/ }).first().click();
-    await mvLate.page.locator('text=Một chỗ ngồi đang chờ bạn.').waitFor({ timeout: 8000 });
-    await joinOrCreateRoom(mvLate.page, { cinema: 't1', nick: 'LateMarvelNowT1', roomCode: ACTUAL_T1, seat: 'C06' });
+    await press(mvLate.page, 'Rời rạp');
+    await pickT1(mvLate.page);
+    await joinOrCreateRoom(mvLate.page, { nick: 'LateMarvelNowT1', roomCode: ACTUAL_T1, seat: 'C06' });
     await waitForRoomTitle(mvLate.page, 'T1 LEGACY ARENA');
     await t1Late.page.waitForTimeout(1500);
-    assert.equal(await mvLate.page.locator('.mh-hall,.mh-guests').count(), 0, 'Old Marvel UI leaked into T1 after room switch!');
+    assert.equal(await mvLate.page.locator('.mh-hall,.mh-solo').count(), 0, 'Old Marvel UI leaked into T1 after room switch!');
+    await marvelReads(mvHost.page, '2 người trong rạp · Bạn là chủ rạp');
     await mvLate.page.locator('text=ISOLATION_MSG_T1_ONLY').first().waitFor({ timeout: 8000 });
     record('Leave Marvel → Join T1 Clean Cleanup', 'PASS', 'No stale Marvel messages or listeners remained');
 
@@ -452,7 +478,10 @@ async function main() {
     await mvViewer.page.waitForTimeout(1500);
     const t1StillHealthy = await waitForVideoProgress(t1Viewer.page, 0.3, 8000);
     assert(t1StillHealthy, 'T1 playback disrupted when Marvel viewer went offline!');
-    record('Offline / Reconnect Isolation', 'PASS', 'T1 stayed unaffected during Marvel viewer network drop');
+    // Back online, the guest follows the host again.
+    await press(mvHost.page, 'Tạm dừng');
+    await mvViewer.page.waitForFunction(() => document.querySelector('.mh-player video')?.paused, null, { timeout: 30000 });
+    record('Offline / Reconnect Isolation', 'PASS', 'T1 stayed unaffected during Marvel viewer network drop, and the viewer obeys the Marvel host again');
 
     // === TEST 9: Regression — Main UI + Mobile Viewport + J.A.R.V.I.S. Overlap Check ===
     // Verify J.A.R.V.I.S. button does not overlap T1 Oxygen button inside T1 room

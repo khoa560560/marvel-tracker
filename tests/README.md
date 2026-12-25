@@ -41,7 +41,7 @@ node tests/marvel-hall-qa.mjs
 
 ## Rạp Marvel trực tiếp
 
-Mở `http://127.0.0.1:5173/?cinema=marvel` hoặc chọn **Rạp 3D → Marvel**. Để kiểm thử phòng có mã, chọn **Watch Party** riêng ở màn chọn rạp. Link mời có `room` luôn ưu tiên phòng đã chỉ định.
+Mở `http://127.0.0.1:5173/?cinema=marvel` hoặc chọn **Rạp 3D → Marvel**. Bạn bè chỉ vào được phòng Marvel bằng link mời của chủ rạp (**Mời bạn / Xem chung**). Link mang mã phòng `room` và danh tính chủ rạp `host`, thiếu một trong hai thì link bị từ chối.
 
 Với máy chủ local trên cổng 5173, chạy từ thư mục gốc bằng Chrome desktop. Đặt biến môi trường `CHROME_PATH` trỏ tới tệp thực thi nếu cần. Bài đầu kiểm tra cả khung nhìn desktop và mô phỏng mobile. Bài thứ hai cần tệp WebM có hình và tiếng. Ví dụ tạo tệp tạm với FFmpeg trên Linux rồi kiểm thử như sau.
 
@@ -55,10 +55,10 @@ Các bài khác của rạp dùng chung máy chủ này, đổi địa chỉ b�
 
 - `marvel-hall-motion.mjs`: chạy riêng bộ dựng hình. Kiểm tra chuyển động của bạn bè, ngồi và đứng, chuyển đèn, mức đồ họa, giải phóng tài nguyên và chế độ không có WebGL.
 - `marvel-hall-light.mjs`: tệp ánh sáng nướng sẵn có khớp hình khối của rạp không (không cần trình duyệt).
-- `marvel-room-guard.mjs`: gửi gói tin giả vào một phòng Supabase thật. Chỉ chủ rạp được đổi màn chiếu.
+- `marvel-room-guard.mjs`: đóng vai kẻ xấu trong phòng Supabase thật. Bài thử giả mạo chủ rạp hoặc khách khác, sửa, phát lại và mang gói tin sang phòng khác, gửi lệnh trái quyền, làm ngập phòng bằng danh tính giả. Chỉ chủ rạp được điều khiển phim.
 
 Khi sửa hình khối phòng hoặc ghế trong `assets/marvel-hall.js`, hãy nướng lại ánh sáng bằng `node scripts/bake-marvel-light.mjs` rồi cập nhật hai mã kiểm trong `tests/marvel-hall-light.mjs`.
 
-`room-isolation-qa.mjs` và phần Marvel của `tabshare-matrix.mjs` còn đi theo sảnh Marvel cũ đã bỏ, nên dừng ở bước mở sảnh.
+`room-isolation-qa.mjs` mở phòng Marvel và phòng T1 cùng dãy số để chắc hai bên không lẫn nhau. Bài này phát hai phim thật từ Wikimedia nên cần mạng. `tabshare-matrix.mjs` và `cross-browser-t1.mjs` liệt kê bước hỏng trong `failed` và thoát với mã 1.
 
 Bài phát phim mở một tab video thử trong phiên Chrome tách biệt và dùng cờ tự chọn đúng tên tab ngẫu nhiên để kiểm tra `getDisplayMedia`. Bài này kiểm tra luồng cục bộ, không xác minh hộp thoại cấp quyền thủ công hay WebRTC giữa hai máy. Bài Watch Party riêng dùng Supabase, cho phép đặt `QA_WEBM_URL` thành URL HTTP của video kiểm thử nếu máy không truy cập được Wikimedia.
