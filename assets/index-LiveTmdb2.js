@@ -1028,6 +1028,17 @@ const _STREAM_PRESETS={
   "720p":{label:"720p (Khuyên dùng)",w:1280,h:720,fps:30,bitrate:2500000},
   "1080p":{label:"1080p (Mạng mạnh)",w:1920,h:1080,fps:30,bitrate:4500000}
 };
+// The Marvel screen is a Full HD plane. WebRTC still scales down by itself when
+// the network or the processor cannot keep up.
+const _streamPreset=(theme,quality)=>_STREAM_PRESETS[theme==="marvel"?"1080p":quality]||_STREAM_PRESETS["720p"];
+// Chrome opens every stream near 300 kb/s and needs about ten seconds to become
+// sharp. Let the first video codec of the answer start at a realistic rate.
+function _sharpStart(desc){
+  const pt=/^m=video \d+ \S+ (\d+)/m.exec(desc?.sdp||"")?.[1];
+  if(!pt)return desc;
+  const hint="x-google-start-bitrate=2500",fmtp=new RegExp("^(a=fmtp:"+pt+" [^\\r\\n]*)","m");
+  return {type:desc.type,sdp:fmtp.test(desc.sdp)?desc.sdp.replace(fmtp,"$1;"+hint):desc.sdp.replace(new RegExp("^(a=rtpmap:"+pt+" [^\\r\\n]*)","m"),"$1\r\na=fmtp:"+pt+" "+hint)};
+}
 const _DRM_OR_AUTH_HOSTS=/(?:^|\.)(netflix\.com|disneyplus\.com|primevideo\.com|hbomax\.com|max\.com|tv\.apple\.com|fptplay\.vn|vieon\.vn|galaxyplay\.vn|kplus\.vn|iq\.com|wetv\.vip|viu\.com)$/i;
 function _validateMediaUrl(raw){
   if(!raw||!String(raw).trim())return{ok:!1,state:"invalid",msg:"Vui lòng dán đường dẫn video."};
@@ -1156,7 +1167,7 @@ function _resolveInviteParams(rawRoom,rawTheme){
   if(/^\d{3,6}$/.test(cleanRaw))return{room:_normCode(cleanRaw,fallback),theme:fallback};
   return{room:cleanRaw.toUpperCase(),theme:fallback};
 }
-function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSeat,reservedSeat,guestSpawn}){
+function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSeat,reservedSeat,guestSpawn,view=_mhView()}){
   const canvas=ve.useRef(null), screen=ve.useRef(null), stick=ve.useRef(null), scene=ve.useRef(null);
   const [attempt,retry]=ve.useState(0);
   const [state,setState]=ve.useState("loading");
@@ -1176,16 +1187,21 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
       setState("error");
     };
     const timeout=setTimeout(fail,12000);
-    import(attempt?"./marvel-hall.js?retry="+Date.now():"./marvel-hall.js?v="+encodeURIComponent(_APP_VERSION)).then(({startHall})=>{
-      if(!alive)return;
-      scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false,guestSpawn);
-      if(controls)controls.current=scene.current;
+    const tag=attempt?"?retry="+Date.now():"?v="+encodeURIComponent(_APP_VERSION);
+    import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>{
+      // The atlas has its own time limit, so a slow line only delays the hall.
       clearTimeout(timeout);
+      // The hall still opens under even light when the baked atlas is missing.
+      const light=await loadLight("./assets/marvel-hall-light.webp"+tag);
+      if(!alive)return;
+      scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false,guestSpawn,light,view.level,view.look);
+      if(controls)controls.current=scene.current;
       setState("ready");
     }).catch(fail);
     return()=>{alive=false;clearTimeout(timeout);scene.current?.dispose();scene.current=null;if(controls)controls.current=null};
   },[attempt]);
-  ve.useEffect(()=>{scene.current?.update(focus,dim)},[state,dim,focus]);
+  ve.useEffect(()=>{scene.current?.update(focus,dim,Boolean(playing))},[state,dim,focus,playing]);
+  ve.useEffect(()=>{scene.current?.tune(view.level,view.look)},[state,view.level,view.look]);
   return C.jsxs("section",{className:"mh-hall","data-state":state,"data-focus":focus,"aria-label":"Rạp Marvel 3D",children:[
     C.jsx("div",{ref:screen,className:"mh-plane",children}),
     C.jsx("canvas",{ref:canvas,"aria-label":"Không gian rạp và nhân vật của bạn"},attempt),
@@ -1322,18 +1338,32 @@ function _MarvelTransport({video,host,controls,toggle,seek,focus,expand,lights,l
     ]});
 }
 
+// Picture quality of the hall and look speed are personal and stay on this device.
+function _mhView(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem("mh-view"))||{}}catch{}
+  const look=Number(saved.look);
+  return {level:["auto","low","medium","high"].includes(saved.level)?saved.level:"auto",look:look>=.4&&look<=2.5?look:1};
+}
+
 function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,paused,pause,stop,
   share,shareAudio,play,url,setUrl,favorites,error,warning,ytFrame,toast,lights,setLights,
-  scene,shared,host,copied,connection,connectionIssue,memberCount,onPhysicalSeat,canSeat,reservedSeat,reconnect,reconnectRoom}){
+  scene,shared,host,copied,connection,connectionIssue,memberCount,hostAway,onPhysicalSeat,canSeat,reservedSeat,reconnect,reconnectRoom}){
   const trigger=ve.useRef(null);
   const [open,setOpen]=ve.useState(false),[seat,setSeat]=ve.useState("");
-  const [started,setStarted]=ve.useState(false);
+  const [started,setStarted]=ve.useState(false),[ended,setEnded]=ve.useState(false),[view,setView]=ve.useState(_mhView);
+  const adjust=next=>setView(old=>{
+    const v={...old,...next};
+    try{localStorage.setItem("mh-view",JSON.stringify(v))}catch{}
+    return v;
+  });
   const source=playingLive?"live":media;
   const confirmed=ve.useRef(null);
   const startedPlayback=()=>{
     if(!source||confirmed.current===source)return;
     confirmed.current=source;
     setStarted(true);
+    setEnded(false);
     setLights(true);
     setOpen(false);
   };
@@ -1341,6 +1371,7 @@ function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,pa
     if(!source||confirmed.current!==source){
       confirmed.current=null;
       setStarted(false);
+      setEnded(false);
       setLights(false);
     }
   },[source]);
@@ -1371,9 +1402,9 @@ function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,pa
   const sources=favorites.filter(f=>typeof f?.url==="string"&&_validateMediaUrl(f.url).ok);
   return C.jsxs("div",{className:"mh-solo",role:"dialog","aria-modal":"true","aria-label":"Rạp Marvel",
     "data-seat":seat,"data-lights":lights?"off":"on","data-playing":started&&!paused,"data-shared":shared,"data-host":host,
-    onPlaying:startedPlayback,onEnded:()=>{setLights(false);setStarted(false);confirmed.current=null},
+    onPlaying:startedPlayback,onEnded:()=>{setLights(false);setStarted(false);setEnded(true);confirmed.current=null},
     children:[
-      C.jsx(_MarvelHall,{focus,dim:lights ? .43 : 1,countdown:null,playing:started,controls:scene,onSeat:id=>{setSeat(id);onPhysicalSeat(id)},canSeat,reservedSeat,guestSpawn:shared&&!host,children}),
+      C.jsx(_MarvelHall,{focus,view,dim:lights ? (started&&!paused ? 0 : .16) : source&&!started&&!ended&&media?.kind!=="iframe" ? .62 : 1,countdown:null,playing:started,controls:scene,onSeat:id=>{setSeat(id);onPhysicalSeat(id)},canSeat,reservedSeat,guestSpawn:shared&&!host,children}),
       open&&C.jsxs("section",{className:"mh-dock",id:"mh-film-panel","aria-label":"Điều khiển phim",children:[
         C.jsxs("div",{className:"mh-dock-head",children:[
           C.jsx("strong",{children:"Màn chiếu"}),
@@ -1397,7 +1428,7 @@ function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,pa
         ]}),
         action(copied?"Đã sao chép link mời":shared?"Mời bạn":"Mời bạn / Xem chung",invite,{className:"mh-share"}),
         shared&&C.jsx("p",{role:"status",children:connection==="live"?(memberCount+" người trong rạp"+(host?" · Bạn là chủ rạp":"")):connection==="error"?(connectionIssue||"Chưa kết nối được phòng chung. Kiểm tra mạng rồi thử lại."):"Đang kết nối phòng chung…"}),
-        shared&&!host&&C.jsx("p",{children:"Chủ rạp điều khiển phim. Bạn có thể di chuyển, ngồi ghế và xem cùng."}),
+        shared&&!host&&C.jsx("p",{children:hostAway?"Chủ rạp không có trong phòng nên phim chưa điều khiển được. Nếu chủ rạp đã thoát hẳn, hãy xin link mời mới.":"Chủ rạp điều khiển phim. Bạn có thể di chuyển, ngồi ghế và xem cùng."}),
         shared&&connection==="error"&&action("Thử kết nối lại phòng",reconnectRoom,{className:"mh-share"}),
         shared&&!host&&connection==="live"&&action("Kết nối lại màn chiếu",reconnect),
         host&&!playingLive&&action("Live Tab / Màn hình",share,{className:"mh-share"}),
@@ -1409,6 +1440,15 @@ function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,pa
           action(seat?"Đứng dậy · "+seat:"Ngồi",dismissAfter(()=>scene.current?.toggleSeat())),
           action("Góc máy",()=>scene.current?.cycle()),
           action("Về lối giữa",dismissAfter(()=>scene.current?.reset()))
+        ]}),
+        !focus&&C.jsxs("div",{className:"mh-pair mh-view",children:[
+          C.jsxs("label",{children:["Đồ họa rạp",C.jsxs("select",{value:view.level,
+            // After a mouse or touch choice, give V, C, F and WASD back to the hall.
+            onPointerDown:e=>{e.currentTarget.dataset.tap="1"},onKeyDown:e=>{delete e.currentTarget.dataset.tap},
+            onChange:e=>{adjust({level:e.target.value});if(e.currentTarget.dataset.tap)e.currentTarget.blur()},children:[
+            C.jsx("option",{value:"auto",children:"Tự động"}),C.jsx("option",{value:"low",children:"Nhẹ"}),
+            C.jsx("option",{value:"medium",children:"Vừa"}),C.jsx("option",{value:"high",children:"Cao"})]})]}),
+          C.jsxs("label",{children:["Tốc độ xoay",C.jsx("input",{type:"range",min:.4,max:2.5,step:.1,value:view.look,onChange:e=>adjust({look:Number(e.target.value)}),onPointerUp:e=>e.currentTarget.blur()})]})
         ]}),
         !focus&&C.jsx("p",{children:matchMedia("(pointer:coarse)").matches
           ?"Dùng cần để đi, vuốt để nhìn quanh. Chạm ghế để ngồi."
@@ -1844,12 +1884,14 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   // Small pose packets, only while another viewer is present; idle clients send a slow keepalive.
   ve.useEffect(()=>{
     if(!o||step!=="room"||themeId!=="marvel"||rtStatus!=="live"||members.length<2)return;
-    let previous="",sent=0;
+    // Repeat the first packets: they can overtake the presence update that
+    // introduces this viewer, and unknown senders are ignored.
+    let previous="",sent=0;const began=Date.now();
     const sendPose=()=>{
       const scene=marvelSceneRef.current,ch=chRef.current;
       if(!scene||!ch)return;
       const pose=scene.getPose(),key=JSON.stringify(pose),now=Date.now();
-      if(key===previous&&now-sent<2000)return;
+      if(key===previous&&now-sent<(now-began<3000?450:2000))return;
       previous=key;sent=now;
       ch.send({type:"broadcast",event:"wp-pose",payload:_stampWp({from:peerIdRef.current,...pose})}).catch(()=>{});
     };
@@ -2161,7 +2203,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     pendingIceRef.current.delete(targetPeer);
     const pc=new RTCPeerConnection(_WP_ICE);
     pcsRef.current.set(targetPeer,pc);
-    const preset=_STREAM_PRESETS[streamQualityRef.current]||_STREAM_PRESETS["720p"];
+    const preset=_streamPreset(themeRef.current,streamQualityRef.current);
     stream.getTracks().forEach(t=>{
       const sender=pc.addTrack(t,stream);
       if(t.kind==="video"&&sender&&sender.getParameters){
@@ -2289,7 +2331,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
 
     if(lockedTheme==="marvel")ch.on("broadcast",{event:"wp-pose"},({payload:p})=>{
       if(!isValidEvent(p)||!p||p.from===peerIdRef.current||typeof p.from!=="string"||!Object.hasOwn(ch.presenceState(),p.from))return;
-      if(![p.x,p.z,p.facing,p.step,p.gait].every(Number.isFinite)||Math.abs(p.x)>8.5||p.z<1.0||p.z>17.1)return;
+      if(![p.x,p.z,p.facing,p.step,p.gait].every(Number.isFinite)||Math.abs(p.x)>8.5||p.z<1.0||p.z>18.7)return;
       remotePoses.current.set(p.from,{id:p.from,x:p.x,z:p.z,facing:p.facing%(2*Math.PI),step:p.step%(2*Math.PI),gait:Math.max(0,Math.min(1,p.gait)),seat:Boolean(p.seat),solo:true,remote:true});
       marvelSceneRef.current?.setPeers([...remotePoses.current.values()]);
     });
@@ -2342,6 +2384,9 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
 
     ch.on("broadcast",{event:"wp-yt"},({payload:p})=>{
       if(!isValidEvent(p)||!isFromHost(p))return;
+      // Room data is written by another browser: only web addresses reach a player.
+      if(p?.ytId&&!/^[\w-]{11}$/.test(p.ytId))return;
+      if(p?.extMedia&&!(["video","hls","iframe"].includes(p.extMedia.kind)&&/^https?:\/\//i.test(p.extMedia.url)))return;
       setYtId(p?.ytId||null);
       setExtMedia(prev=>lockedTheme==="marvel"&&p?.snapshot&&prev&&p?.extMedia&&prev.kind===p.extMedia.kind&&prev.url===p.extMedia.url?prev:p?.extMedia||null);
       setMediaErr("");
@@ -2434,6 +2479,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
 
     ch.on("broadcast",{event:"wp-offer"},async({payload:p})=>{
       if(!isValidEvent(p)||!p||p.to!==peerIdRef.current)return;
+      if(lockedTheme==="marvel"&&(isHostRef.current||!isFromHost(p)))return;
       try{
         const old=pcsRef.current.get(p.from);
         if(old){try{old.close()}catch{}}
@@ -2525,7 +2571,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     ch.on("broadcast",{event:"wp-answer"},async({payload:p})=>{
       if(!isValidEvent(p)||!p||p.to!==peerIdRef.current)return;
       const pc=pcsRef.current.get(p.from);
-      if(pc){try{await pc.setRemoteDescription(new RTCSessionDescription(p.sdp));await flushPendingIce(p.from,pc);}catch{}}
+      if(pc){try{await pc.setRemoteDescription(new RTCSessionDescription(lockedTheme==="marvel"?_sharpStart(p.sdp):p.sdp));await flushPendingIce(p.from,pc);}catch{}}
     });
 
     ch.on("broadcast",{event:"wp-ice"},async({payload:p})=>{
@@ -2552,7 +2598,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
 
     ch.on("broadcast",{event:"wp-stop"},({payload:p})=>{
       if(!isValidEvent(p))return;
-      if(p&&p.from&&!isFromHost(p))return;
+      if((lockedTheme==="marvel"||p&&p.from)&&!isFromHost(p))return;
       if(rtcTimeoutRef.current){clearTimeout(rtcTimeoutRef.current);rtcTimeoutRef.current=null;}
       for(const pc of pcsRef.current.values()){try{pc.close()}catch{}}
       pcsRef.current.clear();pendingIceRef.current.clear();
@@ -2675,7 +2721,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     shareBusyRef.current=!0;
     const session=captureSession.current;
     try{
-      const preset=_STREAM_PRESETS[streamQualityRef.current]||_STREAM_PRESETS["720p"];
+      const preset=_streamPreset(themeId,streamQualityRef.current);
       const _vidCfg={width:{ideal:preset.w,max:preset.w},height:{ideal:preset.h,max:preset.h},frameRate:{ideal:preset.fps,max:preset.fps},cursor:"never"};
       let _ctrl=null;
       if(typeof window.CaptureController==="function"){try{_ctrl=new window.CaptureController()}catch{}}
@@ -2810,11 +2856,23 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   const [_kbToast,_setKbToast]=ve.useState("");
   const _kbToastTimerRef=ve.useRef(null);
   const _ytMutedRef=ve.useRef(!1);
-  const _showKbToast=msg=>{
+  const _showKbToast=(msg,ms=1400)=>{
     _setKbToast(msg);
     if(_kbToastTimerRef.current)clearTimeout(_kbToastTimerRef.current);
-    _kbToastTimerRef.current=setTimeout(()=>_setKbToast(""),1400);
+    _kbToastTimerRef.current=setTimeout(()=>_setKbToast(""),ms);
   };
+  // Guests cannot start or stop the film, so say when nobody is holding it.
+  const hostHere=members.some(m=>m.host),hostAway=themeId==="marvel"&&step==="room"&&!isHost&&rtStatus==="live"&&!hostHere;
+  const hostSeen=ve.useRef(!1);
+  ve.useEffect(()=>{
+    if(step!=="room")hostSeen.current=!1;
+    else if(hostHere)hostSeen.current=!0;
+    else if(hostAway&&hostSeen.current){
+      // A host who reconnects is missing for a moment only.
+      const t=setTimeout(()=>{hostSeen.current=!1;_showKbToast("Chủ rạp đã rời phòng. Muốn xem chung tiếp, hãy xin chủ rạp link mời mới.",6000)},3000);
+      return()=>clearTimeout(t);
+    }
+  },[step,hostHere,hostAway]);
   const _kbStateRef=ve.useRef({});
   ve.useEffect(()=>{
     if(!o||(!solo&&step!=="room"))return;
@@ -3182,7 +3240,7 @@ const handleHostTogglePause=()=>{
             C.jsx("img",{src:"./assets/marvel-logo.svg",alt:"Marvel",draggable:false}),
             C.jsx("span",{children:"FAN CINEMA"}),
             C.jsx("strong",{children:"Chờ phát phim"}),
-            !isHost&&C.jsx("p",{children:"Chủ phòng sẽ bắt đầu buổi chiếu"})
+            !isHost&&C.jsx("p",{children:hostAway?"Chủ rạp đang vắng mặt":"Chủ phòng sẽ bắt đầu buổi chiếu"})
           ]})
         : C.jsxs("div",{
         style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"1.25rem",textAlign:"center",background:themeId==="t1"?"radial-gradient(ellipse at 50% 40%, rgba(228,0,43,0.12), #080809 70%)":"radial-gradient(circle, rgba(255,255,255,0.04), #050507)"},
@@ -3279,7 +3337,7 @@ const handleHostTogglePause=()=>{
   if(step==="joining")return C.jsx("div",{className:"mh-choose",role:"dialog","aria-modal":"true","aria-label":"Vào rạp Marvel",children:C.jsxs("section",{children:[C.jsx("h2",{children:lobbyErr?"Không vào được rạp":"Đang vào rạp Marvel…"}),C.jsx("p",{role:"status",children:lobbyErr||"Đang kết nối với phòng xem chung."}),C.jsx("button",{type:"button",className:"mh-party-link",onClick:()=>leaveMarvelShared(true),children:"Đóng"})]})});
   if(themeId==="marvel"&&(solo||step==="room"))return C.jsx(_SoloCinema,{
     children:player,focus:viewMode==="focus",fullscreen:toggleTrueFullscreen,exit:solo?leaveSolo:()=>leaveMarvelShared(true),invite:inviteFromSolo,
-    scene:marvelSceneRef,shared:step==="room",host:isHost,copied,connection:rtStatus,connectionIssue:rtIssue,reconnectRoom:reconnectMarvelRoom,memberCount:Math.max(1,members.length),
+    scene:marvelSceneRef,shared:step==="room",host:isHost,copied,connection:rtStatus,connectionIssue:rtIssue,reconnectRoom:reconnectMarvelRoom,memberCount:Math.max(1,members.length),hostAway,
     onPhysicalSeat:id=>{physicalSeatRef.current=id;if(chRef.current)void handleChangeSeat(id)},
     canSeat:id=>!membersRef.current.some(m=>m.id!==peerIdRef.current&&m.seat===id),reservedSeat:solo?undefined:selectedSeat,reconnect:handleViewerReconnect,
     media:extMedia||ytId,playingLive:streaming||remoteLive,paused:isPaused,pause:handleHostTogglePause,
