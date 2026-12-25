@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T11:59:24.769Z",
+  "updatedAt": "2026-12-25T21:52:23.616Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -21,7 +21,7 @@
       "name": "MCU Wiki API",
       "type": "reference",
       "ok": true,
-      "count": 5
+      "count": 6
     },
     {
       "name": "Marvel Database API",
@@ -39,7 +39,7 @@
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 4
+      "count": 3
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "tmdb_51e24371ec90",
@@ -119,7 +119,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-25",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "wiki_d7eeddc59bd4",
@@ -131,7 +131,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-25",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "mcuwiki_7024d5914254",
@@ -287,7 +287,7 @@
       "universe": "Marvel Comics",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-25",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "mcuwiki_0f67f0aa7812",
@@ -412,14 +412,182 @@
     {
       "id": "wiki_7076f83fcce5",
       "title": "Avengers: Secret Wars",
-      "summary": "Avengers: Secret Wars is an upcoming American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and AGBO, and distributed by Walt Disney Studios Motion Pictures, it is intended to be the sequel to Avengers: Doomsday (2026) and the 40th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Ru…",
+      "summary": "Avengers: Secret Wars is an upcoming American superhero film based on the Marvel Comics superhero team the Avengers. Produced by Marvel Studios and AGBO, and distributed by Walt Disney Studios Motion Pictures, it is intended to be the direct sequel to Avengers: Doomsday (2026) and the 40th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and…",
       "url": "https://en.wikipedia.org/wiki/Avengers%3A_Secret_Wars",
       "sourceName": "Wikipedia REST API",
       "sourceType": "reference",
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-24",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "wiki_3ae801103f8f",
+      "title": "List of Marvel Cinematic Universe films",
+      "summary": "The Marvel Cinematic Universe (MCU) centers on American superhero films produced by Marvel Studios, based on characters from Marvel Comics publications. The MCU is the shared universe in which all of the films are set. Marvel Studios has released 39 films since 2008 and has at least seven more in various stages of development.",
+      "url": "https://en.wikipedia.org/wiki/List_of_Marvel_Cinematic_Universe_films",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Comics",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "mcuwiki_5807bf199c2d",
+      "title": "Mr. Palmer (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Mr. Palmer\" (2026-12-25).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Mr._Palmer",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "mcuwiki_fd5650878a72",
+      "title": "Richard Parker (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Richard Parker\" (2026-12-25).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Richard_Parker",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "mcuwiki_4b173294f226",
+      "title": "New Jersey (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"New Jersey\" (2026-12-25).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/New_Jersey",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "mcuwiki_ae9c36b9bb7f",
+      "title": "List of Post-credits Scenes (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"List of Post-credits Scenes\" (2026-12-25).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/List_of_Post-credits_Scenes",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "mcuwiki_eb3ca21d9b44",
+      "title": "Parker Residence (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Parker Residence\" (2026-12-25).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Parker_Residence",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "mcuwiki_10c4f2dbd601",
+      "title": "Beast (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Beast\" (2026-12-25).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Beast",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "marveldatabase_b2361a140825",
+      "title": "Kok Nal (Earth-534834) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Kok Nal (Earth-534834)\" (2026-12-25).",
+      "url": "https://marvel.fandom.com/wiki/Kok_Nal_(Earth-534834)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "marveldatabase_2a324730f1e1",
+      "title": "Death (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Death (Earth-616)\" (2026-12-25).",
+      "url": "https://marvel.fandom.com/wiki/Death_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "marveldatabase_4a38f64c074d",
+      "title": "Rachel Summers (Earth-967) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Rachel Summers (Earth-967)\" (2026-12-25).",
+      "url": "https://marvel.fandom.com/wiki/Rachel_Summers_(Earth-967)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "marveldatabase_bff6ef00e801",
+      "title": "Lyja (Earth-534834) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Lyja (Earth-534834)\" (2026-12-25).",
+      "url": "https://marvel.fandom.com/wiki/Lyja_(Earth-534834)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "marveldatabase_e1bfe4e1a30a",
+      "title": "Franklin Richards (Earth-6311) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Franklin Richards (Earth-6311)\" (2026-12-25).",
+      "url": "https://marvel.fandom.com/wiki/Franklin_Richards_(Earth-6311)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "marveldatabase_d8469b3f11f4",
+      "title": "Kah (Earth-534834) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Kah (Earth-534834)\" (2026-12-25).",
+      "url": "https://marvel.fandom.com/wiki/Kah_(Earth-534834)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
+    },
+    {
+      "id": "rss_e29cc92f7b8e",
+      "title": "Christmas Eve Box Office: &#8216;Avengers: Doomsday' Leads With Sizable $24 Million, &#8216;Jumanji 3' Scores $5.6 Million in Previews",
+      "summary": "\"Avengers: Doomsday\" dominated at the box office on Christmas Eve, with Disney's Marvel sequel unwrapping $24.2 million on Thursday from 4,020 North American theaters. It's the second-biggest Christmas Eve haul after 2015's \"Star Wars: The Force Awakens\" with $27.4 million. \"Doomsday\" will easily t…",
+      "url": "https://variety.com/2026/film/box-office/avengers-doomsday-christmas-eve-box-office-jumanji-3-previews-1236984418/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-25",
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "mcuwiki_a40468ee9a4c",
@@ -578,18 +746,6 @@
       "updatedAt": "2026-12-24T21:52:38.115Z"
     },
     {
-      "id": "wiki_3ae801103f8f",
-      "title": "List of Marvel Cinematic Universe films",
-      "summary": "The Marvel Cinematic Universe (MCU) centers on American superhero films produced by Marvel Studios, based on characters from Marvel Comics publications. The MCU is the shared universe in which all of the films are set. Marvel Studios has released 39 films since 2008 and has at least seven more in various stages of development.",
-      "url": "https://en.wikipedia.org/wiki/List_of_Marvel_Cinematic_Universe_films",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Comics",
-      "publishedAt": "2026-12-24",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
-    },
-    {
       "id": "mcuwiki_a4b572e0949d",
       "title": "Incursion (MCU Wiki)",
       "summary": "Cập nhật mới trên MCU Wiki về \"Incursion\" (2026-12-24).",
@@ -731,7 +887,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-24",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "wiki_b62185674033",
@@ -743,7 +899,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-24",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "mcuwiki_6d29787c1faa",
@@ -887,7 +1043,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-24",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
+      "updatedAt": "2026-12-25T21:52:23.616Z"
     },
     {
       "id": "mcuwiki_81d0e90017a5",
@@ -1332,162 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-23",
       "updatedAt": "2026-12-23T21:51:43.481Z"
-    },
-    {
-      "id": "rss_0fe69ad7072d",
-      "title": "The Russo Brothers Talk ‘Avengers: Doomsday’ and the Return of Robert Downey Jr. - The New York Times",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMinAFBVV95cUxQeWx5Y1RJRDh0SWwwbGZTaHBTVU5JcWZJTGl4ZFVGQzFDclZiVTV1c0NrZ1ViRkJ6YWdLek1DNTM5b0hzY3ByRmJGSWZwWlcxckVkN0hkRWdfZ2ROT3g5NC1zb292amZTV21OSkNUUFc0REQ2R2VwOW1TaVBGM1ZSSEZURVh4V3BPNWY2Szk3X2NieVFyVUtnc1VMT0E?oc=5\" target=\"_blank\">The Russo Broth…",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQeWx5Y1RJRDh0SWwwbGZTaHBTVU5JcWZJTGl4ZFVGQzFDclZiVTV1c0NrZ1ViRkJ6YWdLek1DNTM5b0hzY3ByRmJGSWZwWlcxckVkN0hkRWdfZ2ROT3g5NC1zb292amZTV21OSkNUUFc0REQ2R2VwOW1TaVBGM1ZSSEZURVh4V3BPNWY2Szk3X2NieVFyVUtnc1VMT0E?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
-    },
-    {
-      "id": "rss_a211582ed4c0",
-      "title": "Russo Brothers Officially Address a Possible Avengers: Doomsday Director’s Cut - Comic Book Resources",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxOd0ZLR3cxTzBPcHBqMkQzTDZVREE3UGRST3JZTmV4YTVhaWFPeFVVaGFOcHN0MHdOdU5DXzU4ZFExTmZTSm5PclRSeXBzOVJHQXdKR3JmZnF3TEFaUk44VjlnV09KaGpuMG05aUEzN0UxWnM4OTRvSjhIeWFwSFZFTXZIX0RqTk9UOTMwOFZpWEs0V2hlTW16V0Judw?oc=5\" target=\"_blank\">Russo Brothers O…",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOd0ZLR3cxTzBPcHBqMkQzTDZVREE3UGRST3JZTmV4YTVhaWFPeFVVaGFOcHN0MHdOdU5DXzU4ZFExTmZTSm5PclRSeXBzOVJHQXdKR3JmZnF3TEFaUk44VjlnV09KaGpuMG05aUEzN0UxWnM4OTRvSjhIeWFwSFZFTXZIX0RqTk9UOTMwOFZpWEs0V2hlTW16V0Judw?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "Marvel Comics",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-25T02:56:10.500Z"
-    },
-    {
-      "id": "rss_62501579a682",
-      "title": "Jonathan Majors Plans to See 'Avengers: Doomsday' Despite Marvel Firing - TMZ",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMif0FVX3lxTE5DTTJkdVJySm1qSVhFQm1Send1b1ZjR3NBVkhHRzA3ZDBIWDQ1Q3FlMEFhYVNfU1k4MXlaMlhOTEsyYkFOM2h3aXVuR3poYlVLMEhBTG0tQnZIcEk1dkFwVUZQZ2tBdTdBZkxpYlRlZDUxS3ZHWUo2cXB6bVZpaUk?oc=5\" target=\"_blank\">Jonathan Majors Plans to See 'Avengers: Doomsday' Despi…",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5DTTJkdVJySm1qSVhFQm1Send1b1ZjR3NBVkhHRzA3ZDBIWDQ1Q3FlMEFhYVNfU1k4MXlaMlhOTEsyYkFOM2h3aXVuR3poYlVLMEhBTG0tQnZIcEk1dkFwVUZQZ2tBdTdBZkxpYlRlZDUxS3ZHWUo2cXB6bVZpaUk?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-24T21:52:38.115Z"
-    },
-    {
-      "id": "rss_86f029402745",
-      "title": "‘Avengers: Doomsday’ Directors Push Back on Runtime Rumors: “There’s Never a Mandate About Runtime Ever” - Collider",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMigAFBVV95cUxPeEJSSFV6N3pudTZZdF9kOXA5Y0xlWFZoS0RhUWhYUWdjdkI5dGRCclZQejBLdGZGRDBaRjBtT04wTzJsTFBhVWM3VlZ5cFFScWZwbV9DbHZRS2xEZ0FYSEpvbDlZRl81WDlXa3otZTFjdWRuM1VkdVJOTzU4b0ExYw?oc=5\" target=\"_blank\">‘Avengers: Doomsday’ Directors Push Back on Runtime …",
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPeEJSSFV6N3pudTZZdF9kOXA5Y0xlWFZoS0RhUWhYUWdjdkI5dGRCclZQejBLdGZGRDBaRjBtT04wTzJsTFBhVWM3VlZ5cFFScWZwbV9DbHZRS2xEZ0FYSEpvbDlZRl81WDlXa3otZTFjdWRuM1VkdVJOTzU4b0ExYw?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "community_rumor",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-25T02:56:10.500Z"
-    },
-    {
-      "id": "rss_054547020f04",
-      "title": "‘Avengers: Doomsday’ Directors Confront Those Deaths and Bad Reviews: ‘People Forget These Are Kids’ Movies’ and Must Appeal to the ‘10-Year-Old in Us’",
-      "summary": "SPOILER ALERT: This article contains major spoilers for \"Avengers: Doomsday,\" now playing in theaters. Marvel fans rushed to theaters this past weekend to see \"Avengers: Doomsday,\" which broke the record for biggest domestic opening weekend ever with $365 million. Despite the eye-popping box office…",
-      "url": "https://variety.com/2026/film/news/avengers-doomsday-directors-bad-reviews-deaths-kids-movie-1236984067/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
-    },
-    {
-      "id": "rss_729e4ba6c158",
-      "title": "Jonathan Majors &#8216;Can't Wait to Support' and Watch &#8216;Avengers: Doomsday' Despite Marvel Firing Him as Kang: &#8216;I'd Like to See How They Put It All Together'",
-      "summary": "Jonathan Majors told TMZ in a video interview that he plans to see and support \"Avengers: Doomsday,\" a movie that only exists because Majors was dropped by Marvel as Kang the Conquerer. The actor told the outlet: \"I would like to see how they put it all together.\" Majors debuted as Kang the Conquer…",
-      "url": "https://variety.com/2026/film/news/jonathan-majors-supports-avengers-doomsday-marvel-firing-1236983987/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
-    },
-    {
-      "id": "rss_711526633101",
-      "title": "Behind those 2 longtime Avengers’ ‘very painful’ deaths in Doomsday : ‘It just ended up feeling right’ - Entertainment Weekly",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMihAFBVV95cUxNRnZSalRnR3NSalYyUm5nNXVlU1R3MkVqbEl6dzVBS3VkaTNwTzJHVDhXeGVMQ3Z2THhNZWVqLWhEUmtmcWVnQ0ptek42Qm8wV0VvT3hRdzE4ZkYyTTBxNGNNTHQzYTJpQ1owV1VKYWpIbXdaM3JLZDFteW5vV1YtT1ppN1M?oc=5\" target=\"_blank\">Behind those 2 longtime Avengers’ ‘very painful…",
-      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNRnZSalRnR3NSalYyUm5nNXVlU1R3MkVqbEl6dzVBS3VkaTNwTzJHVDhXeGVMQ3Z2THhNZWVqLWhEUmtmcWVnQ0ptek42Qm8wV0VvT3hRdzE4ZkYyTTBxNGNNTHQzYTJpQ1owV1VKYWpIbXdaM3JLZDFteW5vV1YtT1ppN1M?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
-    },
-    {
-      "id": "mcuwiki_b1db1c7db223",
-      "title": "Professor X/Earth-10005 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Professor X/Earth-10005\" (2026-12-22).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Professor_X%2FEarth-10005",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
-    },
-    {
-      "id": "wiki_0f414ef0ab74",
-      "title": "Marvel Comics",
-      "summary": "Marvel Comics is an American comic book publisher, a property of the Walt Disney Company since December 31, 2009, and a subsidiary of Disney Publishing Worldwide since March 2023. Marvel was founded in 1939 by Martin Goodman as Timely Comics, and by 1951 had generally become known as Atlas Comics. The Marvel era began in August 1961 with the launch of The F…",
-      "url": "https://en.wikipedia.org/wiki/Marvel_Comics",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Fantastic Four / MCU",
-      "topic": "Comics",
-      "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-25T11:59:24.769Z"
-    },
-    {
-      "id": "mcuwiki_e92d4dbc6619",
-      "title": "Kaitlyn Lindtvedt (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Kaitlyn Lindtvedt\" (2026-12-22).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Kaitlyn_Lindtvedt",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
-    },
-    {
-      "id": "mcuwiki_79a7a60a5848",
-      "title": "Marvel Cinematic Universe (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Marvel Cinematic Universe\" (2026-12-22).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Marvel_Cinematic_Universe",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
-    },
-    {
-      "id": "mcuwiki_242c1421d7c6",
-      "title": "Nick Lowe (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Nick Lowe\" (2026-12-22).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Nick_Lowe",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
-    },
-    {
-      "id": "mcuwiki_176fccb2fd9c",
-      "title": "Oren Junior (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Oren Junior\" (2026-12-22).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Oren_Junior",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-22",
-      "updatedAt": "2026-12-22T12:29:05.927Z"
     }
   ]
 }
