@@ -274,13 +274,19 @@ try{
   await paused(victim,true,20000)
   pass('a friend whose link died without a word is back in step within 20 seconds')
   await stall;const held=late.held;late.held=null;for(const run of held)run();await paused(late,true)
-  // The host's own film starts a moment after the press. A link cut before that loses the press, so wait for the host too.
   await press(a.host,'Phát tiếp');await Promise.all([a.host,victim,late].map(p=>paused(p,false)))
   pass('a slow moment does not cut off a hidden tab')
   // The host sits in the film's own tab when the Wi-Fi drops, so this tab is hidden.
   await hide(a.host,true);await a.host.link.close({code:1001})
   const fresh=await join(a.invite);await playing(fresh,'E');await fresh.context().close();await hide(a.host,false)
   pass('a host whose hidden tab lost the connection comes back without looking at it')
+  // A press waits up to 0.35 s so that everybody acts together. The link drops while it waits.
+  for(const [name,want] of [['Tạm dừng',true],['Phát tiếp',false]]){
+    await reads(a.host,/người trong rạp/)
+    await a.host.locator('.mh-dock').getByRole('button',{name,exact:true}).evaluate(b=>b.click());await a.host.link.close({code:1001})
+    await Promise.all([a.host,victim,late].map(p=>paused(p,want)))
+  }
+  pass('a press just before the host loses the connection still counts')
   // The host stops the film while a friend is offline.
   victim.refused=true;await victim.link.close({code:1001});await press(a.host,'Dừng phát');await late.waitForFunction(()=>!document.querySelector('.mh-player video'))
   victim.refused=false;await victim.waitForFunction(()=>!document.querySelector('.mh-player video'))

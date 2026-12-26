@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.26-marvelhall.30";
+const _APP_VERSION="2026.12.26-marvelhall.31";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -2071,7 +2071,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     // Joining an existing session never stops the film for the host.
     const waiting=new Set(membersRef.current.map(m=>m.id).filter(id=>id!==me));
     let barrier=!!(isHost&&video&&extMedia?.groupStart&&video.paused&&video.currentTime<.01);
-    let actionTimer=0,startTimer=0,lastAction=-Infinity;
+    let actionTimer=0,act=null,startTimer=0,lastAction=-Infinity;
     const samples=[],leadByViewer=new Map();
     // A host who reloads keeps the same id but starts a new clock.
     const meet=p=>{
@@ -2086,13 +2086,14 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       lastAction=at;
       clearTimeout(actionTimer);
       const wait=isHost?at-now():offset===null?0:at-(now()+offset);
-      actionTimer=setTimeout(()=>{
+      act=()=>{
         actionTimer=0;
         if(ch!==chRef.current||isHost!==isHostRef.current)return;
         latest=null;resetRate();
         if(Number.isFinite(sec)){lastSeek=now();applyLocalSeek(sec)}
         else applyLocalPauseState(paused);
-      },Math.max(0,Math.min(350,wait)));
+      };
+      actionTimer=setTimeout(act,Math.max(0,Math.min(350,wait)));
     };
     const command=(paused,sec)=>{
       if(!isHost||membersRef.current.length<2)return false;
@@ -2286,6 +2287,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     const timer=setInterval(isHost?()=>transmit():probe,isHost?750:8000);
     return()=>{
       abort.abort();clearInterval(timer);clearTimeout(actionTimer);clearTimeout(startTimer);
+      // The link dropped while a press was waiting for the shared moment. Nobody is left to wait for.
+      if(actionTimer&&ch.state!=="joined")act();
       if(!isHost)resetRate();
       if(barrier&&video&&isHostRef.current&&ch===chRef.current&&extVideoRef.current===video)video.play().catch(()=>{});
       filmClock.current=null;
