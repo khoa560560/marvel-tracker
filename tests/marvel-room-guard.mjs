@@ -88,6 +88,13 @@ async function plant(spy,who,entry){
   to.handlers.sync({});await settle();assert.deepEqual(Object.keys(to.presenceState()),[host.id],'the host is missing from the room')
   const early=wire(await _newKey());early.on('presence',{event:'sync'},()=>{});early.listed=to.listed;early.handlers.sync({});await settle()
   assert.deepEqual(early.sent.map(m=>m.event),['wp-req'],'a friend who was here before the host does not ask for the film')
+  // The list can be just as late when the host arrives, so hearing the host is enough to ask.
+  const keen=wire(await _newKey()),acted=[],hear=()=>keen.handlers['wp-pose'](from.sent.at(-1));keen.on('broadcast',{event:'wp-pose'},m=>acted.push(m))
+  await from.send({type:'broadcast',event:'wp-pose',payload:{}});hear();hear();await settle()
+  assert.deepEqual(keen.sent.map(m=>m.event),['wp-req'],'a friend who hears the host still waits for the list')
+  await sleep(1000);hear();await settle()
+  assert.deepEqual([keen.sent.length,acted.length],[2,0],'a lost question is not asked again, or an unproved host is believed')
+  pass('a friend who hears the host asks for the film without waiting for the list, once a second at most')
   await from.send({type:'broadcast',event:'wp-bye',payload:{}});to.handlers['wp-bye'](from.sent.at(-1));to.handlers.sync({});await settle()
   assert.deepEqual(to.presenceState(),{},'a host who said goodbye is back in the room')
   pass('somebody who said goodbye stays away while the server still lists them')
