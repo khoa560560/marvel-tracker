@@ -28,9 +28,36 @@ const BROWSER_PATHS = {
   coccoc: 'C:\\Program Files\\CocCoc\\Browser\\Application\\browser.exe',
 };
 
-// Two renditions of one ten minute film: told apart by their size, and neither ends during the test.
-const VIDEO_1 = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm';
-const VIDEO_2 = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.240p.vp9.webm';
+// Films served by this test itself, by path. A film site that is slow or refuses downloads must not fail the test.
+const films = new Map();
+
+// Ten minutes, so no film ends during the test. A lossy WebP picture is one VP8 key frame, shown here once a second.
+async function makeFilm(page, w, h) {
+  const webp = Buffer.from(await page.evaluate(([w, h]) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    canvas.getContext('2d').fillRect(0, 0, w, h);
+    return canvas.toDataURL('image/webp').split(',')[1];
+  }, [w, h]), 'base64');
+  const at = webp.indexOf('VP8 ');
+  assert(at > 0, 'The browser did not make a lossy WebP picture');
+  const frame = webp.subarray(at + 8, at + 8 + webp.readUInt32LE(at + 4));
+  const num = (n) => { const b = Buffer.alloc(4); b.writeUInt32BE(n); return b; };
+  const el = (id, ...body) => {
+    const data = Buffer.concat(body), size = Buffer.alloc(8);
+    size.writeBigUInt64BE((1n << 56n) | BigInt(data.length));
+    return Buffer.concat([Buffer.from(id, 'hex'), size, data]);
+  };
+  const duration = Buffer.alloc(4);
+  duration.writeFloatBE(600_000);
+  return Buffer.concat([
+    el('1a45dfa3', el('4282', Buffer.from('webm')), el('4287', num(2)), el('4285', num(2))),
+    el('18538067',
+      el('1549a966', el('2ad7b1', num(1_000_000)), el('4489', duration)),
+      el('1654ae6b', el('ae', el('d7', num(1)), el('73c5', num(1)), el('83', num(1)), el('86', Buffer.from('V_VP8')),
+        el('e0', el('b0', num(w)), el('ba', num(h))))),
+      ...Array.from({ length: 600 }, (_, s) => el('1f43b675', el('e7', num(s * 1000)), el('a3', Buffer.from([0x81, 0, 0, 0x80]), frame)))),
+  ]);
+}
 
 const results = [];
 function record(name, status, detail = '') {
@@ -53,6 +80,13 @@ function startStaticServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const u = decodeURIComponent((req.url || '/').split('?')[0]);
+      const film = films.get(u);
+      if (film) {
+        const from = Number(/bytes=(\d+)/.exec(req.headers.range || '')?.[1] || 0);
+        res.writeHead(206, { 'Content-Type': 'video/webm', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${from}-${film.length - 1}/${film.length}` });
+        res.end(film.subarray(from));
+        return;
+      }
       let p = path.join(ROOT, u === '/' ? 'index.html' : u);
       if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) {
         p = path.join(ROOT, 'index.html');
@@ -260,6 +294,8 @@ async function main() {
     const t1Host = await newCtx('t1Host');
     const t1Viewer = await newCtx('t1Viewer');
     const t1Late = await newCtx('t1Late');
+    films.set('/film-1.webm', await makeFilm(mvHost.page, 854, 480)).set('/film-2.webm', await makeFilm(mvHost.page, 426, 240));
+    const [VIDEO_1, VIDEO_2] = [...films.keys()].map((file) => baseUrl + file);
 
     // === TEST 1: Wrong-room blocking ===
     // The only text field of the Marvel cinema takes a film link, never a room code.
@@ -335,8 +371,6 @@ async function main() {
     await joinOrCreateRoom(t1Viewer.page, { nick: 'ViewerT1', roomCode: ACTUAL_T1, seat: 'D07' });
     await waitForRoomTitle(t1Viewer.page, 'T1 LEGACY ARENA');
 
-    await mvHost.page.waitForTimeout(2000);
-
     // === TEST 4: Presence, Seat Lock, Chat, Reaction, Oxygen, Countdown Isolation ===
     await marvelReads(mvHost.page, '2 người trong rạp · Bạn là chủ rạp');
     await marvelReads(mvViewer.page, '2 người trong rạp');
@@ -344,8 +378,7 @@ async function main() {
     for (const label of ['Phát', 'Live Tab / Màn hình', 'Dừng phát']) {
       assert.equal(await mvViewer.page.locator('.mh-dock').getByRole('button', { name: label, exact: true }).count(), 0, `Marvel guest must not see "${label}"`);
     }
-    const t1Header = await t1Host.page.locator('div[role="dialog"] p', { hasText: ACTUAL_T1 }).first().textContent();
-    assert(t1Header.includes('2 khán giả'), `Expected 2 members in T1, got: ${t1Header}`);
+    await t1Host.page.locator('div[role="dialog"] p', { hasText: new RegExp(`${ACTUAL_T1}.* 2 khán giả`) }).first().waitFor({ timeout: 15000 });
 
     for(const page of [mvHost.page,mvViewer.page]){
       assert.equal(await page.locator('input[placeholder="Nhắn cho cả rạp..."]').count(),0,'Marvel chat removed');
@@ -405,6 +438,7 @@ async function main() {
 
     // Pause Marvel -> Marvel Viewer pauses, T1 Viewer KEEPS PLAYING!
     await press(mvHost.page, 'Tạm dừng');
+    await mvViewer.page.waitForFunction(() => document.querySelector('div[role="dialog"] video')?.paused, null, { timeout: 15000 });
     await mvHost.page.waitForTimeout(1200);
     const mvViewerPaused = await getVideoState(mvViewer.page);
     const t1ViewerStillPlaying = await waitForVideoProgress(t1Viewer.page, 0.4, 8000);
@@ -413,21 +447,21 @@ async function main() {
 
     // Seek T1 (+10s) -> Marvel stays paused, T1 seeks
     const t1BeforeSeek = await getVideoState(t1Viewer.page);
+    const seekAt = Date.now();
     await t1Host.page.locator('button', { hasText: /\+10s/ }).first().click();
+    // The time that passes while waiting does not count as a jump. A T1 viewer may be up to 2.5 s away from the host.
+    await t1Viewer.page.waitForFunction(([t, at]) => document.querySelector('div[role="dialog"] video').currentTime - (Date.now() - at) / 1000 > t + 5, [t1BeforeSeek.t, seekAt], { timeout: 15000 });
     await t1Host.page.waitForTimeout(1000);
     const t1AfterSeek = await getVideoState(t1Viewer.page);
     const mvAfterT1Seek = await getVideoState(mvViewer.page);
-    assert(t1AfterSeek.t > t1BeforeSeek.t + 8, `T1 seek did not reach the T1 viewer: ${t1BeforeSeek.t}s→${t1AfterSeek.t}s`);
     assert(mvAfterT1Seek && mvAfterT1Seek.paused === true && mvAfterT1Seek.t === mvViewerPaused.t, 'Marvel state changed after T1 seek!');
 
     // Resume Marvel, then Stop T1 -> Marvel keeps playing, T1 stops
     await press(mvHost.page, 'Phát tiếp');
     await mvHost.page.waitForTimeout(800);
     await t1Host.page.locator('button', { hasText: /Dừng/ }).first().click();
-    await t1Host.page.waitForTimeout(1000);
-    const t1AfterStop = await getVideoState(t1Viewer.page);
+    await t1Viewer.page.waitForFunction(() => !document.querySelector('div[role="dialog"] video'), null, { timeout: 15000 });
     const mvAfterT1Stop = await waitForVideoProgress(mvViewer.page, 0.4, 8000);
-    assert.equal(t1AfterStop, null, 'T1 viewer video should be removed after T1 Stop');
     assert(mvAfterT1Stop && !mvAfterT1Stop.paused, 'Marvel viewer stopped when T1 stopped!');
     record('Pause / Seek / Stop Isolation', 'PASS', `Marvel pause didn't stop T1; T1 stop didn't stop Marvel (t1Seek ${t1BeforeSeek?.t}s→${t1AfterSeek?.t}s)`);
 
@@ -449,8 +483,15 @@ async function main() {
     assert(mvLateProg, 'Marvel Late Joiner did not receive playing video (host, late): ' + await seen(mvHost, mvLate));
     assert(t1LateProg, 'T1 Late Joiner did not receive playing video (host, late): ' + await seen(t1Host, t1Late));
     assert.deepEqual([mvLateProg.src, t1LateProg.src], [VIDEO_1, VIDEO_2], 'A late joiner got the film of the other room');
-    const [mvNow, mvLateNow] = await Promise.all([getVideoState(mvHost.page), getVideoState(mvLate.page)]);
-    assert(Math.abs(mvNow.t - mvLateNow.t) < 1.5, `Marvel Late Joiner is not in step: host ${mvNow.t}s, late ${mvLateNow.t}s`);
+    // Both films at the same clock time. Whoever has just come in may still be catching up.
+    const began = (actor) => actor.page.evaluate(() => Date.now() / 1000 - document.querySelector('div[role="dialog"] video').currentTime);
+    let gap;
+    for (let i = 0; i < 20 && !(gap < 1.5); i++) {
+      if (i) await mvLate.page.waitForTimeout(500);
+      const [host, late] = await Promise.all([mvHost, mvLate].map(began));
+      gap = Math.abs(host - late);
+    }
+    assert(gap < 1.5, `Marvel Late Joiner is not in step: ${gap}s apart`);
     await marvelReads(mvHost.page, '3 người trong rạp · Bạn là chủ rạp');
     assert.equal(await mvLate.page.locator('input[placeholder="Nhắn cho cả rạp..."]').count(),0);
     await t1Late.page.locator('text=ISOLATION_MSG_T1_ONLY').first().waitFor({ timeout: 8000 });
