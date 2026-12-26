@@ -66,7 +66,7 @@ async function plant(spy,who,entry){
   const {_newKey,_guardRoom}=new Function(part+';return{_newKey,_guardRoom}')()
   const [host,guest]=await Promise.all([_newKey(),_newKey()])
   const wire=me=>{
-    const ch={topic:'t',sent:[],listed:{},handlers:{},send(m){this.sent.push(m);return Promise.resolve('ok')},on(type,{event},act){this.handlers[event]=act;return this},presenceState(){return this.listed}}
+    const ch={topic:'t',state:'joined',sent:[],listed:{},handlers:{},subscribe(act){this.status=act;return this},send(m){this.sent.push(m);return Promise.resolve('ok')},on(type,{event},act){this.handlers[event]=act;return this},presenceState(){return this.listed}}
     return _guardRoom(ch,me,host.id)
   }
   const to=wire(guest),from=wire(host),got=[],settle=()=>sleep(60)
@@ -98,6 +98,18 @@ async function plant(spy,who,entry){
   await from.send({type:'broadcast',event:'wp-bye',payload:{}});to.handlers['wp-bye'](from.sent.at(-1));to.handlers.sync({});await settle()
   assert.deepEqual(to.presenceState(),{},'a host who said goodbye is back in the room')
   pass('somebody who said goodbye stays away while the server still lists them')
+  // Supabase throws out whoever changes the list six times without a pause of five seconds.
+  const mover=wire(host),friend=wire(await _newKey()),seat=()=>friend.presenceState()[host.id]?.[0].seat,listed=()=>mover.sent.filter(m=>m.event==='track')
+  const sit=async seat=>{await mover.send({type:'broadcast',event:'wp-iam',payload:{echo:JSON.parse(friend.sent[0].payload.body).nonce,seat}});await mover.send({type:'presence',event:'track',payload:{seat}})}
+  const sees=async()=>{friend.handlers['wp-iam'](mover.sent.findLast(m=>m.event==='wp-iam'));friend.listed={[host.id]:[listed().at(-1).payload]};friend.handlers.sync({});await settle();return seat()}
+  friend.on('presence',{event:'sync'},()=>{});friend.on('broadcast',{event:'wp-iam'},()=>{});await friend.send({type:'broadcast',event:'wp-who',payload:{}})
+  mover.subscribe(()=>{});mover.status('SUBSCRIBED');await sit('A01');assert.equal(await sees(),'A01')
+  for(const seat of ['','B02','','C03'])await sit(seat)
+  assert.equal(listed().length,1,'every change of seat goes to the server list at once')
+  assert.equal(await sees(),'C03','a friend sees the old seat until the list follows')
+  await sleep(6100);assert.equal(listed().length,2,'the list never hears of the last seat');friend.handlers['wp-iam']=()=>{};assert.equal(await sees(),'C03')
+  mover.status('SUBSCRIBED');await sit('D04');assert.equal(listed().length,3,'whoever reconnects is not listed at once')
+  pass('the server list follows the seats slowly, and friends see the new seat at once')
 }
 
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--autoplay-policy=no-user-gesture-required','--mute-audio']})
@@ -166,6 +178,9 @@ try{
   const me=await identity(),topic=a.code+'-'+a.key,stranger=await enter(a.code,await identity())
   const victim=await join(a.invite),mallory=await enter(topic,me)
   await show(a.host,'A');await Promise.all([a.host,victim].map(p=>playing(p,'A')))
+  for(let i=0;i<8;i++){await victim.keyboard.press('f');await sleep(250)}
+  await press(a.host,'Tạm dừng');await paused(victim,true);await press(a.host,'Phát tiếp');await paused(victim,false)
+  pass('a guest who keeps sitting down and standing up stays in the room')
   assert.equal(stranger.heard.length+stranger.metas.length,0,'the room code alone lets a stranger listen in')
   await plant(mallory,mallory,await mallory.sign('track',{name:'Mallory',host:true,seat:''}))
   await reads(a.host,/^3 người trong rạp/) // the intruder is a working guest, so silence below means refusal

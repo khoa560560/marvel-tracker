@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.26-marvelhall.32";
+const _APP_VERSION="2026.12.26-marvelhall.33";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1070,7 +1070,7 @@ function _guardRoom(ch,me,hostId){
   const peers=new Map(),seen=new Map(),left=new Map(),nonce=crypto.randomUUID();
   // Made-up identities must not fill the memory. Viewers in the room and the host are never forgotten.
   const trim=map=>{for(const id of map.keys())if(map.size>500&&id!==hostId&&!shown.has(id))map.delete(id)};
-  let shown=new Map(),outbox=Promise.resolve(),inbox=Promise.resolve(),sync=()=>{};
+  let shown=new Map(),outbox=Promise.resolve(),inbox=Promise.resolve(),sync=()=>{},listedAt=-1e4,listing;
   // A newcomer cannot tell a live host from a recording until the host signs the newcomer's nonce.
   let hostProved=me.id===hostId,asked=-1e4;
   // Asks for the film too: this viewer may have been waiting for a host who comes back with one playing.
@@ -1104,7 +1104,8 @@ function _guardRoom(ch,me,hostId){
   const refresh=async()=>{
     const now=new Map(),listed=presence();
     for(const [id,metas] of Object.entries(listed))for(const p of metas){
-      const old=shown.get(id),m=old&&p.sig===old.sig?old:await open("track",p);
+      const old=shown.get(id);let m=old&&p.sig===old.sig?old:await open("track",p);
+      if(m?.from===id&&old?.n>m.n)m={...old,sig:m.sig};
       if(m?.from===id&&Math.max(m.n,seen.get(id)||0)>(left.get(id)||0)&&!(now.get(id)?.n>m.n))now.set(id,m);
     }
     for(const [id,m] of shown)if(!now.has(id))left.set(id,Math.max(m.n,seen.get(id)||0));
@@ -1116,12 +1117,23 @@ function _guardRoom(ch,me,hostId){
   ch.send=(msg,opts)=>{
     const {type,event,payload}=msg;
     if(type==="broadcast"&&!_HOST_ONLY.has(event)&&!_ANY_VIEWER.has(event))return Promise.resolve("ok");
-    if(type==="presence"&&event!=="track")return send(msg,opts);
+    if(type==="presence"){
+      if(event!=="track")return send(msg,opts);
+      // Supabase throws out whoever changes its list six times without a pause of five seconds. Friends hear of
+      // a new seat through wp-iam at once, so the list may follow later, with the last seat only.
+      clearTimeout(listing);
+      const wait=listedAt+6e3-performance.now();
+      if(wait>0){listing=setTimeout(()=>{if(ch.state==="joined")ch.send(msg,opts).catch(()=>{})},wait);return Promise.resolve("ok")}
+      listedAt=performance.now();
+    }
     // Sign in order, but never wait for the answer to an earlier packet.
     const sealed=outbox.then(()=>seal(event,hostProved||event!=="wp-who"&&event!=="wp-req"?payload:{...payload,nonce}));
     outbox=sealed.catch(()=>{});
     return sealed.then(p=>send({...msg,payload:p},opts));
   };
+  // Whoever comes (back) in must be listed at once. The server starts counting again.
+  const subscribe=ch.subscribe.bind(ch);
+  ch.subscribe=(act,timeout)=>subscribe((status,err)=>{if(status==="SUBSCRIBED"){clearTimeout(listing);listedAt=-1e4}act(status,err)},timeout);
   ch.on=(type,filter,act)=>{
     const {event}=filter,queue=job=>{inbox=inbox.then(job).catch(e=>console.error("[room]",e))};
     if(type==="presence"){sync=act;return on(type,filter,msg=>queue(async()=>{await refresh();act(msg)}))}
@@ -1136,6 +1148,8 @@ function _guardRoom(ch,me,hostId){
       }else if(m.n<=(seen.get(m.from)||0))return;
       const back=!visible(m.from)||!seen.has(m.from);
       seen.set(m.from,m.n);trim(seen);
+      // The list is behind, so what a viewer says goes before it.
+      if(event==="wp-iam"&&shown.has(m.from))shown.set(m.from,{...m,sig:shown.get(m.from).sig});
       // The server goes on listing a viewer for seconds after the goodbye.
       if(event==="wp-bye"){left.set(m.from,m.n);shown.delete(m.from)}
       // A forged entry under this name must not hide the viewer while the real one is on its way.
