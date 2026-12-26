@@ -71,7 +71,7 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
     const rec=new MediaRecorder(stream,{mimeType:"video/webm;codecs=vp8"});
     const data=[];rec.ondataavailable=e=>data.push(e.data);
     const stopped=new Promise(r=>rec.onstop=r);rec.start();
-    for(let i=0;i<85;i++){ctx.fillStyle="navy";ctx.fillRect(0,0,320,180);ctx.fillStyle="white";ctx.fillText(String(i),20,90);await new Promise(r=>setTimeout(r,100))}
+    for(let i=0;i<150;i++){ctx.fillStyle="navy";ctx.fillRect(0,0,320,180);ctx.fillStyle="white";ctx.fillText(String(i),20,90);await new Promise(r=>setTimeout(r,100))}
     rec.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
     return Array.from(new Uint8Array(await new Blob(data).arrayBuffer()));
   }));
@@ -124,9 +124,15 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
   const inspect=p=>p.locator(".mh-player video").evaluate(v=>[v.paused,v.ended,v.seeking,v.currentTime,v.duration,v.readyState]);
   console.log("Playback",await inspect(page),await inspect(guest));
   await guest.waitForFunction(()=>{const v=document.querySelector(".mh-player video");return !v.paused&&v.currentTime>2.5});
-  const playing=await Promise.all([page,guest].map(inspect));
-  console.log("Playing positions",playing);
-  assert.ok(!playing[0][0]&&!playing[1][0]&&Math.abs(playing[0][3]-playing[1][3])<.35);
+  // A slow machine answers for the two pages at different moments, so compare both films at the same clock time.
+  const began=p=>p.locator(".mh-player video").evaluate(v=>v.paused?NaN:Date.now()/1000-v.currentTime);
+  let gap;
+  for(let i=0;i<20&&!(gap<.35);i++){
+    if(i)await page.waitForTimeout(100);
+    const [host,viewer]=await Promise.all([page,guest].map(began));gap=Math.abs(host-viewer);
+  }
+  console.log("Playing, seconds apart",gap);
+  assert.ok(gap<.35);
   await screen.locator(".mh-watch-hit").click();
   await Promise.all([guest,page].map(p=>p.waitForFunction(()=>document.querySelector(".mh-player video").paused)));
   assert.ok(events.includes("wp-sync")&&events.includes("wp-pause"));

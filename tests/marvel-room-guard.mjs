@@ -92,7 +92,7 @@ async function plant(spy,who,entry){
   const keen=wire(await _newKey()),acted=[],hear=()=>keen.handlers['wp-pose'](from.sent.at(-1));keen.on('broadcast',{event:'wp-pose'},m=>acted.push(m))
   await from.send({type:'broadcast',event:'wp-pose',payload:{}});hear();hear();await settle()
   assert.deepEqual(keen.sent.map(m=>m.event),['wp-req'],'a friend who hears the host still waits for the list')
-  await sleep(1000);hear();await settle()
+  await sleep(1000);hear();for(let i=0;i<50&&keen.sent.length<2;i++)await settle()
   assert.deepEqual([keen.sent.length,acted.length],[2,0],'a lost question is not asked again, or an unproved host is believed')
   pass('a friend who hears the host asks for the film without waiting for the list, once a second at most')
   await from.send({type:'broadcast',event:'wp-bye',payload:{}});to.handlers['wp-bye'](from.sent.at(-1));to.handlers.sync({});await settle()
@@ -172,6 +172,10 @@ try{
   await sleep(1000)
   const hostPub=mallory.heard.find(m=>m.event==='wp-sync').payload.pub
   const victimId=mallory.metas.map(m=>m.id).find(id=>id!==a.key&&id!==me.id)
+  // Somebody who leaves right after the hello was never on the server's list, so no goodbye is reported for them.
+  const brief=await identity(),ghost=await enter(topic,brief)
+  ghost.say('wp-iam',await ghost.sign('wp-iam',{id:brief.id,name:'Brief'}));await reads(victim,/^4 người trong rạp/)
+  ghost.close();await reads(victim,/^3 người trong rạp/)
   const orders=[['wp-pause',{paused:true}],['wp-pause',{paused:true,at:0,media:0}],['wp-seek',{sec:300}],['wp-stop',{}],['wp-yt',{ytId:null,extMedia:null}],
     ['wp-yt',{ytId:null,extMedia:{kind:'video',url:film('EVIL'),label:'x'}}],['wp-sync',{sec:300,paused:true,running:false,clock:1e12}],
     ['wp-offer',{sdp:{type:'offer',sdp:'v=0\r\n'}}],['wp-live-ready',{}],['wp-transfer-host',{to:me.id}],['wp-countdown',{}],
@@ -245,8 +249,10 @@ try{
   // 7. A host who reloads by accident gets the same room back. Leaving on purpose ends it.
   const again=async()=>{await a.host.goto(base+'/?cinema=marvel');return invited(a.host)}
   await a.host.goto('about:blank');await victim.getByText(/Chủ rạp bị mất kết nối/).waitFor()
+  // Another tab that only shows the cinema leaves the room to the tab that invites.
+  const tab=await open('/?cinema=marvel',a.host.context());await ready(tab);await sleep(500)
   assert.equal(await again(),a.invite,'a reloaded host must keep the invite link')
-  const tab=await open('/?cinema=marvel',a.host.context());assert.notEqual(await invited(tab),a.invite,'two tabs hold the same room');await tab.close()
+  assert.notEqual(await invited(tab),a.invite,'two tabs hold the same room');await tab.close()
   await show(a.host,'D');await Promise.all([a.host,victim,late].map(p=>playing(p,'D')))
   await untouched([a.host,victim,late],'D','the returned host is not in control')
   pass('a host who reloads returns to the same room and friends keep watching')
@@ -310,6 +316,10 @@ try{
   for(const page of [victim,orphan])await reads(page,/Chủ rạp không có trong phòng/)
   assert.deepEqual(await orphan.evaluate(()=>[loaded,offers]),[[],0],'a recording started a film without the host')
   pass('recordings cannot bring back a host who has left')
+  // The tab that left stays open. The next room belongs to the tab that invites next.
+  const second=await open('/?cinema=marvel',a.host.context()),kept=await invited(second)
+  await sleep(300);await second.goto(base+'/?cinema=marvel');assert.equal(await invited(second),kept,'a tab that left its room still keeps others from having one')
+  await press(second,'Rời rạp');await sleep(300);await second.close()
   const next=await again();assert.notEqual(next,a.invite,'a room that was closed on purpose came back')
   await reads(victim,/Chủ rạp không có trong phòng/)
   pass('after leaving on purpose the next invitation is a new room')
