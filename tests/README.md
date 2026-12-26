@@ -59,6 +59,6 @@ Các bài khác của rạp dùng chung máy chủ này, đổi địa chỉ b�
 
 Khi sửa hình khối phòng hoặc ghế trong `assets/marvel-hall.js`, hãy nướng lại ánh sáng bằng `node scripts/bake-marvel-light.mjs` rồi cập nhật hai mã kiểm trong `tests/marvel-hall-light.mjs`.
 
-`room-isolation-qa.mjs` mở phòng Marvel và phòng T1 cùng dãy số để chắc hai bên không lẫn nhau. Bài này phát hai phim thật từ Wikimedia nên cần mạng. `tabshare-matrix.mjs` và `cross-browser-t1.mjs` liệt kê bước hỏng trong `failed` và thoát với mã 1.
+`room-isolation-qa.mjs` mở phòng Marvel và phòng T1 cùng dãy số để chắc hai bên không lẫn nhau. Hai phim được tạo ngay trong bài nên không phải tải về, chỉ cần mạng tới Supabase. `tabshare-matrix.mjs` và `cross-browser-t1.mjs` liệt kê bước hỏng trong `failed` và thoát với mã 1.
 
 Bài phát phim mở một tab video thử trong phiên Chrome tách biệt và dùng cờ tự chọn đúng tên tab ngẫu nhiên để kiểm tra `getDisplayMedia`. Bài này kiểm tra luồng cục bộ, không xác minh hộp thoại cấp quyền thủ công hay WebRTC giữa hai máy. Bài Watch Party riêng dùng Supabase, cho phép đặt `QA_WEBM_URL` thành URL HTTP của video kiểm thử nếu máy không truy cập được Wikimedia.
