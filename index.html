@@ -24,7 +24,7 @@
       const room = (params.get("room") || "").trim();
       const invited = /^MCU-?\d{3,6}$/i.test(room) ||
         (/^\d{3,6}$/.test(room) && params.get("theme") !== "t1");
-      const entry = "./assets/index-LiveTmdb2.js?v=20261226hall31";
+      const entry = "./assets/index-LiveTmdb2.js?v=20261226hall32";
       const productionWeb = location.origin === "https://khoa560560.github.io";
       if (!invited && !productionWeb) {
         await import(entry);
@@ -64,7 +64,7 @@
         }
       }
     </script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D_ZjDGD4.css?v=20261226hall31">
+    <link rel="stylesheet" crossorigin href="./assets/index-D_ZjDGD4.css?v=20261226hall32">
   <link rel="stylesheet" href="./assets/marvel-screen-hd.css?v=20261219hall17" />
   <link rel="manifest" href="./manifest.webmanifest?v=20261219hall13"></head>
   <body class="bg-[#0f1014] text-zinc-100 antialiased selection:bg-[#e62429] selection:text-white">
