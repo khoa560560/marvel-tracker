@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.26-marvelhall.29";
+const _APP_VERSION="2026.12.26-marvelhall.30";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1071,7 +1071,12 @@ function _guardRoom(ch,me,hostId){
   const trim=map=>{for(const id of map.keys())if(map.size>500&&id!==hostId&&!shown.has(id))map.delete(id)};
   let shown=new Map(),outbox=Promise.resolve(),inbox=Promise.resolve(),sync=()=>{};
   // A newcomer cannot tell a live host from a recording until the host signs the newcomer's nonce.
-  let hostProved=me.id===hostId;
+  let hostProved=me.id===hostId,asked=-1e4;
+  // Asks for the film too: this viewer may have been waiting for a host who comes back with one playing.
+  const ask=()=>{
+    if(hostProved||performance.now()-asked<1e3)return;
+    asked=performance.now();ch.send({type:"broadcast",event:"wp-req",payload:{}}).catch(()=>{});
+  };
   const bytes=(event,n,body)=>new TextEncoder().encode(JSON.stringify([ch.topic,event,n,body]));
   const seal=async(event,data)=>{
     // Guests refuse lower numbers, so they must keep rising over a reconnect, a reload or a clock set back.
@@ -1103,8 +1108,7 @@ function _guardRoom(ch,me,hostId){
     }
     for(const [id,m] of shown)if(!now.has(id))left.set(id,Math.max(m.n,seen.get(id)||0));
     shown=now;trim(left);
-    // Asks for the film too: this viewer may have been waiting for a host who comes back with one playing.
-    if(!hostProved&&shown.has(hostId))ch.send({type:"broadcast",event:"wp-req",payload:{}}).catch(()=>{});
+    if(shown.has(hostId))ask();
   };
   const visible=id=>shown.has(id)&&(id!==hostId||hostProved);
   ch.presenceState=()=>Object.fromEntries([...shown].filter(([id])=>visible(id)).map(([id,m])=>[id,[m.data]]));
@@ -1125,7 +1129,8 @@ function _guardRoom(ch,me,hostId){
       const m=await open(event,msg.payload);
       if(!m||m.from===me.id||_HOST_ONLY.has(event)&&m.from!==hostId)return;
       if(m.from===hostId&&!hostProved){
-        if(m.data.echo!==nonce)return;
+        // The host, or a recording. The server's list can be seconds late, so ask right away.
+        if(m.data.echo!==nonce)return ask();
         hostProved=true;
       }else if(m.n<=(seen.get(m.from)||0))return;
       const back=!visible(m.from)||!seen.has(m.from);
@@ -1291,9 +1296,10 @@ const _loadHall=tag=>{
   const atlas=fetch("./assets/marvel-hall-light.webp"+tag,{signal:stop.signal}).then(r=>r.blob()).catch(()=>null).finally(()=>clearTimeout(late));
   return import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>({startHall,light:await loadLight(atlas)}));
 };
-// Pointing at the Marvel card starts the work, so the hall is ready by the click. The next hall to open takes it.
+// Pointing at the Marvel card starts the work, so the hall is ready by the click. The next hall to open takes it,
+// unless something failed to load: then the click tries again.
 let _hallAhead=null;
-const _prepareHall=()=>{const hall=_hallAhead??=_loadHall("?v="+encodeURIComponent(_APP_VERSION));hall.catch(()=>{if(_hallAhead===hall)_hallAhead=null})};
+const _prepareHall=()=>{const hall=_hallAhead??=_loadHall("?v="+encodeURIComponent(_APP_VERSION));hall.then(({light})=>light||Promise.reject()).catch(()=>{if(_hallAhead===hall)_hallAhead=null})};
 function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSeat,reservedSeat,guestSpawn,view=_mhView()}){
   const canvas=ve.useRef(null), screen=ve.useRef(null), stick=ve.useRef(null), scene=ve.useRef(null);
   const [attempt,retry]=ve.useState(0);
@@ -2010,7 +2016,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     if(!keyRef.current){_showKbToast("Chưa mở được phòng chung an toàn. Hãy thử lại sau giây lát.");return;}
     const key=keyRef.current,code=key.code||"MCU-"+(100000+Math.floor(Math.random()*900000));
     if(key.code)_showKbToast("Đã mở lại phòng cũ. Bạn bè còn ở trong phòng sẽ xem tiếp cùng bạn.",4000);
-    else _claimRoom().then(owns=>owns&&_roomStore("readwrite",s=>s.put({...key,code,at:Date.now()},"room"))).catch(()=>{});
+    // Every opening starts the 12 hours again, so a room in use is never forgotten.
+    _claimRoom().then(owns=>owns&&_roomStore("readwrite",s=>s.put({...key,code,at:Date.now()},"room"))).catch(()=>{});
     setParty(true);setHostCode(code);
     enterRoom(code,true,"marvel",physicalSeatRef.current,solo);
     void copyInviteFor(code,"marvel");
@@ -2826,8 +2833,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   // A dropped Wi-Fi can leave a dead link that never closes. Without this, Supabase notices only after 25-50 s.
   ve.useEffect(()=>{
     if(step!=="room"||themeId!=="marvel")return;
-    // Supabase does not reconnect a hidden tab, so there a slow moment must not end the link.
-    const beat=setInterval(()=>{if(!document.hidden)_getWpClient()?.realtime.sendHeartbeat()},6000);
+    // Supabase does not reconnect a hidden tab, so there a slow moment must not end the link and a closed one is opened here.
+    const beat=setInterval(()=>{const link=_getWpClient()?.realtime;if(document.hidden)link?.connect();else link?.sendHeartbeat()},6000);
     return()=>clearInterval(beat);
   },[step,themeId]);
 
