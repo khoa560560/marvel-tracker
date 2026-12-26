@@ -164,6 +164,8 @@ async function main() {
   try {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('[data-earth-filter="true"]').waitFor({ timeout: 15000 });
+    // The filter appears a moment before its list of Earths.
+    await page.locator('[data-earth-opt="Earth-616"]').waitFor({ state: 'attached', timeout: 15000 });
 
     // 1. Dynamic Earth filter options check
     const opts = await page.locator('[data-earth-opt]').evaluateAll((els) =>
@@ -277,13 +279,15 @@ async function main() {
 
     // 7. Watch Party Room Isolation quick regression
     await page.locator('button[title*="Rạp chiếu 3D"]').first().click();
-    await page.locator('.mh-party-link').click();
+    // Marvel takes no room code any more, so T1 has the only lobby where a wrong code can be typed.
+    await page.locator('.mh-choose').getByRole('button', { name: 'T1 Esports', exact: true }).click();
     await page.locator('text=Một chỗ ngồi đang chờ bạn.').waitFor({ timeout: 10000 });
-    await page.locator('div[role="dialog"] button', { hasText: 'Marvel' }).first().click();
-    await page.locator('div[role="dialog"] input[placeholder*="VD:"]').first().fill('T1-1083');
+    await page.locator('div[role="dialog"] input[placeholder*="VD:"]').first().fill('MCU-1083');
     const wpAlert = await page.locator('div[role="alert"]').first().textContent();
-    assert(wpAlert && wpAlert.includes('T1 Legacy Arena'), 'Watch Party room isolation regressed!');
-    record('Watch Party Room Isolation Regression', 'PASS', 'Marvel lobby still blocks T1-1083 with Vietnamese warning');
+    assert(wpAlert && wpAlert.includes('Marvel Cinema'), 'Watch Party room isolation regressed!');
+    await page.locator('div[role="dialog"] button', { hasText: /Vào xem phòng/ }).first().click();
+    assert(await page.locator('text=Một chỗ ngồi đang chờ bạn.').isVisible(), 'T1 lobby let a Marvel code in!');
+    record('Watch Party Room Isolation Regression', 'PASS', 'T1 lobby still blocks MCU-1083 with Vietnamese warning');
 
     // 8. Mobile viewport (390x844) layout & no horizontal overflow
     const mobCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });

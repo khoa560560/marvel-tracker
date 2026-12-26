@@ -1,5 +1,5 @@
 
-const _APP_VERSION="2026.12.25-marvelhall.28";
+const _APP_VERSION="2026.12.26-marvelhall.29";
 // Clean up legacy Workbox SW caches without touching localStorage/IndexedDB user data
 try{
   if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){
@@ -1023,6 +1023,123 @@ function _getPreviewClient(){
   return _wpPreviewClient;
 }
 
+// Marvel rooms trust keys, not claims. Every viewer signs every packet, a viewer's id is the hash of the
+// public key, and the invite link names the host's id. So a guest cannot pose as the host or as another
+// viewer, and a packet means nothing in another room. T1 rooms keep their open protocol.
+const _SIGN={name:"ECDSA",namedCurve:"P-256",hash:"SHA-256"};
+const _HOST_ID=/^[\w-]{22}$/;
+const _HOST_ONLY=new Set(["wp-yt","wp-pause","wp-seek","wp-sync","wp-offer","wp-live-ready","wp-stop"]);
+const _ANY_VIEWER=new Set(["wp-iam","wp-who","wp-bye","wp-req","wp-clock","wp-pose","wp-answer","wp-ice"]);
+const _b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"");
+const _unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const _keyId=async raw=>_b64(await crypto.subtle.digest("SHA-256",raw)).slice(0,22);
+async function _newKey(){
+  const pair=await crypto.subtle.generateKey(_SIGN,false,["sign","verify"]);
+  const raw=await crypto.subtle.exportKey("raw",pair.publicKey);
+  return{id:await _keyId(raw),pub:_b64(raw),secret:pair.privateKey};
+}
+// A host who reloads or crashes gets the same room back, so friends keep their link. The key cannot be
+// read out of this store, only used. One tab at a time owns the stored room.
+const _roomStore=(mode,run)=>new Promise((ok,no)=>{
+  const q=indexedDB.open("marvel-room",1);
+  q.onupgradeneeded=()=>q.result.createObjectStore("host");
+  q.onerror=()=>no(q.error);
+  q.onsuccess=()=>{
+    const db=q.result,tx=db.transaction("host",mode),r=run(tx.objectStore("host"));
+    tx.oncomplete=()=>{db.close();ok(r.result)};
+    tx.onabort=()=>{db.close();no(tx.error)};
+  };
+});
+let _ownsRoom=!1,_claim=null,_unclaim=null;
+async function _claimRoom(){
+  _ownsRoom=await(_claim||=new Promise(ok=>navigator.locks.request("marvel-room",{ifAvailable:true},l=>{ok(!!l);return l&&new Promise(free=>{_unclaim=free})}).catch(()=>ok(!1))));
+  if(!_ownsRoom)_claim=null;
+  return _ownsRoom;
+}
+async function _hostKey(){
+  const room=await _claimRoom()&&await _roomStore("readonly",s=>s.get("room"));
+  if(room&&Date.now()-room.at<432e5)return{...room,last:Number(localStorage.getItem("marvel-room-n"))||0};
+  // A tab with no room to keep must not stand in the way of the tab that opens one.
+  if(_ownsRoom){_ownsRoom=!1;_claim=null;_unclaim()}
+  return _newKey();
+}
+// Wraps one channel in place: packets leave signed, and only verified ones reach the room's handlers.
+function _guardRoom(ch,me,hostId){
+  const send=ch.send.bind(ch),on=ch.on.bind(ch),presence=ch.presenceState.bind(ch);
+  const peers=new Map(),seen=new Map(),left=new Map(),nonce=crypto.randomUUID();
+  // Made-up identities must not fill the memory. Viewers in the room and the host are never forgotten.
+  const trim=map=>{for(const id of map.keys())if(map.size>500&&id!==hostId&&!shown.has(id))map.delete(id)};
+  let shown=new Map(),outbox=Promise.resolve(),inbox=Promise.resolve(),sync=()=>{};
+  // A newcomer cannot tell a live host from a recording until the host signs the newcomer's nonce.
+  let hostProved=me.id===hostId;
+  const bytes=(event,n,body)=>new TextEncoder().encode(JSON.stringify([ch.topic,event,n,body]));
+  const seal=async(event,data)=>{
+    // Guests refuse lower numbers, so they must keep rising over a reconnect, a reload or a clock set back.
+    const n=me.last=Math.max((me.last||0)+1,Date.now()),body=JSON.stringify(data);
+    if(_ownsRoom&&me.id===hostId&&n>(me.saved||0)){me.saved=n+6e4;try{localStorage.setItem("marvel-room-n",me.saved)}catch{}}
+    return{pub:me.pub,n,body,sig:_b64(await crypto.subtle.sign(_SIGN,me.secret,bytes(event,n,body)))};
+  };
+  const open=async(event,p)=>{
+    try{
+      if(!Number.isSafeInteger(p.n)||p.pub.length>99||p.sig.length>99)return null;
+      let peer=peers.get(p.pub);
+      if(!peer){
+        if(peers.size>500)peers.clear();
+        const raw=_unb64(p.pub);
+        peer={id:await _keyId(raw),key:await crypto.subtle.importKey("raw",raw,_SIGN,false,["verify"])};
+        peers.set(p.pub,peer);
+      }
+      if(!await crypto.subtle.verify(_SIGN,peer.key,_unb64(p.sig),bytes(event,p.n,p.body)))return null;
+      const data=JSON.parse(p.body);
+      return data&&typeof data==="object"?{from:peer.id,n:p.n,sig:p.sig,data}:null;
+    }catch{return null}
+  };
+  // A recorded entry must not bring back somebody who left, so a returning viewer needs a newer signature.
+  const refresh=async()=>{
+    const now=new Map(),listed=presence();
+    for(const [id,metas] of Object.entries(listed))for(const p of metas){
+      const old=shown.get(id),m=old&&p.sig===old.sig?old:await open("track",p);
+      if(m?.from===id&&Math.max(m.n,seen.get(id)||0)>(left.get(id)||0)&&!(now.get(id)?.n>m.n))now.set(id,m);
+    }
+    for(const [id,m] of shown)if(!now.has(id))left.set(id,Math.max(m.n,seen.get(id)||0));
+    shown=now;trim(left);
+    // Asks for the film too: this viewer may have been waiting for a host who comes back with one playing.
+    if(!hostProved&&shown.has(hostId))ch.send({type:"broadcast",event:"wp-req",payload:{}}).catch(()=>{});
+  };
+  const visible=id=>shown.has(id)&&(id!==hostId||hostProved);
+  ch.presenceState=()=>Object.fromEntries([...shown].filter(([id])=>visible(id)).map(([id,m])=>[id,[m.data]]));
+  ch.send=(msg,opts)=>{
+    const {type,event,payload}=msg;
+    if(type==="broadcast"&&!_HOST_ONLY.has(event)&&!_ANY_VIEWER.has(event))return Promise.resolve("ok");
+    if(type==="presence"&&event!=="track")return send(msg,opts);
+    // Sign in order, but never wait for the answer to an earlier packet.
+    const sealed=outbox.then(()=>seal(event,hostProved||event!=="wp-who"&&event!=="wp-req"?payload:{...payload,nonce}));
+    outbox=sealed.catch(()=>{});
+    return sealed.then(p=>send({...msg,payload:p},opts));
+  };
+  ch.on=(type,filter,act)=>{
+    const {event}=filter,queue=job=>{inbox=inbox.then(job).catch(e=>console.error("[room]",e))};
+    if(type==="presence"){sync=act;return on(type,filter,msg=>queue(async()=>{await refresh();act(msg)}))}
+    if(!_HOST_ONLY.has(event)&&!_ANY_VIEWER.has(event))return ch;
+    return on(type,filter,msg=>queue(async()=>{
+      const m=await open(event,msg.payload);
+      if(!m||m.from===me.id||_HOST_ONLY.has(event)&&m.from!==hostId)return;
+      if(m.from===hostId&&!hostProved){
+        if(m.data.echo!==nonce)return;
+        hostProved=true;
+      }else if(m.n<=(seen.get(m.from)||0))return;
+      const back=!visible(m.from)||!seen.has(m.from);
+      seen.set(m.from,m.n);trim(seen);
+      // The server goes on listing a viewer for seconds after the goodbye.
+      if(event==="wp-bye"){left.set(m.from,m.n);shown.delete(m.from)}
+      // A forged entry under this name must not hide the viewer while the real one is on its way.
+      if(back&&presence()[m.from]){await refresh();if(shown.has(m.from))sync()}
+      act({...msg,payload:{...m.data,from:m.from,id:m.from}});
+    }));
+  };
+  return ch;
+}
+
 const _STREAM_PRESETS={
   "480p":{label:"480p (Ổn định)",w:854,h:480,fps:30,bitrate:1200000},
   "720p":{label:"720p (Khuyên dùng)",w:1280,h:720,fps:30,bitrate:2500000},
@@ -1167,6 +1284,16 @@ function _resolveInviteParams(rawRoom,rawTheme){
   if(/^\d{3,6}$/.test(cleanRaw))return{room:_normCode(cleanRaw,fallback),theme:fallback};
   return{room:cleanRaw.toUpperCase(),theme:fallback};
 }
+// What the hall needs before its canvas exists. The atlas comes with the engine and has its own time limit,
+// so a slow line only delays the hall, which still opens under even light when the baked atlas is missing.
+const _loadHall=tag=>{
+  const stop=new AbortController(),late=setTimeout(()=>stop.abort(),6000);
+  const atlas=fetch("./assets/marvel-hall-light.webp"+tag,{signal:stop.signal}).then(r=>r.blob()).catch(()=>null).finally(()=>clearTimeout(late));
+  return import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>({startHall,light:await loadLight(atlas)}));
+};
+// Pointing at the Marvel card starts the work, so the hall is ready by the click. The next hall to open takes it.
+let _hallAhead=null;
+const _prepareHall=()=>{const hall=_hallAhead??=_loadHall("?v="+encodeURIComponent(_APP_VERSION));hall.catch(()=>{if(_hallAhead===hall)_hallAhead=null})};
 function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSeat,reservedSeat,guestSpawn,view=_mhView()}){
   const canvas=ve.useRef(null), screen=ve.useRef(null), stick=ve.useRef(null), scene=ve.useRef(null);
   const [attempt,retry]=ve.useState(0);
@@ -1186,13 +1313,12 @@ function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSe
       if(controls){controls.current=null;onSeat("")}
       setState("error");
     };
-    const timeout=setTimeout(fail,12000);
-    const tag=attempt?"?retry="+Date.now():"?v="+encodeURIComponent(_APP_VERSION);
-    import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>{
-      // The atlas has its own time limit, so a slow line only delays the hall.
+    const timeout=setTimeout(fail,15000);
+    if(attempt)_hallAhead=_loadHall("?retry="+Date.now());
+    _prepareHall();
+    const loading=_hallAhead;_hallAhead=null;
+    loading.then(({startHall,light})=>{
       clearTimeout(timeout);
-      // The hall still opens under even light when the baked atlas is missing.
-      const light=await loadLight("./assets/marvel-hall-light.webp"+tag);
       if(!alive)return;
       scene.current=startHall(canvas.current,screen.current,stick.current,fail,onSeat?id=>{setPhysicalSeat(id);seatAction.current?.(id)}:undefined,id=>seatCheck.current?.(id)!==false,guestSpawn,light,view.level,view.look);
       if(controls)controls.current=scene.current;
@@ -1460,7 +1586,7 @@ function _SoloCinema({children,focus,fullscreen,exit,invite,media,playingLive,pa
     ]});
 }
 
-function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:initT,direct,accountName:accName,onCinemaStateChange:_onCS}){
+function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:initT,initialHost:initH,direct,accountName:accName,onCinemaStateChange:_onCS}){
   const _initResolved=_resolveInviteParams(initR,initT);
   const directMarvelInvite=Boolean(initR)&&_initResolved.theme==="marvel";
   const [step,setStep]=ve.useState(direct?"solo":directMarvelInvite?"joining":"lobby");
@@ -1478,7 +1604,15 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   const [lobbyErr,setLobbyErr]=ve.useState("");
   const [isHost,setIsHost]=ve.useState(Boolean(direct));
   const [members,setMembers]=ve.useState([]);const [lobbyMembers,setLobbyMembers]=ve.useState([]);
-  const activeRoomRef=ve.useRef({code:"",theme:""});
+  const activeRoomRef=ve.useRef({code:"",theme:"",host:""});
+  // This viewer's key pair, a new one for every room.
+  const keyRef=ve.useRef(null),[keyReady,setKeyReady]=ve.useState(!1);
+  ve.useEffect(()=>{
+    if(!o||themeId!=="marvel"||keyRef.current)return;
+    let alive=!0;
+    (step==="joining"?_newKey():_hostKey().catch(_newKey)).then(k=>{if(alive){keyRef.current=k;setKeyReady(!0)}}).catch(()=>{if(alive)setLobbyErr("Trình duyệt này không tạo được khóa bảo vệ phòng. Hãy mở Marvel Tracker bằng https hoặc cập nhật trình duyệt.")});
+    return()=>{alive=!1};
+  },[o,themeId,step]);
   const _stampWp=p=>({...p,room:activeRoomRef.current.code,cinema:activeRoomRef.current.theme});
   ve.useEffect(()=>{
     if(!o||step!=="lobby"||(themeId==="marvel"&&!party)){setLobbyMembers([]);return}
@@ -1838,7 +1972,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     captureSession.current++;
     if(fxTimerRef.current){clearTimeout(fxTimerRef.current);fxTimerRef.current=null}if(mvCdTimerRef.current){clearInterval(mvCdTimerRef.current);mvCdTimerRef.current=null}if(rtcTimeoutRef.current){clearTimeout(rtcTimeoutRef.current);rtcTimeoutRef.current=null}if(ytTickRef.current){clearInterval(ytTickRef.current);ytTickRef.current=null}setMvCountdown(null);setT1IntroOpen(!1);setT1Showcase({open:!1,tab:"hof",year:2025});
     for(const pc of pcsRef.current.values()){try{pc.close()}catch{}}
-    pcsRef.current.clear();pendingIceRef.current.clear();offerTsRef.current.clear();rtcRetryRef.current=0;shareBusyRef.current=!1;
+    pcsRef.current.clear();pendingIceRef.current.clear();offerTsRef.current.clear();rtcRetryRef.current=0;shareBusyRef.current=!1;stoppedFilm.current=!1;
     if(localStreamRef.current){
       localStreamRef.current.getTracks().forEach(t=>t.stop());
       localStreamRef.current=null;
@@ -1846,11 +1980,16 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     remoteStreamRef.current=null;
     const prevRoom=activeRoomRef.current;
     if(chRef.current){
-      try{chRef.current.send({type:"broadcast",event:"wp-bye",payload:{id:peerIdRef.current,room:prevRoom.code,cinema:prevRoom.theme}})}catch{}
-      try{_getWpClient()?.removeChannel(chRef.current)}catch{}
+      const ch=chRef.current,close=()=>{try{_getWpClient()?.removeChannel(ch)}catch{}};
+      let bye;
+      try{bye=ch.send({type:"broadcast",event:"wp-bye",payload:{id:peerIdRef.current,room:prevRoom.code,cinema:prevRoom.theme}})}catch{}
+      // A Marvel goodbye is signed first, which takes a moment.
+      if(prevRoom.theme==="marvel")Promise.race([bye,new Promise(r=>setTimeout(r,300))]).catch(()=>{}).then(close);
+      else close();
       chRef.current=null;
+      if(prevRoom.theme==="marvel"){keyRef.current=null;setKeyReady(!1)}
     }
-    activeRoomRef.current={code:"",theme:""};
+    activeRoomRef.current={code:"",theme:"",host:""};
     try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch{}if(localVideoRef.current)localVideoRef.current.srcObject=null;if(remoteVideoRef.current)remoteVideoRef.current.srcObject=null;if(extVideoRef.current){try{extVideoRef.current.pause();extVideoRef.current.src=""}catch{}}extMediaRef.current=null;ytPosRef.current=0;setViewMode("cinema3d");setStreaming(!1);setRemoteLive(!1);setYtId(null);setExtMedia(null);setMediaErr("");setMediaLoading(!1);setLinkStatus({state:"idle",msg:"",suggestLiveTab:!1});setShareAudioOk(!0);setShareSurface("");setRtcState("idle");setRtcStats(null);setDriftWarn("");setMembers([]);setMsgs([]);setChatTxt("");setYtInput("");setFloats([]);setSeatBubbles({});setSeatActions({});setOxyCrawlers([]);setCinemaErrors([]);setWatchQueue([]);setQueueModalOpen(!1);setRtStatus("connecting");setStatusTxt("");setActiveFx(null);setFxModalOpen(!1);setOnOxygen(!1);onOxyRef.current=!1;setIsPaused(!1);isPausedRef.current=!1;
   };
 
@@ -1868,7 +2007,10 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     const active=activeRoomRef.current.code;
     if(active){void copyInviteFor(active,"marvel");return;}
     if(!_getWpClient()){_showKbToast("Chưa kết nối được dịch vụ phòng chung.");return;}
-    const code="MCU-"+(100000+Math.floor(Math.random()*900000));
+    if(!keyRef.current){_showKbToast("Chưa mở được phòng chung an toàn. Hãy thử lại sau giây lát.");return;}
+    const key=keyRef.current,code=key.code||"MCU-"+(100000+Math.floor(Math.random()*900000));
+    if(key.code)_showKbToast("Đã mở lại phòng cũ. Bạn bè còn ở trong phòng sẽ xem tiếp cùng bạn.",4000);
+    else _claimRoom().then(owns=>owns&&_roomStore("readwrite",s=>s.put({...key,code,at:Date.now()},"room"))).catch(()=>{});
     setParty(true);setHostCode(code);
     enterRoom(code,true,"marvel",physicalSeatRef.current,solo);
     void copyInviteFor(code,"marvel");
@@ -1916,7 +2058,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     let yt=null,ytState=-1,rateTimer,lastSent=-Infinity,previousHost="";
     let ytRate=1,baseRate=1,lastYtRate=-Infinity;
     const send=(event,data)=>{
-      if(ch===chRef.current)ch.send({type:"broadcast",event,payload:_stampWp({from:me,media,...data})}).catch(()=>{});
+      if(ch===chRef.current)ch.send({type:"broadcast",event,payload:_stampWp({from:me,media,page:performance.timeOrigin,...data})}).catch(()=>{});
     };
     // The initial barrier only applies to files started with viewers present.
     // Joining an existing session never stops the film for the host.
@@ -1924,6 +2066,14 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     let barrier=!!(isHost&&video&&extMedia?.groupStart&&video.paused&&video.currentTime<.01);
     let actionTimer=0,startTimer=0,lastAction=-Infinity;
     const samples=[],leadByViewer=new Map();
+    // A host who reloads keeps the same id but starts a new clock.
+    const meet=p=>{
+      const host=p.from+(p.page||"");
+      if(previousHost===host)return;
+      const returned=previousHost;
+      previousHost=host;latest=null;offset=null;samples.length=0;lastAction=-Infinity;
+      if(returned)probe(true);
+    };
     const scheduleAction=(paused,at,sec)=>{
       if(!Number.isFinite(at)||at<=lastAction)return;
       lastAction=at;
@@ -2035,7 +2185,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     const receive=p=>{
       if(isHost||p.to&&p.to!==me||!Number.isFinite(p.sec)||p.sec<0)return;
       if(p.media!==undefined&&p.media!==media)return;
-      if(previousHost!==p.from){previousHost=p.from;latest=null;offset=null;samples.length=0;lastAction=-Infinity}
+      meet(p);
       const t=now();
       if(!Number.isFinite(p.clock)){
         // Older hosts only announce their position every five seconds.
@@ -2089,7 +2239,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       }catch{}
     });
     filmClock.current={receive,command,schedule:p=>{
-      if(p.media===media&&Number.isFinite(p.at))scheduleAction(p.paused,p.at,p.sec);
+      if(p.media===media&&Number.isFinite(p.at)){meet(p);scheduleAction(p.paused,p.at,p.sec)}
     },answer:p=>{
       if(p.media!==media||typeof p.from!=="string"||!Number.isFinite(p.echo))return;
       if(Number.isFinite(p.rtt)&&p.rtt>=0&&membersRef.current.some(m=>m.id===p.from)){
@@ -2243,12 +2393,17 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     ch.send({type:"broadcast",event:"wp-offer",payload:_stampWp({from:peerIdRef.current,to:targetPeer,sdp:offer})});
   };
 
-  const enterRoom=(code,hostFlag,chosenTheme,seatId,preserveCinema=false)=>{
+  const enterRoom=(code,hostFlag,chosenTheme,seatId,preserveCinema=false,invitedBy=initH)=>{
     const cleanCode=_normCode(code,chosenTheme||themeId).toUpperCase();
     const lockedTheme=_getRoomTheme(cleanCode);
     if(!cleanCode||!lockedTheme){
       setLobbyErr("⚠️ Mã phòng không hợp lệ — vui lòng nhập đúng định dạng MCU-XXXX hoặc T1-XXXX.");
       return;
+    }
+    const key=keyRef.current,hostId=lockedTheme!=="marvel"?"":hostFlag?key?.id:invitedBy;
+    if(lockedTheme==="marvel"){
+      if(!key||!_HOST_ID.test(hostId||"")){setLobbyErr("Phòng Marvel chỉ vào được bằng link mời của chủ rạp.");return;}
+      peerIdRef.current=key.id;
     }
     const savedNick=(nick||"").trim();
     const identity=lockedTheme==="marvel"?(String(accName||"").trim()||(!hostFlag&&/^(Chủ phòng|Chủ rạp)$/i.test(savedNick)?"":savedNick)):savedNick;
@@ -2262,7 +2417,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     setRoomCode(cleanCode);
     setIsHost(hostFlag);isHostRef.current=hostFlag;
     setThemeId(lockedTheme);themeRef.current=lockedTheme;
-    activeRoomRef.current={code:cleanCode,theme:lockedTheme};
+    activeRoomRef.current={code:cleanCode,theme:lockedTheme,host:hostId};
 
     const sb=_getWpClient();
     if(!sb){setStatusTxt("Chưa kết nối được Supabase Realtime.");return}
@@ -2276,9 +2431,12 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       }
     }catch{}
 
-    const ch=sb.channel("watch-party-"+cleanCode,{config:{presence:{key:peerIdRef.current},broadcast:{self:!1}}});
+    // The host's id is part of a Marvel channel's name: a guessed room code leads nowhere.
+    const ch=sb.channel("watch-party-"+cleanCode+(hostId&&"-"+hostId),{config:{presence:{key:peerIdRef.current},broadcast:{self:!1}}});
+    if(hostId)_guardRoom(ch,key,hostId);
     chRef.current=ch;
     const stamp=p=>({...p,room:cleanCode,cinema:lockedTheme});
+    const echo=p=>String(p?.nonce||"").slice(0,40)||void 0;
     const isValidEvent=p=>{
       if(chRef.current!==ch)return !1;
       if(!p)return !0;
@@ -2287,6 +2445,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       return !0;
     };
 
+    const viewer=(id,m)=>({id,name:String(m.name||"Fan").slice(0,40),host:id===hostId,seat:typeof m.seat==="string"?m.seat:"",oxy:!1,av:"",of:"t1red"});
     const syncPresence=()=>{
       if(chRef.current!==ch)return;
       const st=ch.presenceState();
@@ -2298,7 +2457,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
           continue;
         }
         const meta=(arr&&arr[arr.length-1])||{};
-        if(meta.name||meta.seat)list.push({id:k,name:meta.name||"Fan",host:!!meta.host,seat:lockedTheme==="marvel"?(meta.seat||""):(meta.seat||"D06"),oxy:!!meta.oxy,av:meta.av||"",of:meta.of||"t1red"});
+        if(hostId)list.push(viewer(k,meta));
+        else if(meta.name||meta.seat)list.push({id:k,name:meta.name||"Fan",host:!!meta.host,seat:meta.seat||"D06",oxy:!!meta.oxy,av:meta.av||"",of:meta.of||"t1red"});
       }
       if(list.length>0){
         if(!list.some(m=>m.id===peerIdRef.current)){
@@ -2370,6 +2530,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
 
     const isFromHost=p=>{
       if(!p||!p.from)return !1;
+      if(hostId)return p.from===hostId;
       try{
         const st=ch.presenceState();
         if(Object.entries(st).some(([pid,arr])=>pid===p.from&&Array.isArray(arr)&&arr.some(x=>x&&x.host)))return !0;
@@ -2428,11 +2589,11 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
 
     ch.on("broadcast",{event:"wp-who"},({payload:p})=>{
       if(!isValidEvent(p))return;
-      ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:nickRef.current||"Fan",host:isHostRef.current,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});
+      ch.send({type:"broadcast",event:"wp-iam",payload:stamp({echo:echo(p),id:peerIdRef.current,name:nickRef.current||"Fan",host:isHostRef.current,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});
     });
     ch.on("broadcast",{event:"wp-iam"},({payload:p})=>{
       if(!isValidEvent(p)||!p||!p.id)return;
-      setMembers(prev=>[...prev.filter(x=>x.id!==p.id),p]);
+      setMembers(prev=>[...prev.filter(x=>x.id!==p.id),hostId?viewer(p.id,p):p]);
     });
     ch.on("broadcast",{event:"wp-transfer-host"},({payload:p})=>{
       if(!isValidEvent(p)||!isFromHost(p)||!p||!p.to)return;
@@ -2446,7 +2607,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     });
         ch.on("broadcast",{event:"wp-bye"},({payload:p})=>{
       if(!isValidEvent(p)||!p||!p.id)return;
-      const wasHost=membersRef.current.some(m=>m.id===p.id&&m.host);
+      const wasHost=hostId?p.id===hostId:membersRef.current.some(m=>m.id===p.id&&m.host);
+      if(wasHost)hostClosed.current=!0;
       if(lockedTheme==="marvel"){remotePoses.current.delete(p.id);marvelSceneRef.current?.setPeers([...remotePoses.current.values()])}
       setMembers(prev=>prev.filter(x=>x.id!==p.id));
       const oldPc=pcsRef.current.get(p.id);
@@ -2459,12 +2621,17 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         pushCinemaErr("HOST_LEFT","Chủ rạp đã rời phòng — luồng chiếu tạm dừng.");
       }
     });
+    const shareFilm=()=>{
+      // Friends who were offline when the film was stopped still have it on.
+      if(lockedTheme==="marvel"&&stoppedFilm.current&&!ytIdRef.current&&!extMediaRef.current&&!localStreamRef.current)ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:null,extMedia:null})});
+      if(ytIdRef.current||extMediaRef.current)ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current?.groupStart?{...extMediaRef.current,groupStart:false}:extMediaRef.current,paused:isPausedRef.current,...(lockedTheme==="marvel"?{snapshot:true}:{})})});
+    };
     ch.on("broadcast",{event:"wp-req"},({payload:p})=>{
       if(!isValidEvent(p)||!p||!p.from)return;
-      ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:nickRef.current||"Fan",host:isHostRef.current,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});
+      ch.send({type:"broadcast",event:"wp-iam",payload:stamp({echo:echo(p),id:peerIdRef.current,name:nickRef.current||"Fan",host:isHostRef.current,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});
       if(isHostRef.current){
         if(ytIdRef.current||extMediaRef.current){
-          ch.send({type:"broadcast",event:"wp-yt",payload:stamp({from:peerIdRef.current,ytId:ytIdRef.current,extMedia:extMediaRef.current?.groupStart?{...extMediaRef.current,groupStart:false}:extMediaRef.current,paused:isPausedRef.current,...(lockedTheme==="marvel"?{snapshot:true}:{})})});
+          shareFilm();
           if(lockedTheme!=="marvel")setTimeout(()=>{
             if(chRef.current!==ch||!isHostRef.current)return;
             const curSec=extVideoRef.current?Math.floor(extVideoRef.current.currentTime||0):ytPosRef.current;
@@ -2472,6 +2639,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
             if(isPausedRef.current)ch.send({type:"broadcast",event:"wp-pause",payload:stamp({from:peerIdRef.current,paused:!0})});
           },1400);
         }
+        else shareFilm();
         if(msgsRef.current.length>0)ch.send({type:"broadcast",event:"wp-chat-hist",payload:stamp({msgs:msgsRef.current.slice(-25)})});
         if(localStreamRef.current)createHostOfferFor(p.from);
       }
@@ -2581,7 +2749,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       const pc=pcsRef.current.get(p.from);
       if(pc&&pc.remoteDescription){
         for(const c of list){try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch{}}
-      }else{
+      }else if(!hostId||pc||p.from===hostId){
         const q=pendingIceRef.current.get(p.from)||[];
         q.push(...list);
         pendingIceRef.current.set(p.from,q.slice(-50));
@@ -2591,7 +2759,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     ch.on("broadcast",{event:"wp-live-ready"},({payload:p})=>{
       if(!isValidEvent(p)||isHostRef.current||!p||p.from===peerIdRef.current)return;
       const curPc=pcsRef.current.get(p.from);
-      if(!curPc||curPc.connectionState==="failed"||curPc.connectionState==="closed"){
+      if(!curPc||p.returned||curPc.connectionState==="failed"||curPc.connectionState==="closed"){
         ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});
       }
     });
@@ -2627,6 +2795,11 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
         if(isMarvel){if(trackResult!=="ok"){setRtStatus("error");setRtIssue("Kênh đã mở nhưng không đăng ký được người xem. Thử kết nối lại phòng.");return;}setRtStatus("live");setRtIssue("")}
         ch.send({type:"broadcast",event:"wp-iam",payload:stamp({id:peerIdRef.current,name:cleanNick,host:currentHost,seat:seatRef.current,oxy:onOxyRef.current,av:avatarRef.current,of:outfitRef.current})});ch.send({type:"broadcast",event:"wp-who",payload:stamp({from:peerIdRef.current})});
         setStatusTxt(lockedTheme==="marvel"?(hostFlag?"Rạp đã kết nối xem chung.":"Đã vào rạp Marvel."):hostFlag?"Rạp đã sẵn sàng — bấm Chiếu từ Tab phim hoặc dán link YouTube!":"Đã vào ghế "+finalSeat+"! Đang chờ chủ rạp bắt đầu chiếu...");
+        // Friends may still be here from before the host reloaded or lost the connection.
+        if(isMarvel&&currentHost){
+          shareFilm();
+          if(localStreamRef.current)ch.send({type:"broadcast",event:"wp-live-ready",payload:stamp({from:peerIdRef.current,returned:!pcsRef.current.size})});
+        }
         if(!currentHost){
           ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});
           setTimeout(()=>{if(chRef.current===ch&&!ytIdRef.current&&!extMediaRef.current&&!remoteStreamRef.current){ch.send({type:"broadcast",event:"wp-req",payload:stamp({from:peerIdRef.current})});}},1300);
@@ -2641,12 +2814,22 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
 
   ve.useEffect(()=>{
     if(!o||step!=="joining"||directJoinAttempt.current)return;
-    directJoinAttempt.current=true;
     const code=_initResolved.room;
     if(_getRoomTheme(code)!=="marvel"){setLobbyErr("Link mời Marvel không hợp lệ.");return;}
+    if(!_HOST_ID.test(initH||"")){setLobbyErr("Link này thiếu mã xác nhận chủ rạp, có thể do một bản cũ tạo ra. Hãy xin chủ rạp gửi link mời mới từ bản Marvel Tracker mới nhất.");return;}
+    if(!keyReady)return;
+    directJoinAttempt.current=true;
     if(!_getWpClient()){setLobbyErr("Chưa kết nối được dịch vụ phòng chung. Hãy mở lại link.");return;}
     enterRoom(code,false,"marvel","");
-  },[o,step,_initResolved.room]);
+  },[o,step,_initResolved.room,initH,keyReady]);
+
+  // A dropped Wi-Fi can leave a dead link that never closes. Without this, Supabase notices only after 25-50 s.
+  ve.useEffect(()=>{
+    if(step!=="room"||themeId!=="marvel")return;
+    // Supabase does not reconnect a hidden tab, so there a slow moment must not end the link.
+    const beat=setInterval(()=>{if(!document.hidden)_getWpClient()?.realtime.sendHeartbeat()},6000);
+    return()=>clearInterval(beat);
+  },[step,themeId]);
 
   // Retry the same room without tearing down the local 3D scene or movie element.
   const reconnectMarvelRoom=async()=>{
@@ -2664,7 +2847,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
       rtcRetryRef.current=0;
       if(!isHostRef.current&&remoteStreamRef.current){remoteStreamRef.current=null;if(remoteVideoRef.current)remoteVideoRef.current.srcObject=null;setRemoteLive(false)}
       remotePoses.current.clear();marvelSceneRef.current?.setPeers([]);setMembers([]);membersRef.current=[];
-      enterRoom(active.code,isHostRef.current,"marvel",physicalSeatRef.current,true);
+      enterRoom(active.code,isHostRef.current,"marvel",physicalSeatRef.current,true,active.host);
     }catch{if(activeRoomRef.current===active){setRtStatus("error");setRtIssue("Không thể mở lại phòng. Hãy thử lại sau vài giây.")}}
     finally{roomRetryRef.current=false;}
   };
@@ -2711,7 +2894,7 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   };
 
   const handleStartScreenShare=async()=>{
-    if(shareBusyRef.current)return;
+    if(shareBusyRef.current||themeId==="marvel"&&!isHostRef.current)return;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
       const msg="Trình duyệt không hỗ trợ chia sẻ màn hình (getDisplayMedia). Hãy dùng Chrome trên PC hoặc dán link video!";
       setStatusTxt(msg);pushCinemaErr("NO_DISPLAY_MEDIA",msg);_showKbToast("⚠️ "+msg);
@@ -2863,13 +3046,13 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   };
   // Guests cannot start or stop the film, so say when nobody is holding it.
   const hostHere=members.some(m=>m.host),hostAway=themeId==="marvel"&&step==="room"&&!isHost&&rtStatus==="live"&&!hostHere;
-  const hostSeen=ve.useRef(!1);
+  const hostSeen=ve.useRef(!1),hostClosed=ve.useRef(!1),stoppedFilm=ve.useRef(!1);
   ve.useEffect(()=>{
     if(step!=="room")hostSeen.current=!1;
-    else if(hostHere)hostSeen.current=!0;
+    else if(hostHere){hostSeen.current=!0;hostClosed.current=!1}
     else if(hostAway&&hostSeen.current){
       // A host who reconnects is missing for a moment only.
-      const t=setTimeout(()=>{hostSeen.current=!1;_showKbToast("Chủ rạp đã rời phòng. Muốn xem chung tiếp, hãy xin chủ rạp link mời mới.",6000)},3000);
+      const t=setTimeout(()=>{hostSeen.current=!1;_showKbToast(hostClosed.current?"Chủ rạp đã đóng phòng. Muốn xem chung tiếp, hãy xin chủ rạp link mời mới.":"Chủ rạp bị mất kết nối. Bạn cứ ở lại, khi chủ rạp mở lại phòng thì xem tiếp được ngay.",6000)},3000);
       return()=>clearTimeout(t);
     }
   },[step,hostHere,hostAway]);
@@ -2993,7 +3176,7 @@ const handleHostTogglePause=()=>{
     setYtId(null);setExtMedia(null);setIsPaused(!1);setMediaErr("");setMediaLoading(!1);ytPosRef.current=0;
     if(solo)setLinkStatus({state:"idle",msg:"",suggestLiveTab:false});
     setStatusTxt("Đã dừng phát video.");
-    if(chRef.current)chRef.current.send({type:"broadcast",event:"wp-yt",payload:_stampWp({from:peerIdRef.current,ytId:null,extMedia:null})});
+    if(chRef.current){stoppedFilm.current=!0;chRef.current.send({type:"broadcast",event:"wp-yt",payload:_stampWp({from:peerIdRef.current,ytId:null,extMedia:null})})}
   };
   const handlePlayYt=(e,directUrl)=>{
     e&&e.preventDefault();
@@ -3131,7 +3314,7 @@ const handleHostTogglePause=()=>{
   const copyInviteFor=async(code,tid)=>{
     const base="https://khoa560560.github.io/marvel-tracker/";
     const effTheme=_getRoomTheme(code)||tid;
-    const link=`${base}?room=${encodeURIComponent(code)}&theme=${effTheme}${effTheme==="marvel"?"&latest=1":""}`;
+    const link=`${base}?room=${encodeURIComponent(code)}&theme=${effTheme}${effTheme==="marvel"?"&host="+activeRoomRef.current.host+"&latest=1":""}`;
     try{
       if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");
       await navigator.clipboard.writeText(link);
@@ -3141,9 +3324,11 @@ const handleHostTogglePause=()=>{
 
   const handleCopyInvite=()=>copyInviteFor(roomCode,themeId);
   const clearMarvelInvite=()=>{
-    try{const u=new URL(window.location.href);if(u.searchParams.has("room")&&_resolveInviteParams(u.searchParams.get("room"),u.searchParams.get("theme")).theme==="marvel"){u.searchParams.delete("room");u.searchParams.delete("theme");u.searchParams.delete("latest");history.replaceState(history.state,"",u)}}catch{}
+    try{const u=new URL(window.location.href);if(u.searchParams.has("room")&&_resolveInviteParams(u.searchParams.get("room"),u.searchParams.get("theme")).theme==="marvel"){for(const k of ["room","theme","host","latest"])u.searchParams.delete(k);history.replaceState(history.state,"",u)}}catch{}
   };
   const leaveMarvelShared=close=>{
+    // Leaving on purpose closes the room for good: the next invitation is a new link.
+    if(isHostRef.current&&_ownsRoom)_roomStore("readwrite",s=>s.delete("room")).catch(()=>{});
     cleanupRoom();clearMarvelInvite();setRoomCode("");setParty(false);setLobbyErr("");
     if(close){setIsHost(false);isHostRef.current=false;setStep("lobby");cl()}else enterSolo();
   };
@@ -3353,7 +3538,7 @@ const handleHostTogglePause=()=>{
       C.jsx("button",{className:"mh-close",type:"button","aria-label":"Đóng",onClick:cl,children:"×"}),
       C.jsx("h2",{children:"Chọn rạp 3D"}),
       C.jsx("div",{className:"mh-venues",children:Object.values(_WP_THEMES).map(t=>C.jsxs("button",{
-        type:"button","aria-label":t.name,onClick:t.id==="marvel"?enterSolo:()=>setThemeId("t1"),
+        type:"button","aria-label":t.name,onClick:t.id==="marvel"?enterSolo:()=>setThemeId("t1"),onPointerEnter:t.id==="marvel"?_prepareHall:void 0,
         children:[C.jsx(_CinemaLogo,{id:t.id,size:"lg"}),C.jsx("strong",{children:t.name}),
           C.jsx("span",{children:t.id==="marvel"?"Vào rạp ngay":"Xem cùng bạn bè"})]
       },t.id))}),
@@ -5106,7 +5291,7 @@ function m1(){const [_acc]=ve.useState(()=>_readCurrentAcc()),[_authOpen,_setAut
       }
     });
     return()=>{ok=!1;subscription.unsubscribe()};
-  },[]);const _urlP=typeof window!=="undefined"?new URLSearchParams(window.location.search):null,_rawInitRoom=_urlP?_urlP.get("room")||"":"",_rawInitTheme=_urlP?_urlP.get("theme")||"":"",_resolvedInit=_resolveInviteParams(_rawInitRoom,_rawInitTheme),_initRoom=_resolvedInit.room,_initTheme=_resolvedInit.theme,_openSolo=!_rawInitRoom&&_urlP?.get("cinema")==="marvel",[_wpOpen,_setWpOpen]=ve.useState(()=>Boolean(_rawInitRoom)||_openSolo),[_inT1Room,_setInT1Room]=ve.useState(!1),[_inSoloRoom,_setInSoloRoom]=ve.useState(_openSolo),[_kbOpen,_setKbOpen]=ve.useState(!1),[_updVer,_setUpdVer]=ve.useState("");
+  },[]);const _urlP=typeof window!=="undefined"?new URLSearchParams(window.location.search):null,_rawInitRoom=_urlP?_urlP.get("room")||"":"",_rawInitTheme=_urlP?_urlP.get("theme")||"":"",_resolvedInit=_resolveInviteParams(_rawInitRoom,_rawInitTheme),_initRoom=_resolvedInit.room,_initTheme=_resolvedInit.theme,_initHost=_urlP?_urlP.get("host")||"":"",_openSolo=!_rawInitRoom&&_urlP?.get("cinema")==="marvel",[_wpOpen,_setWpOpen]=ve.useState(()=>Boolean(_rawInitRoom)||_openSolo),[_inT1Room,_setInT1Room]=ve.useState(!1),[_inSoloRoom,_setInSoloRoom]=ve.useState(_openSolo),[_kbOpen,_setKbOpen]=ve.useState(!1),[_updVer,_setUpdVer]=ve.useState("");
   const _hideMain=_wpOpen&&_inSoloRoom,_soloPaneScroll=ve.useRef(null);
   ve.useLayoutEffect(()=>{if(!_hideMain&&_soloPaneScroll.current!==null){const pane=document.querySelector(".app-main-pane");if(pane){pane.scrollTop=_soloPaneScroll.current;_soloPaneScroll.current=null}}},[_hideMain]);
   ve.useEffect(()=>{
@@ -5159,4 +5344,4 @@ function m1(){const [_acc]=ve.useState(()=>_readCurrentAcc()),[_authOpen,_setAut
     };
     window.addEventListener("keydown",onGlobalKey);
     return()=>window.removeEventListener("keydown",onGlobalKey);
-  },[_wpOpen,_kbOpen]);const{items:_raw,loading:a,error:s,refresh:l}=H_(),{watchedMap:c,toggleWatched:h,saveDetails:d}=l1(_gUser),[_del,_setDel]=ve.useState(()=>{try{const _x=JSON.parse(localStorage.getItem("marvel_tracker_deleted_v1")||"[]");return Array.isArray(_x)?_x:[]}catch{return[]}}),[_cus,_setCus]=ve.useState(()=>{try{const _x=JSON.parse(localStorage.getItem("marvel_tracker_custom_v1")||"[]");return Array.isArray(_x)?_x:[]}catch{return[]}}),[_earthOv,_setEarthOv]=ve.useState(()=>_loadEarthOverrides()),[_addOpen,_setAddOpen]=ve.useState(!1),r=ve.useMemo(()=>{const _m=new Map();for(const _i of _raw)_m.set(_i.key,_i);for(const _i of _cus){const _st=my(_i.releaseDate);_m.set(_i.key,{..._i,..._st})}return[..._m.values()].filter(_i=>!_del.includes(_i.key)).map(_i=>({..._i,earthInfo:_resolveItemEarth(_i,_earthOv)}))},[_raw,_cus,_del,_earthOv]),_exKeys=ve.useMemo(()=>new Set(r.map(_i=>_i.key)),[r]),_onSaveEarth=(k,earthObj)=>{const norm=_normEarthObj(earthObj);_setEarthOv(prev=>{const next={...prev,[k]:norm};try{localStorage.setItem(_EARTH_STORAGE_KEY,JSON.stringify(next))}catch{}return next})},_onAdd=_it=>{const _nx=[..._cus.filter(_x=>_x.key!==_it.key),_it];_setCus(_nx);try{localStorage.setItem("marvel_tracker_custom_v1",JSON.stringify(_nx))}catch{}if(_del.includes(_it.key)){const _nd=_del.filter(_k=>_k!==_it.key);_setDel(_nd);try{localStorage.setItem("marvel_tracker_deleted_v1",JSON.stringify(_nd))}catch{}}},_onDel=_it=>{if(!window.confirm(`Xóa "${_it.originalTitle}" khỏi danh sách của bạn?`))return;const _nx=[...new Set([..._del,_it.key])];_setDel(_nx);try{localStorage.setItem("marvel_tracker_deleted_v1",JSON.stringify(_nx))}catch{}D(null)},_onRestore=()=>{_setDel([]);try{localStorage.removeItem("marvel_tracker_deleted_v1")}catch{}},[g,v]=ve.useState(""),[m,p]=ve.useState("all"),[b,w]=ve.useState("all"),[_pf,_spf]=ve.useState("all"),[_ef,_sef]=ve.useState("all"),[T,j]=ve.useState("release_asc"),[U,D]=ve.useState(null),_earthMeta=ve.useMemo(()=>{const counts=new Map();let multiCount=0,unkCount=0;for(const it of r){const ei=it.earthInfo||{primary:null,secondary:[],multiverse:!1};const codes=_getItemEarthCodes(ei);if(codes.length===0)unkCount++;for(const code of codes){if(!counts.has(code))counts.set(code,new Set());counts.get(code).add(it.key)}if(ei.multiverse)multiCount++}const earthList=[...counts.entries()].map(([code,set])=>({value:code,label:code,count:set.size})).filter(x=>x.count>0).sort((x,y)=>y.count-x.count||x.value.localeCompare(y.value));const opts=[{value:"all",label:"Tất cả Earth",count:r.length},...earthList];if(multiCount>0)opts.push({value:"__multiverse__",label:"Đa vũ trụ",count:multiCount});if(unkCount>0)opts.push({value:"__unknown__",label:"Chưa xác định",count:unkCount});return{opts,knownEarths:earthList.map(x=>x.value),validSet:new Set(opts.map(x=>x.value))}},[r]);ve.useEffect(()=>{if(_ef!=="all"&&!_earthMeta.validSet.has(_ef))_sef("all")},[_ef,_earthMeta]);const _pp=ve.useMemo(()=>{if(_pf==="all")return null;const _list=r.filter(F=>_getPhase(F)===_pf&&F.status==="released");return{watched:_list.filter(F=>Boolean(c[F.key]?.is_watched)).length,released:_list.length}},[r,c,_pf]),L=ve.useMemo(()=>{const H=gh(g.trim()),Te=[...r.filter(F=>{var se;if(m!=="all"&&F.mediaType!==m)return!1;if(_pf!=="all"&&_getPhase(F)!==_pf)return!1;if(_ef!=="all"){const ei=F.earthInfo||{primary:null,secondary:[],multiverse:!1};const codes=_getItemEarthCodes(ei);if(_ef==="__multiverse__"){if(!ei.multiverse)return!1}else if(_ef==="__unknown__"){if(codes.length>0)return!1}else{if(!codes.includes(_ef))return!1}}const $=!!((se=c[F.key])!=null&&se.is_watched);if(b==="watched"&&!$||b==="unwatched"&&($||F.status==="upcoming")||b==="upcoming"&&F.status!=="upcoming")return!1;if(H){const Me=gh(F.title).includes(H),ot=gh(F.originalTitle).includes(H);if(!Me&&!ot)return!1}return!0})];return Te.sort((F,$)=>{if(T==="timeline_asc"){const _ta=_getTimelineRank(F),_tb=_getTimelineRank($);if(_ta!==_tb)return _ta-_tb;return(F.releaseDate??"9999-12-31").localeCompare($.releaseDate??"9999-12-31")}const se=F.releaseDate??"9999-12-31",Me=$.releaseDate??"9999-12-31";if(T==="release_asc")return se.localeCompare(Me);const ot=F.releaseDate??"0000-01-01";return($.releaseDate??"0000-01-01").localeCompare(ot)}),Te},[r,c,g,m,b,_pf,_ef,T]),I=()=>{v(""),p("all"),w("all"),_spf("all"),_sef("all"),j("release_asc")},_activeU=U?(r.find(x=>x.key===U.key)||U):null;return C.jsxs("div",{className:"app-shell text-zinc-100",children:[!_hideMain&&C.jsxs("aside",{className:"app-rail",children:[C.jsx("img",{className:"app-rail-brand mb-3 h-11 w-11 rounded-xl object-contain shadow-lg shadow-[#e62429]/30",src:"./favicon.svg?v=20261218hall12",alt:"Marvel",draggable:false}),C.jsxs("button",{type:"button",onClick:()=>_setWpOpen(!1),className:`app-rail-btn ${!_wpOpen?"active":""}`,title:"Thư viện phim MCU",children:[C.jsx("span",{style:{fontSize:"1.2rem"},children:"🎬"}),C.jsx("span",{children:"Phim"})]}),C.jsxs("button",{type:"button",onClick:()=>_setWpOpen(!0),className:`app-rail-btn ${_wpOpen?"active":""}`,title:"Rạp chiếu 3D (Marvel & T1)",children:[C.jsx("span",{style:{fontSize:"1.2rem"},children:"🎭"}),C.jsx("span",{children:"Rạp 3D"})]}),C.jsxs("button",{type:"button",onClick:()=>_setAddOpen(!0),className:"app-rail-btn",title:"Thêm phim mới",children:[C.jsx("span",{style:{fontSize:"1.2rem"},children:"➕"}),C.jsx("span",{children:"Thêm"})]}),C.jsxs("button",{type:"button",onClick:()=>_setAuthOpen(!0),className:"app-rail-btn",style:_gUser?{background:"rgba(16,185,129,0.2)",border:"1px solid rgba(52,211,153,0.5)",color:"#34d399"}:undefined,title:_gUser?"Đã đăng nhập Google (Đang đồng bộ Cloud)":"Đăng nhập bằng Google",children:[C.jsx("span",{style:{fontSize:"1.05rem",fontWeight:900,color:_gUser?"#34d399":"#fff"},children:_gUser?"✓G":"G"}),C.jsx("span",{style:_gUser?{color:"#34d399",fontWeight:800}:undefined,children:_gUser?"Đã sync":"Google"})]}),C.jsxs("button",{type:"button",onClick:()=>_setKbOpen(!0),className:"app-rail-btn mt-auto",title:"Phím tắt nhanh Desktop (?)",children:[C.jsx("span",{style:{fontSize:"1.05rem"},children:"⌨️"}),C.jsx("span",{children:"Phím"})]}),C.jsxs("button",{type:"button",onClick:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch{}},className:"app-rail-btn",title:"Bật / Tắt Toàn màn hình (F11)",children:[C.jsx("span",{style:{fontSize:"1.1rem"},children:"⛶"}),C.jsx("span",{children:"Full"})]}),C.jsxs("button",{type:"button",onClick:()=>{try{window.close()}catch{}},className:"app-rail-btn",title:"Đóng ứng dụng (Alt+F4)",children:[C.jsx("span",{style:{fontSize:"1.1rem"},children:"✕"}),C.jsx("span",{children:"Đóng"})]}),C.jsxs("div",{className:"app-rail-footer flex flex-col items-center gap-1 pb-1 text-[9px] font-semibold text-emerald-400",title:"Tự động lưu trên máy",children:[C.jsx("span",{className:"h-2 w-2 rounded-full bg-emerald-400 shadow"}),C.jsx("span",{children:"Đã lưu"})]})]}),!_hideMain&&C.jsx("div",{className:"app-main-pane",children:C.jsxs("main",{className:"mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6",children:[C.jsx(u1,{items:r,watchedMap:c,loading:a}),C.jsx(d1,{searchQuery:g,onSearchChange:v,mediaFilter:m,onMediaFilterChange:p,statusFilter:b,onStatusFilterChange:w,phaseFilter:_pf,onPhaseFilterChange:_spf,phaseProgress:_pp,earthFilter:_ef,onEarthFilterChange:_sef,earthOptions:_earthMeta.opts,sortBy:T,onSortChange:j,resultCount:L.length}),_del.length>0&&C.jsxs("div",{className:"flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1a1d24]/70 px-4 py-2.5 text-xs text-zinc-400",children:[C.jsxs("span",{children:["Đã xóa ",C.jsx("strong",{className:"text-zinc-200",children:_del.length})," phim khỏi danh sách"]}),C.jsxs("button",{type:"button",onClick:_onRestore,className:"inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0f1014] px-3 py-1.5 font-semibold text-zinc-200 transition hover:border-[#e62429] hover:text-white",children:[C.jsx(m_,{className:"h-3.5 w-3.5"}),"Khôi phục tất cả"]})]}),a?C.jsx(v1,{}):s?C.jsxs("div",{className:"flex flex-col items-center justify-center rounded-2xl border border-red-500/25 bg-[#1a1d24] px-6 py-14 text-center",children:[C.jsx("div",{className:"flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 text-[#e62429]",children:C.jsx(S_,{className:"h-7 w-7"})}),C.jsx("h3",{className:"mt-4 text-lg font-bold text-white",children:"Không thể tải dữ liệu"}),C.jsx("p",{className:"mt-2 max-w-md text-sm text-zinc-400",children:s}),C.jsxs("button",{type:"button",onClick:l,className:"mt-5 inline-flex items-center gap-2 rounded-xl bg-[#e62429] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#ff2f35]",children:[C.jsx(g_,{className:"h-4 w-4"}),"Thử tải lại"]})]}):L.length===0?C.jsxs("div",{className:"flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#1a1d24] px-6 py-16 text-center",children:[C.jsx(os,{className:"h-12 w-12 text-zinc-600"}),C.jsx("h3",{className:"mt-4 text-base font-bold text-white",children:"Không tìm thấy phim phù hợp"}),C.jsx("p",{className:"mt-1 text-sm text-zinc-400",children:"Thử đổi từ khóa tìm kiếm hoặc điều chỉnh bộ lọc loại phim / trạng thái / Earth."}),C.jsxs("button",{type:"button",onClick:I,className:"mt-5 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0f1014] px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:border-[#e62429] hover:text-white",children:[C.jsx(m_,{className:"h-3.5 w-3.5"}),"Đặt lại bộ lọc"]})]}):C.jsx("section",{className:"grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5",children:L.map(H=>C.jsx(f1,{item:H,record:c[H.key],onSelect:D,onToggleWatched:h,onSelectEarth:_sef},H.key))})]})}),C.jsx(g1,{item:_activeU,record:_activeU?c[_activeU.key]:void 0,onClose:()=>D(null),onSave:d,onDelete:_onDel,allItems:r,watchedMap:c,onJump:it=>D(it),onSaveEarth:_onSaveEarth,onFilterEarth:_sef,knownEarths:_earthMeta.knownEarths}),C.jsx(_AddModal,{open:_addOpen,onClose:()=>_setAddOpen(!1),onAdd:_onAdd,existingKeys:_exKeys,knownEarths:_earthMeta.knownEarths}),C.jsx(_WatchPartyModal,{open:_wpOpen,onClose:()=>_setWpOpen(!1),initialRoom:_initRoom,direct:_openSolo,initialTheme:_openSolo?"marvel":_initTheme,accountName:_acc?_acc.name:"",onCinemaStateChange:st=>{_setInT1Room(Boolean(st.open&&st.step==="room"&&st.theme==="t1"));const solo=Boolean(st.open&&(st.step==="solo"||st.step==="room")&&st.theme==="marvel");if(solo&&!_inSoloRoom){_soloPaneScroll.current=document.querySelector(".app-main-pane")?.scrollTop??0}_setInSoloRoom(solo)}}),C.jsx(_GoogleAuthModal,{open:_authOpen,onClose:()=>_setAuthOpen(!1),user:_gUser,extErr:_gAuthErr}),C.jsx(_ShortcutsModal,{open:_kbOpen,onClose:()=>_setKbOpen(!1)}),C.jsx(_JarvisChatbox,{items:r,inCinema:_wpOpen,disabled:_wpOpen&&_inT1Room,authUser:_gUser,onRequireAuth:()=>_setAuthOpen(!0)}),_updVer&&!_wpOpen&&C.jsxs("div",{style:{position:"fixed",right:"16px",bottom:"16px",zIndex:95,background:"rgba(17,18,24,0.96)",border:"1px solid rgba(228,0,43,0.55)",boxShadow:"0 12px 32px rgba(0,0,0,0.75)"},className:"flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs text-white backdrop-blur-md",children:[C.jsxs("span",{children:["🔄 Đã có bản cập nhật mới (",C.jsx("strong",{className:"text-amber-300",children:_updVer}),")"]}),C.jsx("button",{type:"button",onClick:()=>window.location.reload(),style:{background:"#E4002B"},className:"rounded-lg px-3 py-1 font-bold text-white hover:opacity-90",children:"Cập nhật"}),C.jsx("button",{type:"button",onClick:()=>_setUpdVer(""),className:"text-zinc-400 hover:text-white",children:"✕"})]})]})}Zb.createRoot(document.getElementById("root")).render(C.jsx(ve.StrictMode,{children:C.jsx(m1,{})}));
+  },[_wpOpen,_kbOpen]);const{items:_raw,loading:a,error:s,refresh:l}=H_(),{watchedMap:c,toggleWatched:h,saveDetails:d}=l1(_gUser),[_del,_setDel]=ve.useState(()=>{try{const _x=JSON.parse(localStorage.getItem("marvel_tracker_deleted_v1")||"[]");return Array.isArray(_x)?_x:[]}catch{return[]}}),[_cus,_setCus]=ve.useState(()=>{try{const _x=JSON.parse(localStorage.getItem("marvel_tracker_custom_v1")||"[]");return Array.isArray(_x)?_x:[]}catch{return[]}}),[_earthOv,_setEarthOv]=ve.useState(()=>_loadEarthOverrides()),[_addOpen,_setAddOpen]=ve.useState(!1),r=ve.useMemo(()=>{const _m=new Map();for(const _i of _raw)_m.set(_i.key,_i);for(const _i of _cus){const _st=my(_i.releaseDate);_m.set(_i.key,{..._i,..._st})}return[..._m.values()].filter(_i=>!_del.includes(_i.key)).map(_i=>({..._i,earthInfo:_resolveItemEarth(_i,_earthOv)}))},[_raw,_cus,_del,_earthOv]),_exKeys=ve.useMemo(()=>new Set(r.map(_i=>_i.key)),[r]),_onSaveEarth=(k,earthObj)=>{const norm=_normEarthObj(earthObj);_setEarthOv(prev=>{const next={...prev,[k]:norm};try{localStorage.setItem(_EARTH_STORAGE_KEY,JSON.stringify(next))}catch{}return next})},_onAdd=_it=>{const _nx=[..._cus.filter(_x=>_x.key!==_it.key),_it];_setCus(_nx);try{localStorage.setItem("marvel_tracker_custom_v1",JSON.stringify(_nx))}catch{}if(_del.includes(_it.key)){const _nd=_del.filter(_k=>_k!==_it.key);_setDel(_nd);try{localStorage.setItem("marvel_tracker_deleted_v1",JSON.stringify(_nd))}catch{}}},_onDel=_it=>{if(!window.confirm(`Xóa "${_it.originalTitle}" khỏi danh sách của bạn?`))return;const _nx=[...new Set([..._del,_it.key])];_setDel(_nx);try{localStorage.setItem("marvel_tracker_deleted_v1",JSON.stringify(_nx))}catch{}D(null)},_onRestore=()=>{_setDel([]);try{localStorage.removeItem("marvel_tracker_deleted_v1")}catch{}},[g,v]=ve.useState(""),[m,p]=ve.useState("all"),[b,w]=ve.useState("all"),[_pf,_spf]=ve.useState("all"),[_ef,_sef]=ve.useState("all"),[T,j]=ve.useState("release_asc"),[U,D]=ve.useState(null),_earthMeta=ve.useMemo(()=>{const counts=new Map();let multiCount=0,unkCount=0;for(const it of r){const ei=it.earthInfo||{primary:null,secondary:[],multiverse:!1};const codes=_getItemEarthCodes(ei);if(codes.length===0)unkCount++;for(const code of codes){if(!counts.has(code))counts.set(code,new Set());counts.get(code).add(it.key)}if(ei.multiverse)multiCount++}const earthList=[...counts.entries()].map(([code,set])=>({value:code,label:code,count:set.size})).filter(x=>x.count>0).sort((x,y)=>y.count-x.count||x.value.localeCompare(y.value));const opts=[{value:"all",label:"Tất cả Earth",count:r.length},...earthList];if(multiCount>0)opts.push({value:"__multiverse__",label:"Đa vũ trụ",count:multiCount});if(unkCount>0)opts.push({value:"__unknown__",label:"Chưa xác định",count:unkCount});return{opts,knownEarths:earthList.map(x=>x.value),validSet:new Set(opts.map(x=>x.value))}},[r]);ve.useEffect(()=>{if(_ef!=="all"&&!_earthMeta.validSet.has(_ef))_sef("all")},[_ef,_earthMeta]);const _pp=ve.useMemo(()=>{if(_pf==="all")return null;const _list=r.filter(F=>_getPhase(F)===_pf&&F.status==="released");return{watched:_list.filter(F=>Boolean(c[F.key]?.is_watched)).length,released:_list.length}},[r,c,_pf]),L=ve.useMemo(()=>{const H=gh(g.trim()),Te=[...r.filter(F=>{var se;if(m!=="all"&&F.mediaType!==m)return!1;if(_pf!=="all"&&_getPhase(F)!==_pf)return!1;if(_ef!=="all"){const ei=F.earthInfo||{primary:null,secondary:[],multiverse:!1};const codes=_getItemEarthCodes(ei);if(_ef==="__multiverse__"){if(!ei.multiverse)return!1}else if(_ef==="__unknown__"){if(codes.length>0)return!1}else{if(!codes.includes(_ef))return!1}}const $=!!((se=c[F.key])!=null&&se.is_watched);if(b==="watched"&&!$||b==="unwatched"&&($||F.status==="upcoming")||b==="upcoming"&&F.status!=="upcoming")return!1;if(H){const Me=gh(F.title).includes(H),ot=gh(F.originalTitle).includes(H);if(!Me&&!ot)return!1}return!0})];return Te.sort((F,$)=>{if(T==="timeline_asc"){const _ta=_getTimelineRank(F),_tb=_getTimelineRank($);if(_ta!==_tb)return _ta-_tb;return(F.releaseDate??"9999-12-31").localeCompare($.releaseDate??"9999-12-31")}const se=F.releaseDate??"9999-12-31",Me=$.releaseDate??"9999-12-31";if(T==="release_asc")return se.localeCompare(Me);const ot=F.releaseDate??"0000-01-01";return($.releaseDate??"0000-01-01").localeCompare(ot)}),Te},[r,c,g,m,b,_pf,_ef,T]),I=()=>{v(""),p("all"),w("all"),_spf("all"),_sef("all"),j("release_asc")},_activeU=U?(r.find(x=>x.key===U.key)||U):null;return C.jsxs("div",{className:"app-shell text-zinc-100",children:[!_hideMain&&C.jsxs("aside",{className:"app-rail",children:[C.jsx("img",{className:"app-rail-brand mb-3 h-11 w-11 rounded-xl object-contain shadow-lg shadow-[#e62429]/30",src:"./favicon.svg?v=20261218hall12",alt:"Marvel",draggable:false}),C.jsxs("button",{type:"button",onClick:()=>_setWpOpen(!1),className:`app-rail-btn ${!_wpOpen?"active":""}`,title:"Thư viện phim MCU",children:[C.jsx("span",{style:{fontSize:"1.2rem"},children:"🎬"}),C.jsx("span",{children:"Phim"})]}),C.jsxs("button",{type:"button",onClick:()=>_setWpOpen(!0),className:`app-rail-btn ${_wpOpen?"active":""}`,title:"Rạp chiếu 3D (Marvel & T1)",children:[C.jsx("span",{style:{fontSize:"1.2rem"},children:"🎭"}),C.jsx("span",{children:"Rạp 3D"})]}),C.jsxs("button",{type:"button",onClick:()=>_setAddOpen(!0),className:"app-rail-btn",title:"Thêm phim mới",children:[C.jsx("span",{style:{fontSize:"1.2rem"},children:"➕"}),C.jsx("span",{children:"Thêm"})]}),C.jsxs("button",{type:"button",onClick:()=>_setAuthOpen(!0),className:"app-rail-btn",style:_gUser?{background:"rgba(16,185,129,0.2)",border:"1px solid rgba(52,211,153,0.5)",color:"#34d399"}:undefined,title:_gUser?"Đã đăng nhập Google (Đang đồng bộ Cloud)":"Đăng nhập bằng Google",children:[C.jsx("span",{style:{fontSize:"1.05rem",fontWeight:900,color:_gUser?"#34d399":"#fff"},children:_gUser?"✓G":"G"}),C.jsx("span",{style:_gUser?{color:"#34d399",fontWeight:800}:undefined,children:_gUser?"Đã sync":"Google"})]}),C.jsxs("button",{type:"button",onClick:()=>_setKbOpen(!0),className:"app-rail-btn mt-auto",title:"Phím tắt nhanh Desktop (?)",children:[C.jsx("span",{style:{fontSize:"1.05rem"},children:"⌨️"}),C.jsx("span",{children:"Phím"})]}),C.jsxs("button",{type:"button",onClick:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch{}},className:"app-rail-btn",title:"Bật / Tắt Toàn màn hình (F11)",children:[C.jsx("span",{style:{fontSize:"1.1rem"},children:"⛶"}),C.jsx("span",{children:"Full"})]}),C.jsxs("button",{type:"button",onClick:()=>{try{window.close()}catch{}},className:"app-rail-btn",title:"Đóng ứng dụng (Alt+F4)",children:[C.jsx("span",{style:{fontSize:"1.1rem"},children:"✕"}),C.jsx("span",{children:"Đóng"})]}),C.jsxs("div",{className:"app-rail-footer flex flex-col items-center gap-1 pb-1 text-[9px] font-semibold text-emerald-400",title:"Tự động lưu trên máy",children:[C.jsx("span",{className:"h-2 w-2 rounded-full bg-emerald-400 shadow"}),C.jsx("span",{children:"Đã lưu"})]})]}),!_hideMain&&C.jsx("div",{className:"app-main-pane",children:C.jsxs("main",{className:"mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6",children:[C.jsx(u1,{items:r,watchedMap:c,loading:a}),C.jsx(d1,{searchQuery:g,onSearchChange:v,mediaFilter:m,onMediaFilterChange:p,statusFilter:b,onStatusFilterChange:w,phaseFilter:_pf,onPhaseFilterChange:_spf,phaseProgress:_pp,earthFilter:_ef,onEarthFilterChange:_sef,earthOptions:_earthMeta.opts,sortBy:T,onSortChange:j,resultCount:L.length}),_del.length>0&&C.jsxs("div",{className:"flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1a1d24]/70 px-4 py-2.5 text-xs text-zinc-400",children:[C.jsxs("span",{children:["Đã xóa ",C.jsx("strong",{className:"text-zinc-200",children:_del.length})," phim khỏi danh sách"]}),C.jsxs("button",{type:"button",onClick:_onRestore,className:"inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0f1014] px-3 py-1.5 font-semibold text-zinc-200 transition hover:border-[#e62429] hover:text-white",children:[C.jsx(m_,{className:"h-3.5 w-3.5"}),"Khôi phục tất cả"]})]}),a?C.jsx(v1,{}):s?C.jsxs("div",{className:"flex flex-col items-center justify-center rounded-2xl border border-red-500/25 bg-[#1a1d24] px-6 py-14 text-center",children:[C.jsx("div",{className:"flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 text-[#e62429]",children:C.jsx(S_,{className:"h-7 w-7"})}),C.jsx("h3",{className:"mt-4 text-lg font-bold text-white",children:"Không thể tải dữ liệu"}),C.jsx("p",{className:"mt-2 max-w-md text-sm text-zinc-400",children:s}),C.jsxs("button",{type:"button",onClick:l,className:"mt-5 inline-flex items-center gap-2 rounded-xl bg-[#e62429] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#ff2f35]",children:[C.jsx(g_,{className:"h-4 w-4"}),"Thử tải lại"]})]}):L.length===0?C.jsxs("div",{className:"flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#1a1d24] px-6 py-16 text-center",children:[C.jsx(os,{className:"h-12 w-12 text-zinc-600"}),C.jsx("h3",{className:"mt-4 text-base font-bold text-white",children:"Không tìm thấy phim phù hợp"}),C.jsx("p",{className:"mt-1 text-sm text-zinc-400",children:"Thử đổi từ khóa tìm kiếm hoặc điều chỉnh bộ lọc loại phim / trạng thái / Earth."}),C.jsxs("button",{type:"button",onClick:I,className:"mt-5 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0f1014] px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:border-[#e62429] hover:text-white",children:[C.jsx(m_,{className:"h-3.5 w-3.5"}),"Đặt lại bộ lọc"]})]}):C.jsx("section",{className:"grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5",children:L.map(H=>C.jsx(f1,{item:H,record:c[H.key],onSelect:D,onToggleWatched:h,onSelectEarth:_sef},H.key))})]})}),C.jsx(g1,{item:_activeU,record:_activeU?c[_activeU.key]:void 0,onClose:()=>D(null),onSave:d,onDelete:_onDel,allItems:r,watchedMap:c,onJump:it=>D(it),onSaveEarth:_onSaveEarth,onFilterEarth:_sef,knownEarths:_earthMeta.knownEarths}),C.jsx(_AddModal,{open:_addOpen,onClose:()=>_setAddOpen(!1),onAdd:_onAdd,existingKeys:_exKeys,knownEarths:_earthMeta.knownEarths}),C.jsx(_WatchPartyModal,{open:_wpOpen,onClose:()=>_setWpOpen(!1),initialRoom:_initRoom,initialHost:_initHost,direct:_openSolo,initialTheme:_openSolo?"marvel":_initTheme,accountName:_acc?_acc.name:"",onCinemaStateChange:st=>{_setInT1Room(Boolean(st.open&&st.step==="room"&&st.theme==="t1"));const solo=Boolean(st.open&&(st.step==="solo"||st.step==="room")&&st.theme==="marvel");if(solo&&!_inSoloRoom){_soloPaneScroll.current=document.querySelector(".app-main-pane")?.scrollTop??0}_setInSoloRoom(solo)}}),C.jsx(_GoogleAuthModal,{open:_authOpen,onClose:()=>_setAuthOpen(!1),user:_gUser,extErr:_gAuthErr}),C.jsx(_ShortcutsModal,{open:_kbOpen,onClose:()=>_setKbOpen(!1)}),C.jsx(_JarvisChatbox,{items:r,inCinema:_wpOpen,disabled:_wpOpen&&_inT1Room,authUser:_gUser,onRequireAuth:()=>_setAuthOpen(!0)}),_updVer&&!_wpOpen&&C.jsxs("div",{style:{position:"fixed",right:"16px",bottom:"16px",zIndex:95,background:"rgba(17,18,24,0.96)",border:"1px solid rgba(228,0,43,0.55)",boxShadow:"0 12px 32px rgba(0,0,0,0.75)"},className:"flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs text-white backdrop-blur-md",children:[C.jsxs("span",{children:["🔄 Đã có bản cập nhật mới (",C.jsx("strong",{className:"text-amber-300",children:_updVer}),")"]}),C.jsx("button",{type:"button",onClick:()=>window.location.reload(),style:{background:"#E4002B"},className:"rounded-lg px-3 py-1 font-bold text-white hover:opacity-90",children:"Cập nhật"}),C.jsx("button",{type:"button",onClick:()=>_setUpdVer(""),className:"text-zinc-400 hover:text-white",children:"✕"})]})]})}Zb.createRoot(document.getElementById("root")).render(C.jsx(ve.StrictMode,{children:C.jsx(m1,{})}));

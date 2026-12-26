@@ -60,12 +60,20 @@ const SYNTHETIC_GDM = () => {
   };
 };
 
+// Waits for picture and sound without touching anything. The app itself gives up after 12 seconds.
+async function arrives(page) {
+  const start = Date.now();
+  let r;
+  do r = await probe(page); while (!r.ok && Date.now() - start < 12000);
+  return { ...r, afterMs: Date.now() - start };
+}
+
 async function probe(page) {
   return page.evaluate(async () => {
     const v = document.querySelector('video');
-    if (!v || !v.srcObject) return { status: 'FAIL_NO_STREAM', ok: false };
+    if (!v || !v.srcObject) { await new Promise(r => setTimeout(r, 200)); return { status: 'FAIL_NO_STREAM', ok: false }; }
     const t1 = v.currentTime;
-    await new Promise(r => setTimeout(r, 1500));
+    await new Promise(r => setTimeout(r, 500));
     const t2 = v.currentTime;
     let aBytes = 0, vBytes = 0, rtcState = 'unknown';
     const pc = (window.__qaPcs || []).filter(p => p && p.connectionState !== 'closed').pop();
@@ -79,6 +87,22 @@ async function probe(page) {
     }
     const ok = v.videoWidth > 0 && t2 > t1 + 0.1 && aBytes > 0 && vBytes > 0 && rtcState === 'connected';
     return { status: ok ? 'FIRST_ATTEMPT_PASS' : (rtcState === 'connecting' ? 'SLOW_CONNECTING' : 'FAIL'), ok, w: v.videoWidth, h: v.videoHeight, vBytes, aBytes, rtcState };
+  });
+}
+
+// What the host really sends, so a black screen can be blamed on the source, the encoder or the line.
+async function sent(page) {
+  return page.evaluate(async () => {
+    const out = [];
+    for (const pc of (window.__qaPcs || []).filter(p => p.connectionState !== 'closed')) {
+      const row = { state: pc.connectionState, track: pc.getSenders().filter(s => s.track?.kind === 'video').map(s => ({ state: s.track.readyState, muted: s.track.muted, enabled: s.track.enabled })) };
+      (await pc.getStats()).forEach(s => {
+        if (s.type === 'media-source' && s.kind === 'video') row.source = { frames: s.frames, fps: s.framesPerSecond, w: s.width };
+        if (s.type === 'outbound-rtp' && s.kind === 'video') row.encoder = { encoded: s.framesEncoded, bytes: s.bytesSent, limit: s.qualityLimitationReason, name: s.encoderImplementation };
+      });
+      out.push(row);
+    }
+    return out;
   });
 }
 
@@ -117,8 +141,8 @@ try {
   }
 
   await host.locator('button', { hasText: /Chiếu từ tab/i }).first().click();
-  await host.waitForTimeout(5000);
-  const firstAttempt = { v1Chrome: await probe(v1), v2CocCoc: await probe(v2) };
+  const [first1, first2] = await Promise.all([v1, v2].map(arrives));
+  const firstAttempt = { v1Chrome: first1, v2CocCoc: first2 };
 
   await host.locator('input[placeholder*="Dán link YouTube"]').fill(VALID_YT);
   await host.locator('button[type="submit"]', { hasText: /^Phát$/ }).click();
@@ -129,8 +153,9 @@ try {
   };
 
   await host.locator('button', { hasText: /Chiếu từ tab/i }).first().click();
-  await host.waitForTimeout(5000);
-  const switchBack = { v1Chrome: await probe(v1), v2CocCoc: await probe(v2) };
+  const [back1, back2] = await Promise.all([v1, v2].map(arrives));
+  const switchBack = { v1Chrome: back1, v2CocCoc: back2 };
+  const hostSends = await sent(host);
 
   await host.locator('button', { hasText: /Dừng chiếu/i }).first().click();
   await host.waitForTimeout(1200);
@@ -139,7 +164,14 @@ try {
     v1Chrome: await v1.evaluate(() => !document.querySelector('video')),
     v2CocCoc: await v2.evaluate(() => !document.querySelector('video'))
   };
-  console.log(JSON.stringify({ coccocVer: coccoc.version(), chromeVer: chrome.version(), roomCode, firstAttempt, switchYt, switchBack, stopClean }, null, 2));
+  const failed = [
+    ...Object.entries(firstAttempt).filter(([, r]) => !r.ok).map(([v]) => 'first share to ' + v),
+    ...Object.entries(switchYt).filter(([, ok]) => !ok).map(([v]) => 'switch to YouTube on ' + v),
+    ...Object.entries(switchBack).filter(([, r]) => !r.ok).map(([v]) => 'switch back to the tab on ' + v),
+    ...Object.entries(stopClean).filter(([, ok]) => !ok).map(([v]) => 'stop on ' + v)
+  ];
+  console.log(JSON.stringify({ coccocVer: coccoc.version(), chromeVer: chrome.version(), roomCode, firstAttempt, switchYt, switchBack, hostSends, stopClean, failed }, null, 2));
+  if (failed.length) process.exitCode = 1;
 } finally {
   await v2Ctx.close(); await v1Ctx.close(); await hostCtx.close();
   await chrome.close(); await coccoc.close(); server.close();

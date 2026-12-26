@@ -19,8 +19,8 @@ async function open(webgl,options={}){
     // Resizing a canvas wipes it, so a frame has to follow.
     const W=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'width');window.wiped=-1
     Object.defineProperty(c,'width',{get(){return W.get.call(c)},set(v){wiped=frames;W.set.call(c,v)}})
-    const {startHall,loadLight}=await import(base+'/assets/marvel-hall.js'),light=await loadLight(base+'/assets/marvel-hall-light.webp')
-    window.failed=0;window.seat='';window.missing=await loadLight(base+'/assets/none.webp')
+    const {startHall,loadLight}=await import(base+'/assets/marvel-hall.js'),light=await loadLight(fetch(base+'/assets/marvel-hall-light.webp').then(r=>r.blob()))
+    window.failed=0;window.seat='';window.missing=await loadLight(fetch(base+'/assets/none.webp').then(r=>r.blob()))
     window.hall=startHall(c,s,j,()=>failed++,id=>{seat=id},id=>id!=='F05',false,light)
   },{webgl,base})
   await page.waitForTimeout(600)

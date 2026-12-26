@@ -181,8 +181,8 @@ function sculptor(coarse=false) {
   function finish() {
     const bytes=new ArrayBuffer(count*24),f=new Float32Array(bytes),u8=new Uint8Array(bytes),i8=new Int8Array(bytes),u16=new Uint16Array(bytes)
     for(let i=0;i<count;i++){
-      f.set(at.slice(3*i,3*i+3),6*i);u8.set(paint.slice(4*i,4*i+4),24*i+12)
-      for(let c=0;c<3;c++)i8[24*i+16+c]=Math.round(normals[4*i+c]*127)
+      for(let c=0;c<3;c++){f[6*i+c]=at[3*i+c];i8[24*i+16+c]=Math.round(normals[4*i+c]*127)}
+      for(let c=0;c<4;c++)u8[24*i+12+c]=paint[4*i+c]
       i8[24*i+19]=Math.round(normals[4*i+3]*8)
       for(let c=0;c<2;c++)u16[12*i+10+c]=Math.round(clamp(chart[2*i+c],0,1)*65535)
     }
@@ -523,26 +523,32 @@ function grainSheet(size=256) {
   const data=new Uint8Array(size*size*4)
   let seed=7
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  const lattice=n=>{const v=Float32Array.from({length:n*n},random);return (x,y)=>{
-    const fx=x*n/size,fy=y*n/size,ix=floor(fx),iy=floor(fy),u=ease(fx-ix),v2=ease(fy-iy),at=(a,b)=>v[(b%n)*n+a%n]
-    return mix(mix(at(ix,iy),at(ix+1,iy),u),mix(at(ix,iy+1),at(ix+1,iy+1),u),v2)}}
-  const n8=lattice(8),n24=lattice(24),n64=lattice(64),n128=lattice(128),long=lattice(32)
-  const cells=22,points=Array.from({length:cells*cells},()=>[random(),random()])
-  for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i+=4){
-    const loop=.5+.5*sin(x*2*PI*32/size+3*n24(x,y))*sin(y*2*PI*32/size+3*n24(y,x))
-    data[i]=255*clamp(.16+.34*loop+.30*n128(x,y)+.22*n24(x,y),0,1)
-    const warp=.5+.5*cos(2*PI*x*32/size),weft=.5+.5*cos(2*PI*y*32/size),over=(floor(x*32/size)+floor(y*32/size))%2
-    data[i+1]=255*clamp(.22+.44*(over?warp:weft)+.32*n64(x,y),0,1)
+  // Smooth noise over the whole tile, n cells wide.
+  const noise=n=>{
+    const v=Float32Array.from({length:n*n},random),out=new Float64Array(size*size)
+    for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++){
+      const fx=x*n/size,fy=y*n/size,l=floor(fx),t=floor(fy)*n,r=(l+1)%n,b=(t+n)%(n*n),u=ease(fx-l)
+      out[i++]=mix(mix(v[t+l],v[t+r],u),mix(v[b+l],v[b+r],u),ease(fy-floor(fy)))
+    }
+    return out
+  }
+  const n8=noise(8),n24=noise(24),n64=noise(64),n128=noise(128),long=noise(32)
+  const cells=22,points=Float64Array.from({length:2*cells*cells},random)
+  for(let y=0,p=0;y<size;y++)for(let x=0;x<size;x++,p++){
+    const i=4*p,loop=.5+.5*sin(x*2*PI*32/size+3*n24[p])*sin(y*2*PI*32/size+3*n24[x*size+y])
+    data[i]=255*clamp(.16+.34*loop+.30*n128[p]+.22*n24[p],0,1)
+    // Threads run over and under each other in turn.
+    const over=(floor(x*32/size)+floor(y*32/size))%2,thread=.5+.5*cos(2*PI*(over?x:y)*32/size)
+    data[i+1]=255*clamp(.22+.44*thread+.32*n64[p],0,1)
     // Distance to the nearest cell borders gives a natural pebbled hide.
     const px=x*cells/size,py=y*cells/size
     let a=9,b=9
-    for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
-      const cx=floor(px)+u,cy=floor(py)+v,q=points[((cy+cells)%cells)*cells+(cx+cells)%cells]
-      const d=hypot(cx+q[0]-px,cy+q[1]-py)
+    for(let cy=floor(py)-1;cy<=py+1;cy++)for(let cx=floor(px)-1;cx<=px+1;cx++){
+      const q=2*((cy+cells)%cells*cells+(cx+cells)%cells),dx=cx+points[q]-px,dy=cy+points[q+1]-py,d=dx*dx+dy*dy
       if(d<a){b=a;a=d}else if(d<b)b=d
     }
-    data[i+2]=255*clamp(.18+1.5*min(.42,b-a)+.12*n128(x,y),0,1)
-    data[i+3]=255*clamp(.45*n8(x,y)+.35*n24(x,y)+.2*long(x*7%size,y),0,1)
+    data[i+2]=255*clamp(.18+1.5*min(.42,sqrt(b)-sqrt(a))+.12*n128[p],0,1)
+    data[i+3]=255*clamp(.45*n8[p]+.35*n24[p]+.2*long[y*size+x*7%size],0,1)
   }
   return data
 }
@@ -553,34 +559,47 @@ export function buildHall() {
 }
 const seatTile=s=>s.row*atlas.columns+floor((abs(s.x)-1.05)/.9)
 
-// The atlas ships as four greyscale panels in one WebP, two by two.
-export async function loadLight(url,timeout=6000) {
-  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),timeout)
+let sheets
+const drawSheets=()=>({grain:grainSheet(),prints:printSheet()})
+
+// The atlas ships as four greyscale panels in one WebP, two by two. The request resolves to its blob.
+export async function loadLight(request) {
   try{
-    const reply=await fetch(url,{signal:stop.signal})
-    if(!reply.ok)return null
-    const picture=await createImageBitmap(await reply.blob()),n=atlas.size
+    const decoding=createImageBitmap(await request),n=atlas.size
+    // The browser decodes on another thread once it has had a moment to hand the file over.
+    // The room is built and its small textures are drawn meanwhile.
+    decoding.catch(()=>{})
+    await new Promise(r=>setTimeout(r,4))
+    buildHall();sheets??=drawSheets()
+    const picture=await decoding
     if(picture.width!==2*n||picture.height!==2*n)return null
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=n
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=2*n
     const ctx=canvas.getContext('2d',{willReadFrequently:true}),data=new Uint8Array(n*n*4)
-    for(let c=0;c<4;c++){
-      ctx.drawImage(picture,-(c%2)*n,-(c>>1)*n)
-      const pixels=ctx.getImageData(0,0,n,n).data
-      for(let i=0;i<pixels.length;i+=4)data[i+c]=pixels[i+1]
+    ctx.drawImage(picture,0,0);picture.close()
+    const pixels=ctx.getImageData(0,0,2*n,2*n).data,right=4*n,below=8*n*n
+    canvas.width=0
+    for(let y=0,i=0;y<n;y++)for(let x=0,at=8*n*y;x<n;x++,at+=4){
+      data[i++]=pixels[at];data[i++]=pixels[at+right];data[i++]=pixels[at+below];data[i++]=pixels[at+below+right]
     }
-    picture.close()
     return data
-  }catch{return null}finally{clearTimeout(timer)}
+  }catch{return null}
 }
 // Without the baked atlas the hall stays usable under even, neutral light.
 const flatLight=()=>new Uint8Array(atlas.size*atlas.size*4).fill(118)
 
+// Bodies only need the light on the floor, so the whole atlas is not kept.
+function floorLight(light,{floors,charts}) {
+  return floors.map(f=>{
+    const {x,y,w,h}=charts.find(c=>c.i===f.i),texels=new Uint8Array(w*h*4)
+    for(let j=0;j<h;j++){const at=((y+j)*atlas.size+x)*4;texels.set(light.subarray(at,at+w*4),j*w*4)}
+    return {...f,w,h,texels}
+  })
+}
 // Light reaching a viewer's body, read from the floor or worked out for the screen.
-function probeAt(light,floors,chart,x,z) {
+function probeAt(floors,x,z) {
   const u=min(abs(x),shell-.05),f=floors.findLast(f=>u>=f.x0-1e-6&&u<=f.x1&&z>=f.z0-1e-6&&z<=f.z1)||floors[0]
-  const s=clamp((u-f.x0)/(f.x1-f.x0),0,1),t=clamp((f.z1-z)/(f.z1-f.z0),0,1),n=atlas.size
-  const px=floor(mix(chart[2*f.i],chart[2*(f.i+1)],s)*n),py=floor(mix(chart[2*f.i+1],chart[2*(f.i+3)+1],t)*n)
-  const read=c=>(light[(py*n+px)*4+c]/255)**2
+  const s=clamp((u-f.x0)/(f.x1-f.x0),0,1),t=clamp((f.z1-z)/(f.z1-f.z0),0,1)
+  const at=(floor(.5+t*(f.h-1))*f.w+floor(.5+s*(f.w-1)))*4,read=c=>(f.texels[at+c]/255)**2
   return [max(.16,read(0)),max(.10,read(1)),min(1,3.2/(1+.045*z*z)),.35*read(3)+.05]
 }
 
@@ -728,6 +747,8 @@ function renderer(gl,light) {
     gl.shaderSource(sh,source);gl.compileShader(sh);gl.attachShader(program,sh);gl.deleteShader(sh)
   }
   gl.linkProgram(program)
+  const {grain,prints}=sheets||drawSheets(),floors=floorLight(light,hall.room)
+  sheets=null
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) {
     const why=gl.getProgramInfoLog(program)
     gl.deleteProgram(program)
@@ -758,10 +779,10 @@ function renderer(gl,light) {
   const pixels=(data,n)=>()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,data)
   const textures=[
     texture(0,pixels(light,atlas.size)),
-    texture(1,pixels(grainSheet(),256),{repeat:true,mips:true}),
+    texture(1,pixels(grain,256),{repeat:true,mips:true}),
     texture(2,()=>{
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,printSheet())
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,prints)
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
     },{mips:true})]
   ;['light','grain','prints'].forEach((name,i)=>gl.uniform1i(uniforms[name],i))
@@ -822,7 +843,7 @@ function renderer(gl,light) {
         gl.uniform4fv(uniforms.bones,poseViewer(v,bones))
         lookOf(v).forEach((c,i)=>tint.set([(c>>16&255)/255,(c>>8&255)/255,(c&255)/255],3*i))
         gl.uniform3fv(uniforms.tint,tint)
-        gl.uniform4fv(uniforms.probe,probeAt(light,hall.room.floors,hall.room.chart,v.seat||v.sit>.5?.5:v.x,v.z))
+        gl.uniform4fv(uniforms.probe,probeAt(floors,v.seat||v.sit>.5?.5:v.x,v.z))
         draw(mesh.viewer[coarse||range>7?1:0],[[0,0,0,1]])
       }
       gl.uniform1f(uniforms.actor,0)
@@ -983,13 +1004,14 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
   const blockedSources=new Set()
   function settle(dt) {
     let busy=false
-    const step=(now,to,rate)=>{
-      if(reduced||abs(to-now)<.004)return to
+    const step=(now,to,rate,near=.004)=>{
+      if(reduced||abs(to-now)<near)return to
       busy=true
       return mix(now,to,1-Math.exp(-dt*rate))
     }
     glide.house=step(glide.house,houseTarget,2.1)
-    glide.picture=glide.picture.map((v,i)=>step(v,pictureTarget[i],5))
+    // A seated viewer gets few frames, whose steps are larger than this last one, so the faint end is skipped.
+    glide.picture=glide.picture.map((v,i)=>step(v,pictureTarget[i],5,watching()?.012:.004))
     return busy
   }
   // Average colour of the picture, a few times a second, only when the browser
@@ -1298,7 +1320,7 @@ export function startHall(canvas,screen,stick,fail,onSeat,canSeat=()=>true,guest
 
 // For desktops without WebGL, rasterize the same hall with the same baked light.
 function softwareHall(canvas,light) {
-  const ctx=canvas.getContext('2d'),hall=buildHall(),n=atlas.size
+  const ctx=canvas.getContext('2d'),hall=buildHall(),n=atlas.size,floors=floorLight(light,hall.room)
   const flat=[],shade=[]
   let image,depth,width,height,colours,mood=''
   const read=(u,v)=>{
@@ -1395,7 +1417,7 @@ function softwareHall(canvas,light) {
   }
   // The same bones as the GPU path, applied on the CPU to the light model.
   function drawViewer(v,cam,lamps) {
-    const m=hall.viewer[1],bones=poseViewer(v),look=lookOf(v),probe=probeAt(light,hall.room.floors,hall.room.chart,v.sit>.5?.5:v.x,v.z)
+    const m=hall.viewer[1],bones=poseViewer(v),look=lookOf(v),probe=probeAt(floors,v.sit>.5?.5:v.x,v.z)
     const points=new Float32Array(m.index.length*3),tones=new Uint8ClampedArray(m.index.length/3*4),s=new Float32Array(8)
     const move=(i,o)=>{
       const bone=m.normals[4*i+3],first=floor(bone+.03),blend=bone-first
