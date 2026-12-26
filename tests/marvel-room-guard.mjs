@@ -132,6 +132,7 @@ const dock=async page=>{if(!await page.locator('.mh-dock').count())await page.lo
 const press=async(host,name)=>{await dock(host);await host.locator('.mh-dock').getByRole('button',{name,exact:true}).click()}
 const show=async(host,name)=>{await dock(host);await host.getByLabel('Link phim').fill(film(name));await press(host,'Phát')}
 const reads=async(page,text)=>{await dock(page);await page.locator('.mh-dock').getByText(text).waitFor()}
+const hide=(page,on)=>page.evaluate(on=>{for(const [k,v] of [['hidden',on],['visibilityState',on?'hidden':'visible']])Object.defineProperty(document,k,{get:()=>v,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))},on)
 const says=async page=>{await dock(page);return page.locator('.mh-dock').innerText()}
 const state=page=>page.evaluate(()=>{const v=document.querySelector('.mh-player video');return{film:v?.currentSrc.split('/').pop()??null,paused:v?.paused,offers,t:v?.currentTime}})
 const playing=(page,name)=>page.waitForFunction(name=>{const v=document.querySelector('.mh-player video');return v?.currentSrc.endsWith(name+'.webm')&&!v.paused&&v.currentTime>.4},name)
@@ -242,6 +243,11 @@ try{
   await show(a.host,'D');await Promise.all([a.host,victim,late].map(p=>playing(p,'D')))
   await untouched([a.host,victim,late],'D','the returned host is not in control')
   pass('a host who reloads returns to the same room and friends keep watching')
+  // The room is stored just after the invitation, so give it a moment before making it older.
+  const age=async hours=>{await sleep(300);await a.host.evaluate(hours=>new Promise((ok,no)=>{const q=indexedDB.open('marvel-room',1);q.onsuccess=()=>{const db=q.result,tx=db.transaction('host','readwrite'),s=tx.objectStore('host'),r=s.get('room');r.onsuccess=()=>{r.result.at-=hours*36e5;s.put(r.result,'room')};tx.oncomplete=()=>{db.close();ok()};tx.onabort=()=>no(tx.error)}}),hours)}
+  await age(11);assert.equal(await again(),a.invite,'a room was forgotten after 11 hours')
+  await age(2);assert.equal(await again(),a.invite,'a room was forgotten 2 hours after its last use')
+  pass('the 12 hours a room is kept start again every time the host opens it')
   // The host starts another film before opening the room again. This page has been open for 40 minutes.
   await a.host.goto(base+'/?cinema=marvel');await ready(a.host);await a.host.evaluate(()=>{const now=performance.now.bind(performance);performance.now=()=>now()+24e5})
   await show(a.host,'E');await playing(a.host,'E');assert.equal(await invited(a.host),a.invite);await Promise.all([victim,late].map(p=>playing(p,'E')))
@@ -256,13 +262,17 @@ try{
   pass('a returning host shares the film that is already playing and controls it, even with the clock set back')
   // Wi-Fi that drops for a moment can leave a link that is dead but never closes.
   // Supabase does not reconnect a hidden tab, so a hidden one must sit out a slow moment instead of hanging up.
-  await late.evaluate(()=>{for(const [k,v] of [['hidden',true],['visibilityState','hidden']])Object.defineProperty(document,k,{get:()=>v,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))})
+  await hide(late,true)
   const stall=sleep(14000);late.held=[];victim.dead=victim.link;await press(a.host,'Tạm dừng')
   await paused(victim,true,20000)
   pass('a friend whose link died without a word is back in step within 20 seconds')
   await stall;const held=late.held;late.held=null;for(const run of held)run();await paused(late,true)
   await press(a.host,'Phát tiếp');await Promise.all([victim,late].map(p=>paused(p,false)))
   pass('a slow moment does not cut off a hidden tab')
+  // The host sits in the film's own tab when the Wi-Fi drops, so this tab is hidden.
+  await hide(a.host,true);await a.host.link.close({code:1001})
+  const fresh=await join(a.invite);await playing(fresh,'E');await fresh.context().close();await hide(a.host,false)
+  pass('a host whose hidden tab lost the connection comes back without looking at it')
   // The host stops the film while a friend is offline.
   victim.refused=true;await victim.link.close({code:1001});await press(a.host,'Dừng phát');await late.waitForFunction(()=>!document.querySelector('.mh-player video'))
   victim.refused=false;await victim.waitForFunction(()=>!document.querySelector('.mh-player video'))
@@ -286,8 +296,10 @@ try{
   for(const page of [victim,orphan])await reads(page,/Chủ rạp không có trong phòng/)
   assert.deepEqual(await orphan.evaluate(()=>[loaded,offers]),[[],0],'a recording started a film without the host')
   pass('recordings cannot bring back a host who has left')
-  assert.notEqual(await again(),a.invite,'a room that was closed on purpose came back')
+  const next=await again();assert.notEqual(next,a.invite,'a room that was closed on purpose came back')
   await reads(victim,/Chủ rạp không có trong phòng/)
   pass('after leaving on purpose the next invitation is a new room')
+  await age(13);assert.notEqual(await again(),next,'a room came back 13 hours after its last use')
+  pass('a room nobody opened for 12 hours is forgotten')
   assert.deepEqual(problems,[])
 }finally{for(const x of intruders)x.close();films.close();await browser.close()}

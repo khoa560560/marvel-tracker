@@ -217,8 +217,23 @@ async function check(mobile){
   await page.close()
   console.log('PASS:',mobile?'touch':'keyboard, mouse and load retry','direct entry, projection, sit/stand, lights, fullscreen, reset, idle, GPU cleanup and T1')
 }
+// The network drops for a moment while the pointer is on the card. The click must not reuse the hall without its light.
+async function blip(){
+  const page=await browser.newPage(),asked=[]
+  page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message))
+  await page.route('https://**/*',r=>r.request().url().startsWith('https://api.themoviedb.org/')?r.fulfill({json:{results:[]}}):r.abort())
+  page.on('request',r=>{if(r.url().includes('/marvel-hall-light'))asked.push(r.url())})
+  await page.route('**/marvel-hall-light*',r=>r.abort(),{times:1})
+  await page.goto(base+'/');await page.locator('button[title*="Rạp chiếu 3D"]').first().click()
+  const marvel=page.locator('[role=dialog]').getByRole('button',{name:'Marvel',exact:true})
+  await marvel.hover();await page.waitForTimeout(600);assert.equal(asked.length,1)
+  await marvel.click();await page.locator('.mh-hall[data-state=ready]').waitFor()
+  assert.equal(asked.length,2,'light that failed under the pointer is asked for again at the click')
+  await page.close();console.log('PASS: light that failed under the pointer is loaded at the click')
+}
 try {
   await check(false)
   await check(true)
+  await blip()
   assert.deepEqual(errors,[])
 } finally {await browser.close()}

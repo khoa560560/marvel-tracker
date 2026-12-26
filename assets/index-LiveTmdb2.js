@@ -1291,9 +1291,10 @@ const _loadHall=tag=>{
   const atlas=fetch("./assets/marvel-hall-light.webp"+tag,{signal:stop.signal}).then(r=>r.blob()).catch(()=>null).finally(()=>clearTimeout(late));
   return import("./marvel-hall.js"+tag).then(async({startHall,loadLight})=>({startHall,light:await loadLight(atlas)}));
 };
-// Pointing at the Marvel card starts the work, so the hall is ready by the click. The next hall to open takes it.
+// Pointing at the Marvel card starts the work, so the hall is ready by the click. The next hall to open takes it,
+// unless something failed to load: then the click tries again.
 let _hallAhead=null;
-const _prepareHall=()=>{const hall=_hallAhead??=_loadHall("?v="+encodeURIComponent(_APP_VERSION));hall.catch(()=>{if(_hallAhead===hall)_hallAhead=null})};
+const _prepareHall=()=>{const hall=_hallAhead??=_loadHall("?v="+encodeURIComponent(_APP_VERSION));hall.then(({light})=>light||Promise.reject()).catch(()=>{if(_hallAhead===hall)_hallAhead=null})};
 function _MarvelHall({children,focus,dim,countdown,playing,controls,onSeat,canSeat,reservedSeat,guestSpawn,view=_mhView()}){
   const canvas=ve.useRef(null), screen=ve.useRef(null), stick=ve.useRef(null), scene=ve.useRef(null);
   const [attempt,retry]=ve.useState(0);
@@ -2010,7 +2011,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
     if(!keyRef.current){_showKbToast("Chưa mở được phòng chung an toàn. Hãy thử lại sau giây lát.");return;}
     const key=keyRef.current,code=key.code||"MCU-"+(100000+Math.floor(Math.random()*900000));
     if(key.code)_showKbToast("Đã mở lại phòng cũ. Bạn bè còn ở trong phòng sẽ xem tiếp cùng bạn.",4000);
-    else _claimRoom().then(owns=>owns&&_roomStore("readwrite",s=>s.put({...key,code,at:Date.now()},"room"))).catch(()=>{});
+    // Every opening starts the 12 hours again, so a room in use is never forgotten.
+    _claimRoom().then(owns=>owns&&_roomStore("readwrite",s=>s.put({...key,code,at:Date.now()},"room"))).catch(()=>{});
     setParty(true);setHostCode(code);
     enterRoom(code,true,"marvel",physicalSeatRef.current,solo);
     void copyInviteFor(code,"marvel");
@@ -2826,8 +2828,8 @@ function _WatchPartyModal({open:o,onClose:cl,initialRoom:initR,initialTheme:init
   // A dropped Wi-Fi can leave a dead link that never closes. Without this, Supabase notices only after 25-50 s.
   ve.useEffect(()=>{
     if(step!=="room"||themeId!=="marvel")return;
-    // Supabase does not reconnect a hidden tab, so there a slow moment must not end the link.
-    const beat=setInterval(()=>{if(!document.hidden)_getWpClient()?.realtime.sendHeartbeat()},6000);
+    // Supabase does not reconnect a hidden tab, so there a slow moment must not end the link and a closed one is opened here.
+    const beat=setInterval(()=>{const link=_getWpClient()?.realtime;if(document.hidden)link?.connect();else link?.sendHeartbeat()},6000);
     return()=>clearInterval(beat);
   },[step,themeId]);
 
