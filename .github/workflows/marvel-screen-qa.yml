@@ -1,8 +1,7 @@
 name: Marvel screen controls QA
 on:
-  push:
-    branches: [feat/marvel-hall-v2]
-    paths: ['assets/index-LiveTmdb2.js', 'assets/marvel-hall.js', 'tests/marvel-*.cjs', '.github/workflows/marvel-screen-qa.yml']
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
