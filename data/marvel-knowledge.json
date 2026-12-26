@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T11:30:25.264Z",
+  "updatedAt": "2026-12-26T20:41:34.134Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -39,7 +39,7 @@
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 3
+      "count": 2
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "tmdb_51e24371ec90",
@@ -119,7 +119,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "mcuwiki_cd38f580e3f8",
@@ -275,7 +275,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "wiki_7076f83fcce5",
@@ -287,7 +287,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "wiki_3ae801103f8f",
@@ -299,7 +299,7 @@
       "universe": "Marvel Comics",
       "topic": "Comics",
       "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "mcuwiki_c1c3678ffbc2",
@@ -446,6 +446,198 @@
       "updatedAt": "2026-12-26T11:30:25.264Z"
     },
     {
+      "id": "wiki_cff27a559d30",
+      "title": "Multiverse (Marvel Cinematic Universe)",
+      "summary": "The multiverse, also known as Yggdrasil, is a setting within the Marvel Cinematic Universe (MCU) media franchise. Based on the setting of the same name from the Marvel Comics, it is a collection of infinitely many alternate realities and dimensions. First explored in the film Doctor Strange (2016), it is revisited in the film Avengers: Endgame (2019) before…",
+      "url": "https://en.wikipedia.org/wiki/Multiverse_(Marvel_Cinematic_Universe)",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Lịch phát hành",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "wiki_cb32fd55df6e",
+      "title": "Thunderbolts*",
+      "summary": "Thunderbolts* is a 2025 American superhero film based on Marvel Comics featuring the team Thunderbolts. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the 36th film in the Marvel Cinematic Universe (MCU). The film was directed by Jake Schreier from a screenplay by Eric Pearson and Joanna Calo, and stars an ensemble …",
+      "url": "https://en.wikipedia.org/wiki/Thunderbolts*",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "wiki_f1146a95ecee",
+      "title": "X-Men '97",
+      "summary": "X-Men '97 is an American animated television series created by Beau DeMayo for the streaming service Disney+, based on the Marvel Comics superhero team the X-Men. It is a revival of X-Men: The Animated Series (1992–1997) produced by Marvel Studios Animation, and continues the story of the X-Men from the earlier series. DeMayo was head writer for the first t…",
+      "url": "https://en.wikipedia.org/wiki/X-Men_'97",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "X-Men / Fox / MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "mcuwiki_542f15f6a427",
+      "title": "Destruction of Earth-1127 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Destruction of Earth-1127\" (2026-12-26).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Destruction_of_Earth-1127",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "mcuwiki_f1c173efb551",
+      "title": "Elizabeth Olsen (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Elizabeth Olsen\" (2026-12-26).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Elizabeth_Olsen",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "mcuwiki_018514a3d58a",
+      "title": "Timeline (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Timeline\" (2026-12-26).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Timeline",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "mcuwiki_f8a7eff3ba18",
+      "title": "United States Department of Damage Control (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"United States Department of Damage Control\" (2026-12-26).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/United_States_Department_of_Damage_Control",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "mcuwiki_fd9ee9065c21",
+      "title": "Estella (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Estella\" (2026-12-26).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Estella",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "mcuwiki_7bd7bb902caa",
+      "title": "Magei (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Magei\" (2026-12-26).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Magei",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "marveldatabase_35ddbdd4d685",
+      "title": "Grim Reaper's Scythe (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Grim Reaper's Scythe\" (2026-12-26).",
+      "url": "https://marvel.fandom.com/wiki/Grim_Reaper's_Scythe",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "marveldatabase_59355083dfe3",
+      "title": "Anderson (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Anderson\" (2026-12-26).",
+      "url": "https://marvel.fandom.com/wiki/Anderson",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "marveldatabase_a46ea2961274",
+      "title": "Agent Anderson (Earth-7642) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Agent Anderson (Earth-7642)\" (2026-12-26).",
+      "url": "https://marvel.fandom.com/wiki/Agent_Anderson_(Earth-7642)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "marveldatabase_7d38bca81449",
+      "title": "Super Human Intelligence: Extra-Legal Division (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Super Human Intelligence: Extra-Legal Division (Earth-616)\" (2026-12-26).",
+      "url": "https://marvel.fandom.com/wiki/Super_Human_Intelligence%3A_Extra-Legal_Division_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "marveldatabase_e7cf7bf25a71",
+      "title": "Anderson (U.S. Army) (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Anderson (U.S. Army) (Earth-616)\" (2026-12-26).",
+      "url": "https://marvel.fandom.com/wiki/Anderson_(U.S._Army)_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "marveldatabase_42521204ea1a",
+      "title": "Anderson (Earth-928) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Anderson (Earth-928)\" (2026-12-26).",
+      "url": "https://marvel.fandom.com/wiki/Anderson_(Earth-928)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
+      "id": "rss_54a06b9bc9ae",
+      "title": "Christmas Box Office: ‘Avengers: Doomsday’ Remains No. 1 as ‘Jumanji 3’ Powers to $25.8 Million Opening Day",
+      "summary": "Christmas Day releases “Jumanji: Open World,” “Werwulf” and “Mr. Irrelevant” were no match for the superhero strength of “Avengers: Doomsday,” which, unsurprisingly, defended its top spot at the box office for a second Friday in a row. Marvel and Disney’s blockbuster remained at No. 1 on Friday wit…",
+      "url": "https://variety.com/2026/film/box-office/christmas-box-office-avengers-doomsday-jumanji-3-1236984538/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-26",
+      "updatedAt": "2026-12-26T20:41:34.134Z"
+    },
+    {
       "id": "mcuwiki_7024d5914254",
       "title": "List of Marvel Comics Features/Items (MCU Wiki)",
       "summary": "Cập nhật mới trên MCU Wiki về \"List of Marvel Comics Features/Items\" (2026-12-25).",
@@ -588,18 +780,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-25",
       "updatedAt": "2026-12-25T02:56:10.500Z"
-    },
-    {
-      "id": "wiki_cff27a559d30",
-      "title": "Multiverse (Marvel Cinematic Universe)",
-      "summary": "The multiverse, also known as Yggdrasil, is a setting within the Marvel Cinematic Universe (MCU) media franchise. Based on the setting of the same name from the Marvel Comics, it is a collection of infinitely many alternate realities and dimensions. First explored in the film Doctor Strange (2016), it is revisited in the film Avengers: Endgame (2019) before…",
-      "url": "https://en.wikipedia.org/wiki/Multiverse_(Marvel_Cinematic_Universe)",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Lịch phát hành",
-      "publishedAt": "2026-12-25",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
     },
     {
       "id": "mcuwiki_0f67f0aa7812",
@@ -875,7 +1055,7 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-25",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "mcuwiki_a40468ee9a4c",
@@ -1187,7 +1367,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-24",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
+      "updatedAt": "2026-12-26T20:41:34.134Z"
     },
     {
       "id": "mcuwiki_6d29787c1faa",
@@ -1308,186 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-24",
       "updatedAt": "2026-12-24T21:52:38.115Z"
-    },
-    {
-      "id": "marveldatabase_ddf35d28432d",
-      "title": "Iron Legionnaires (Earth-517) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Iron Legionnaires (Earth-517)\" (2026-12-24).",
-      "url": "https://marvel.fandom.com/wiki/Iron_Legionnaires_(Earth-517)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-24",
-      "updatedAt": "2026-12-24T21:52:38.115Z"
-    },
-    {
-      "id": "rss_755eddf18e4d",
-      "title": "‘King’ Review: Bollywood’s Emperor Shah Rukh Khan Has No Clothes in A.I. Action Slog",
-      "summary": "Hollywood might survive the one-two punch of Clint Eastwood’s passing and the release of “Avengers: Doomsday,” but its Hindi-language cousin needs to be pulled off life support. With megastar Shah Rukh Khan in the title role — echoing his real-world nickname, “King Khan” — Siddharth Anand’s unpleas…",
-      "url": "https://variety.com/2026/film/news/king-review-1236984165/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-24",
-      "updatedAt": "2026-12-26T11:30:25.264Z"
-    },
-    {
-      "id": "mcuwiki_81d0e90017a5",
-      "title": "Karen Page (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Karen Page\" (2026-12-23).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Karen_Page",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "mcuwiki_e0c826f28d1e",
-      "title": "AKA Crush Syndrome (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"AKA Crush Syndrome\" (2026-12-23).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/AKA_Crush_Syndrome",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "mcuwiki_7076f83fcce5",
-      "title": "Avengers: Secret Wars (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Avengers: Secret Wars\" (2026-12-23).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Avengers%3A_Secret_Wars",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "Multiverse / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "mcuwiki_3a16b9e8f7ba",
-      "title": "Namor (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Namor\" (2026-12-23).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Namor",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "mcuwiki_8fb1e6cdd95f",
-      "title": "Zombie Outbreak Universe (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Zombie Outbreak Universe\" (2026-12-23).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Zombie_Outbreak_Universe",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "mcuwiki_f75e9a69a302",
-      "title": "Earth-1438 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Earth-1438\" (2026-12-23).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Earth-1438",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "marveldatabase_de034040b912",
-      "title": "Marvel Recap (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Marvel Recap\" (2026-12-23).",
-      "url": "https://marvel.fandom.com/wiki/Marvel_Recap",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "marveldatabase_1d2bcce47306",
-      "title": "S.H.I.E.L.D. Helicarrier (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"S.H.I.E.L.D. Helicarrier\" (2026-12-23).",
-      "url": "https://marvel.fandom.com/wiki/S.H.I.E.L.D._Helicarrier",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "marveldatabase_1a8f45c4be58",
-      "title": "Daily Bugle (Earth-62464) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Daily Bugle (Earth-62464)\" (2026-12-23).",
-      "url": "https://marvel.fandom.com/wiki/Daily_Bugle_(Earth-62464)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "marveldatabase_f63d551f6310",
-      "title": "John Jonah Jameson (Earth-62464) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"John Jonah Jameson (Earth-62464)\" (2026-12-23).",
-      "url": "https://marvel.fandom.com/wiki/John_Jonah_Jameson_(Earth-62464)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "marveldatabase_e99872a8b295",
-      "title": "Peter Parker (Earth-62464) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Peter Parker (Earth-62464)\" (2026-12-23).",
-      "url": "https://marvel.fandom.com/wiki/Peter_Parker_(Earth-62464)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "marveldatabase_b32a908cf867",
-      "title": "Antonio Stark (Earth-1610) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Antonio Stark (Earth-1610)\" (2026-12-23).",
-      "url": "https://marvel.fandom.com/wiki/Antonio_Stark_(Earth-1610)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T03:11:10.171Z"
-    },
-    {
-      "id": "rss_af53c50002bc",
-      "title": "Domestic Box Office Hits $10 Billion for First Time Since COVID",
-      "summary": "Moviegoing is officially back, baby! The domestic box office eclipsed $10 billion on Dec. 22, hitting the benchmark for the first time in the post-pandemic era. The milestone comes on the heels of \"Avengers: Doomsday\" and \"Dune: Part Three\" delivering the largest collective weekend in history with …",
-      "url": "https://variety.com/2026/film/box-office/domestic-box-office-10-billion-dollars-avengers-doomsday-spiderman-1236975816/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "MCU",
-      "topic": "Trailer & Teaser",
-      "publishedAt": "2026-12-23",
-      "updatedAt": "2026-12-23T12:03:41.404Z"
     }
   ]
 }
