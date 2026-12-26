@@ -274,7 +274,8 @@ try{
   await paused(victim,true,20000)
   pass('a friend whose link died without a word is back in step within 20 seconds')
   await stall;const held=late.held;late.held=null;for(const run of held)run();await paused(late,true)
-  await press(a.host,'Phát tiếp');await Promise.all([victim,late].map(p=>paused(p,false)))
+  // The host's own film starts a moment after the press. A link cut before that loses the press, so wait for the host too.
+  await press(a.host,'Phát tiếp');await Promise.all([a.host,victim,late].map(p=>paused(p,false)))
   pass('a slow moment does not cut off a hidden tab')
   // The host sits in the film's own tab when the Wi-Fi drops, so this tab is hidden.
   await hide(a.host,true);await a.host.link.close({code:1001})
