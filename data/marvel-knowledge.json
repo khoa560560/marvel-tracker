@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T22:37:33.663Z",
+  "updatedAt": "2026-12-30T03:19:59.601Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -39,7 +39,7 @@
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 1
+      "count": 2
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +95,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "tmdb_51e24371ec90",
@@ -108,6 +108,186 @@
       "topic": "Lịch phát hành",
       "publishedAt": "2027-04-27",
       "updatedAt": "2026-12-21T12:45:27.129Z"
+    },
+    {
+      "id": "wiki_c1c3678ffbc2",
+      "title": "Avengers: Doomsday",
+      "summary": "Avengers: Doomsday is a 2026 American superhero film based on Marvel Comics featuring the superhero team the Avengers. Produced by Marvel Studios and AGBO, and distributed by Walt Disney Studios Motion Pictures, it is the sequel to Avengers: Endgame (2019) and the 39th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, and writt…",
+      "url": "https://en.wikipedia.org/wiki/Avengers%3A_Doomsday",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "X-Men / Fox / MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "rss_20c3093a1cda",
+      "title": "‘Avengers: Doomsday’ Directors’ Commentary Coming to Theaters (Exclusive) - The Hollywood Reporter",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMipAFBVV95cUxOMlMzTzRCcVpoclFjbk9GRDVvLVlIaEI3Mk1OcE1sckplcWZtSlFnc09hSTJGTHlFdjhfQnBmcW1NZ3ZhSzV4SGUwZ3BRZG50LWdGY3l0U1hsZm11c1ozMWJHVWNDejJrMWRnUk9LY3BkY1VTcHZBVDZWRVdFeFJVRDVXQkR3MHJMR19qdUFfTTI2bFphYXR4ZGVfMkUyZ2NVNEJ4aQ?oc=5\" target=\"_blank\">‘Ave…",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOMlMzTzRCcVpoclFjbk9GRDVvLVlIaEI3Mk1OcE1sckplcWZtSlFnc09hSTJGTHlFdjhfQnBmcW1NZ3ZhSzV4SGUwZ3BRZG50LWdGY3l0U1hsZm11c1ozMWJHVWNDejJrMWRnUk9LY3BkY1VTcHZBVDZWRVdFeFJVRDVXQkR3MHJMR19qdUFfTTI2bFphYXR4ZGVfMkUyZ2NVNEJ4aQ?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "mcuwiki_daec004e8a66",
+      "title": "Spider-Man/Norman Osborn-Mentored Spider-Man (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Spider-Man/Norman Osborn-Mentored Spider-Man\" (2026-12-30).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Spider-Man%2FNorman_Osborn-Mentored_Spider-Man",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "mcuwiki_fe8f07b54e78",
+      "title": "Edith Marks (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Edith Marks\" (2026-12-30).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Edith_Marks",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "mcuwiki_bde2f645c1d7",
+      "title": "Bill Metzger (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Bill Metzger\" (2026-12-30).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Bill_Metzger",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "mcuwiki_f2c7f9518944",
+      "title": "Gambit (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Gambit\" (2026-12-30).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Gambit",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "mcuwiki_380948a9e07c",
+      "title": "Michelle Jones' Boyfriend (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Michelle Jones' Boyfriend\" (2026-12-30).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Michelle_Jones'_Boyfriend",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "mcuwiki_72899ad93352",
+      "title": "Black Widow (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Black Widow\" (2026-12-30).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Black_Widow",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "marveldatabase_eb87dae9e801",
+      "title": "Marvel's Avengers: Infinity War: Thanos - Titan Consumed (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Marvel's Avengers: Infinity War: Thanos - Titan Consumed\" (2026-12-30).",
+      "url": "https://marvel.fandom.com/wiki/Marvel's_Avengers%3A_Infinity_War%3A_Thanos_-_Titan_Consumed",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "marveldatabase_8e97e6230884",
+      "title": "Spider-Man: Brand New Day: Swing Into Action with Spider-Man (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Spider-Man: Brand New Day: Swing Into Action with Spider-Man\" (2026-12-30).",
+      "url": "https://marvel.fandom.com/wiki/Spider-Man%3A_Brand_New_Day%3A_Swing_Into_Action_with_Spider-Man",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "Spider-Man / Sony / MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "marveldatabase_1425682a67e9",
+      "title": "Marcos Diaz (Earth-17372) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Marcos Diaz (Earth-17372)\" (2026-12-30).",
+      "url": "https://marvel.fandom.com/wiki/Marcos_Diaz_(Earth-17372)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "marveldatabase_4e15c958da91",
+      "title": "Jennifer Walters (Earth-14042) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Jennifer Walters (Earth-14042)\" (2026-12-30).",
+      "url": "https://marvel.fandom.com/wiki/Jennifer_Walters_(Earth-14042)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "marveldatabase_7db850d8b615",
+      "title": "Hercules Panhellenios (Earth-14042) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Hercules Panhellenios (Earth-14042)\" (2026-12-30).",
+      "url": "https://marvel.fandom.com/wiki/Hercules_Panhellenios_(Earth-14042)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "marveldatabase_58b89fd76fea",
+      "title": "George Tarleton (Earth-14042) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"George Tarleton (Earth-14042)\" (2026-12-30).",
+      "url": "https://marvel.fandom.com/wiki/George_Tarleton_(Earth-14042)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
+    },
+    {
+      "id": "rss_39bf7324a4e2",
+      "title": "Original Doctor Doom Actor Who Appears in ‘Avengers: Doomsday’ Urges Fans to Sign Petition Calling for the Release of 1994's Shelved ‘Fantastic Four’ Movie",
+      "summary": "Before there was Robert Downey Jr., there was Joseph Culp — the original Victor Von Doom. Only his portrayal of the supervillain never officially made it to the big screen, since “The Fantastic Four,” the unreleased 1994 film in which he starred, was shelved. Now, more than 30 years later, Culp is …",
+      "url": "https://variety.com/2026/film/news/doctor-doom-avengers-doomsday-release-fantastic-four-movie-1236985846/",
+      "sourceName": "Variety Film (Marvel)",
+      "sourceType": "official",
+      "universe": "Fantastic Four / MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-30",
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "mcuwiki_8c1a12764028",
@@ -242,18 +422,6 @@
       "updatedAt": "2026-12-29T00:52:55.036Z"
     },
     {
-      "id": "wiki_c1c3678ffbc2",
-      "title": "Avengers: Doomsday",
-      "summary": "Avengers: Doomsday is a 2026 American superhero film based on Marvel Comics featuring the superhero team the Avengers. Produced by Marvel Studios and AGBO, and distributed by Walt Disney Studios Motion Pictures, it is the sequel to Avengers: Endgame (2019) and the 39th film in the Marvel Cinematic Universe (MCU). Directed by Anthony and Joe Russo, and writt…",
-      "url": "https://en.wikipedia.org/wiki/Avengers%3A_Doomsday",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "X-Men / Fox / MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
-    },
-    {
       "id": "wiki_7076f83fcce5",
       "title": "Avengers: Secret Wars",
       "summary": "Avengers: Secret Wars is an upcoming American superhero film based on Marvel Comics featuring the superhero team the Avengers. Produced by Marvel Studios and AGBO, and distributed by Walt Disney Studios Motion Pictures, it is intended to be the direct sequel to Avengers: Doomsday (2026) and the 40th film in the Marvel Cinematic Universe (MCU). Directed by A…",
@@ -263,7 +431,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "wiki_cff27a559d30",
@@ -275,7 +443,7 @@
       "universe": "Marvel Comics",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "wiki_f1146a95ecee",
@@ -287,7 +455,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "wiki_0f414ef0ab74",
@@ -299,7 +467,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "mcuwiki_ff3e1f7c8677",
@@ -431,7 +599,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "mcuwiki_4a19fd01e4b0",
@@ -578,18 +746,6 @@
       "updatedAt": "2026-12-29T22:37:33.663Z"
     },
     {
-      "id": "rss_20c3093a1cda",
-      "title": "‘Avengers: Doomsday’ Directors’ Commentary Coming to Theaters (Exclusive) - The Hollywood Reporter",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMipAFBVV95cUxOMlMzTzRCcVpoclFjbk9GRDVvLVlIaEI3Mk1OcE1sckplcWZtSlFnc09hSTJGTHlFdjhfQnBmcW1NZ3ZhSzV4SGUwZ3BRZG50LWdGY3l0U1hsZm11c1ozMWJHVWNDejJrMWRnUk9LY3BkY1VTcHZBVDZWRVdFeFJVRDVXQkR3MHJMR19qdUFfTTI2bFphYXR4ZGVfMkUyZ2NVNEJ4aQ?oc=5\" target=\"_blank\">‘Ave…",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOMlMzTzRCcVpoclFjbk9GRDVvLVlIaEI3Mk1OcE1sckplcWZtSlFnc09hSTJGTHlFdjhfQnBmcW1NZ3ZhSzV4SGUwZ3BRZG50LWdGY3l0U1hsZm11c1ozMWJHVWNDejJrMWRnUk9LY3BkY1VTcHZBVDZWRVdFeFJVRDVXQkR3MHJMR19qdUFfTTI2bFphYXR4ZGVfMkUyZ2NVNEJ4aQ?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
-    },
-    {
       "id": "rss_56840946dbc2",
       "title": "&#8216;Spider-Man: Brand New Day' Extended Cut Starts Streaming on Netflix After Record-Breaking Theatrical Release",
       "summary": "\"Spider-Man: Brand New Day\" has officially made its streaming debut on Netflix as of Dec. 29 after its record-breaking theatrical release over the summer, which included $2.54 billion worldwide (the third highest-grossing movie in history) and $968 million in the U.S. and Canada (surpassing \"Star W…",
@@ -599,7 +755,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "wiki_b62185674033",
@@ -611,7 +767,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "mcuwiki_669e0b345c13",
@@ -1091,7 +1247,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "marveldatabase_83851f64a8d6",
@@ -1247,7 +1403,7 @@
       "universe": "Marvel Comics",
       "topic": "Comics",
       "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "wiki_75f6c0653d49",
@@ -1259,19 +1415,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
-    },
-    {
-      "id": "mcuwiki_daec004e8a66",
-      "title": "Spider-Man/Norman Osborn-Mentored Spider-Man (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Spider-Man/Norman Osborn-Mentored Spider-Man\" (2026-12-27).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Spider-Man%2FNorman_Osborn-Mentored_Spider-Man",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-27T21:18:35.152Z"
+      "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
       "id": "mcuwiki_c1f4adc08b00",
@@ -1344,150 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-27",
       "updatedAt": "2026-12-27T21:18:35.152Z"
-    },
-    {
-      "id": "marveldatabase_a5fb77fcf384",
-      "title": "Victor von Doom (Earth-828) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Victor von Doom (Earth-828)\" (2026-12-27).",
-      "url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-828)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-27T21:18:35.152Z"
-    },
-    {
-      "id": "marveldatabase_de3087e65fb9",
-      "title": "Jackson Arvad (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Jackson Arvad (Earth-616)\" (2026-12-27).",
-      "url": "https://marvel.fandom.com/wiki/Jackson_Arvad_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-27T21:18:35.152Z"
-    },
-    {
-      "id": "marveldatabase_a6251133d8b5",
-      "title": "Thor Vol 3 600 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Thor Vol 3 600\" (2026-12-27).",
-      "url": "https://marvel.fandom.com/wiki/Thor_Vol_3_600",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-27T21:18:35.152Z"
-    },
-    {
-      "id": "rss_3e6dddab5927",
-      "title": "Box Office: &#8216;Avengers: Doomsday' Dominates With $118 Million Over Christmas Weekend, &#8216;Jumanji: Open World' Launches to $56 Million",
-      "summary": "Disney's Marvel sequel \"Avengers: Doomsday\" dominated at the box office over the Christmas weekend with $118 million from 4,020 North American theaters. The comic book epic, along with a smattering of new releases &#8212; such as Sony's action-comedy \"Jumanji: Open World,\" the Focus Features gothic…",
-      "url": "https://variety.com/2026/film/box-office/christmas-box-office-avengers-doomsday-dominates-jumanji-3-starts-strong-1236984730/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Comics",
-      "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "rss_46610aa84e16",
-      "title": "Box Office: 'Doomsday' Leads Near Record Christmas Weekend - Deadline",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijwFBVV95cUxNb21od0J5TlNyRGN6eWJOOTRvN3JnRTNvVzRjNVVIQkhXdERKR1QyaGxQQkhvdVRBMjd2Q1VrLXZyNm42cGN3SlRjbjhQZzN2N2RDRTlBdHIwOHRLNHFXbnpxRGhsVlhyWllEbm0yYjVaZ3lWbkZqYzIzaTVfSENOWkFNckU0blhPSnFTQTFqdw?oc=5\" target=\"_blank\">Box Office: 'Doomsday' Leads Nea…",
-      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNb21od0J5TlNyRGN6eWJOOTRvN3JnRTNvVzRjNVVIQkhXdERKR1QyaGxQQkhvdVRBMjd2Q1VrLXZyNm42cGN3SlRjbjhQZzN2N2RDRTlBdHIwOHRLNHFXbnpxRGhsVlhyWllEbm0yYjVaZ3lWbkZqYzIzaTVfSENOWkFNckU0blhPSnFTQTFqdw?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-27",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "mcuwiki_cd38f580e3f8",
-      "title": "Trevor Slattery (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Trevor Slattery\" (2026-12-26).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Trevor_Slattery",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T02:49:20.689Z"
-    },
-    {
-      "id": "mcuwiki_4e9a44c69208",
-      "title": "Duel in the Void (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Duel in the Void\" (2026-12-26).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Duel_in_the_Void",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T02:49:20.689Z"
-    },
-    {
-      "id": "mcuwiki_937564e980fe",
-      "title": "Escape from Cassandra Nova's Lair (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Escape from Cassandra Nova's Lair\" (2026-12-26).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Escape_from_Cassandra_Nova's_Lair",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T02:49:20.689Z"
-    },
-    {
-      "id": "mcuwiki_96697fd23764",
-      "title": "Organic Webbing Spider-Man Universe (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Organic Webbing Spider-Man Universe\" (2026-12-26).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Organic_Webbing_Spider-Man_Universe",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T02:49:20.689Z"
-    },
-    {
-      "id": "mcuwiki_aa22b7c4bb44",
-      "title": "Spider-Man: No Way Home (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Spider-Man: No Way Home\" (2026-12-26).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Spider-Man%3A_No_Way_Home",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T02:49:20.689Z"
-    },
-    {
-      "id": "mcuwiki_cfbba2758c9c",
-      "title": "Amazing Spider-Man Universe (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Amazing Spider-Man Universe\" (2026-12-26).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Amazing_Spider-Man_Universe",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T02:49:20.689Z"
-    },
-    {
-      "id": "marveldatabase_d76671d47722",
-      "title": "John Watkins III (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"John Watkins III (Earth-616)\" (2026-12-26).",
-      "url": "https://marvel.fandom.com/wiki/John_Watkins_III_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-26",
-      "updatedAt": "2026-12-26T02:49:20.689Z"
     }
   ]
 }
