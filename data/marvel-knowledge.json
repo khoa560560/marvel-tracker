@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T03:29:56.053Z",
+  "updatedAt": "2026-12-31T12:55:21.336Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -39,7 +39,7 @@
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 2
+      "count": 1
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,19 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "tmdb_5574a173c734",
+      "title": "Avengers:Dark tomorrow(roblox)",
+      "summary": "Avengers:Dark tomorrow(roblox) · Phim lẻ · Phát hành: 2027-12-24 · TMDB: N/A/10.",
+      "url": "https://www.themoviedb.org/movie/1893967",
+      "sourceName": "TMDB Official API",
+      "sourceType": "official",
+      "universe": "MCU",
+      "topic": "Lịch phát hành",
+      "publishedAt": "2027-12-24",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -95,7 +107,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "tmdb_51e24371ec90",
@@ -119,7 +131,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-31",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "wiki_7076f83fcce5",
@@ -131,7 +143,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-31",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "mcuwiki_b750bf91c273",
@@ -287,19 +299,175 @@
       "universe": "MCU",
       "topic": "Tin tức & Phim Marvel",
       "publishedAt": "2026-12-31",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
-      "id": "rss_20c3093a1cda",
-      "title": "‘Avengers: Doomsday’ Directors’ Commentary Coming to Theaters (Exclusive) - The Hollywood Reporter",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMipAFBVV95cUxOMlMzTzRCcVpoclFjbk9GRDVvLVlIaEI3Mk1OcE1sckplcWZtSlFnc09hSTJGTHlFdjhfQnBmcW1NZ3ZhSzV4SGUwZ3BRZG50LWdGY3l0U1hsZm11c1ozMWJHVWNDejJrMWRnUk9LY3BkY1VTcHZBVDZWRVdFeFJVRDVXQkR3MHJMR19qdUFfTTI2bFphYXR4ZGVfMkUyZ2NVNEJ4aQ?oc=5\" target=\"_blank\">‘Ave…",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOMlMzTzRCcVpoclFjbk9GRDVvLVlIaEI3Mk1OcE1sckplcWZtSlFnc09hSTJGTHlFdjhfQnBmcW1NZ3ZhSzV4SGUwZ3BRZG50LWdGY3l0U1hsZm11c1ozMWJHVWNDejJrMWRnUk9LY3BkY1VTcHZBVDZWRVdFeFJVRDVXQkR3MHJMR19qdUFfTTI2bFphYXR4ZGVfMkUyZ2NVNEJ4aQ?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
+      "id": "wiki_cff27a559d30",
+      "title": "Multiverse (Marvel Cinematic Universe)",
+      "summary": "The multiverse, also known as Yggdrasil, is a setting within the Marvel Cinematic Universe (MCU) media franchise. Based on the setting of the same name from the Marvel Comics, it is a collection of infinitely many alternate realities and dimensions. First explored in the film Doctor Strange (2016), it is revisited in the film Avengers: Endgame (2019) before…",
+      "url": "https://en.wikipedia.org/wiki/Multiverse_(Marvel_Cinematic_Universe)",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Marvel Comics",
+      "topic": "Lịch phát hành",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "wiki_b62185674033",
+      "title": "The Fantastic Four: First Steps",
+      "summary": "The Fantastic Four: First Steps is a 2025 American superhero film based on the Marvel Comics superhero team the Fantastic Four. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the 37th film in the Marvel Cinematic Universe (MCU) and the second reboot of the Fantastic Four film series. The film was directed by Matt Sh…",
+      "url": "https://en.wikipedia.org/wiki/The_Fantastic_Four%3A_First_Steps",
+      "sourceName": "Wikipedia REST API",
+      "sourceType": "reference",
+      "universe": "Fantastic Four / MCU",
       "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-30",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "mcuwiki_59541c220c2c",
+      "title": "Andre Lincoln (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Andre Lincoln\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Andre_Lincoln",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "mcuwiki_cff61e0db864",
+      "title": "Beast/Earth-10005 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Beast/Earth-10005\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Beast%2FEarth-10005",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "mcuwiki_10c4f2dbd601",
+      "title": "Beast (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Beast\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Beast",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "mcuwiki_129701450144",
+      "title": "Sylvie Laufeydottir (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Sylvie Laufeydottir\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Sylvie_Laufeydottir",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "mcuwiki_dbeac0796729",
+      "title": "Helstrom/Trivia (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Helstrom/Trivia\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Helstrom%2FTrivia",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "mcuwiki_a9093cbaf9d3",
+      "title": "Ghost Rider (TV series) (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Ghost Rider (TV series)\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Ghost_Rider_(TV_series)",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "marveldatabase_5fb7336d6493",
+      "title": "Cyberspace 3000 Vol 1 7 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Cyberspace 3000 Vol 1 7\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Cyberspace_3000_Vol_1_7",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "marveldatabase_c8246052931b",
+      "title": "Peter Parker (Earth-1127) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Peter Parker (Earth-1127)\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Peter_Parker_(Earth-1127)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "marveldatabase_f8e2c1d63d75",
+      "title": "Peter Parker (Earth-96283) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Peter Parker (Earth-96283)\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Peter_Parker_(Earth-96283)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "marveldatabase_b621a042b6b9",
+      "title": "Kushal Kumar (Earth-50101) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Kushal Kumar (Earth-50101)\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Kushal_Kumar_(Earth-50101)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "marveldatabase_e288393d4a22",
+      "title": "Naran Giri (Earth-50101) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Naran Giri (Earth-50101)\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Naran_Giri_(Earth-50101)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "marveldatabase_9286d87c3e69",
+      "title": "Darkhold (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Darkhold\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Darkhold",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "mcuwiki_daec004e8a66",
@@ -479,7 +647,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-30",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "mcuwiki_d7eeddc59bd4",
@@ -782,6 +950,18 @@
       "updatedAt": "2026-12-31T03:29:56.053Z"
     },
     {
+      "id": "rss_20c3093a1cda",
+      "title": "‘Avengers: Doomsday’ Directors’ Commentary Coming to Theaters (Exclusive) - The Hollywood Reporter",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMipAFBVV95cUxOMlMzTzRCcVpoclFjbk9GRDVvLVlIaEI3Mk1OcE1sckplcWZtSlFnc09hSTJGTHlFdjhfQnBmcW1NZ3ZhSzV4SGUwZ3BRZG50LWdGY3l0U1hsZm11c1ozMWJHVWNDejJrMWRnUk9LY3BkY1VTcHZBVDZWRVdFeFJVRDVXQkR3MHJMR19qdUFfTTI2bFphYXR4ZGVfMkUyZ2NVNEJ4aQ?oc=5\" target=\"_blank\">‘Ave…",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOMlMzTzRCcVpoclFjbk9GRDVvLVlIaEI3Mk1OcE1sckplcWZtSlFnc09hSTJGTHlFdjhfQnBmcW1NZ3ZhSzV4SGUwZ3BRZG50LWdGY3l0U1hsZm11c1ozMWJHVWNDejJrMWRnUk9LY3BkY1VTcHZBVDZWRVdFeFJVRDVXQkR3MHJMR19qdUFfTTI2bFphYXR4ZGVfMkUyZ2NVNEJ4aQ?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Diễn viên & Đạo diễn",
+      "publishedAt": "2026-12-29",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
       "id": "mcuwiki_8c1a12764028",
       "title": "King Arthur (MCU Wiki)",
       "summary": "Cập nhật mới trên MCU Wiki về \"King Arthur\" (2026-12-29).",
@@ -902,18 +1082,6 @@
       "updatedAt": "2026-12-29T00:52:55.036Z"
     },
     {
-      "id": "wiki_cff27a559d30",
-      "title": "Multiverse (Marvel Cinematic Universe)",
-      "summary": "The multiverse, also known as Yggdrasil, is a setting within the Marvel Cinematic Universe (MCU) media franchise. Based on the setting of the same name from the Marvel Comics, it is a collection of infinitely many alternate realities and dimensions. First explored in the film Doctor Strange (2016), it is revisited in the film Avengers: Endgame (2019) before…",
-      "url": "https://en.wikipedia.org/wiki/Multiverse_(Marvel_Cinematic_Universe)",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Marvel Comics",
-      "topic": "Lịch phát hành",
-      "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
-    },
-    {
       "id": "wiki_f1146a95ecee",
       "title": "X-Men '97",
       "summary": "X-Men '97 is an American animated television series created by Beau DeMayo for the streaming service Disney+, based on the Marvel Comics superhero team the X-Men. It is a revival of X-Men: The Animated Series (1992–1997) produced by Marvel Studios Animation, and continues the story of the X-Men from the earlier series. DeMayo was head writer for the first t…",
@@ -923,7 +1091,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "wiki_0f414ef0ab74",
@@ -935,7 +1103,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "mcuwiki_ff3e1f7c8677",
@@ -1202,16 +1370,16 @@
       "updatedAt": "2026-12-30T03:19:59.601Z"
     },
     {
-      "id": "wiki_b62185674033",
-      "title": "The Fantastic Four: First Steps",
-      "summary": "The Fantastic Four: First Steps is a 2025 American superhero film based on the Marvel Comics superhero team the Fantastic Four. Produced by Marvel Studios and distributed by Walt Disney Studios Motion Pictures, it is the 37th film in the Marvel Cinematic Universe (MCU) and the second reboot of the Fantastic Four film series. The film was directed by Matt Sh…",
-      "url": "https://en.wikipedia.org/wiki/The_Fantastic_Four%3A_First_Steps",
-      "sourceName": "Wikipedia REST API",
-      "sourceType": "reference",
-      "universe": "Fantastic Four / MCU",
-      "topic": "Diễn viên & Đạo diễn",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-31T03:29:56.053Z"
+      "id": "rss_abf4090397e2",
+      "title": "Marvel, ‘Avengers: Doomsday,’ and the Big Business of Fan Disappointment - IndieWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiowFBVV95cUxNUzBhNkZKLUhhaDBiVWVzbVVNeXFSR2ZveXBGbllYc1ZKTG8tWVhma1FCYV9pVHF0Qk44TEJNOUZzWDd2WTVFWlozWEI5VXRrcVJPZV9KSkdjdl9CTTFqcDlRRGFPbkhvNXBMT2JZcHRId3hmU29faFVFOXVteWdhQnRfb0IxTW5wNVZ3Vjk4Y2g3QTBraEQ1ejBNM0czaHBjV3Uw?oc=5\" target=\"_blank\">Marvel…",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNUzBhNkZKLUhhaDBiVWVzbVVNeXFSR2ZveXBGbllYc1ZKTG8tWVhma1FCYV9pVHF0Qk44TEJNOUZzWDd2WTVFWlozWEI5VXRrcVJPZV9KSkdjdl9CTTFqcDlRRGFPbkhvNXBMT2JZcHRId3hmU29faFVFOXVteWdhQnRfb0IxTW5wNVZ3Vjk4Y2g3QTBraEQ1ejBNM0czaHBjV3Uw?oc=5",
+      "sourceName": "Google News Marvel Studios",
+      "sourceType": "news",
+      "universe": "MCU",
+      "topic": "Tin tức & Phim Marvel",
+      "publishedAt": "2026-12-29",
+      "updatedAt": "2026-12-31T12:55:21.336Z"
     },
     {
       "id": "mcuwiki_669e0b345c13",
@@ -1320,174 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-28",
       "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "marveldatabase_c1c3678ffbc2",
-      "title": "Avengers: Doomsday (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Avengers: Doomsday\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Avengers%3A_Doomsday",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "marveldatabase_46144555c3bb",
-      "title": "Loki (TV series) Season 2 4 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Loki (TV series) Season 2 4\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Loki_(TV_series)_Season_2_4",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Multiverse / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "mcuwiki_244d4cf7a00d",
-      "title": "Minuteman 15073924853 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Minuteman 15073924853\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Minuteman_15073924853",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "mcuwiki_082506c08a3a",
-      "title": "Minuteman 90018371 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Minuteman 90018371\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Minuteman_90018371",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "mcuwiki_95679bda5837",
-      "title": "Minuteman 5705397283 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Minuteman 5705397283\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Minuteman_5705397283",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "mcuwiki_d44aedd09c14",
-      "title": "Minuteman 02094209 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Minuteman 02094209\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Minuteman_02094209",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "mcuwiki_40303123cc8e",
-      "title": "Black Widow Batons (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Black Widow Batons\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Black_Widow_Batons",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "mcuwiki_ae7e5af113dc",
-      "title": "Minuteman 1507319 (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Minuteman 1507319\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Minuteman_1507319",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "marveldatabase_0dc802882ae0",
-      "title": "Cyclops Vol 4 3 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Cyclops Vol 4 3\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Cyclops_Vol_4_3",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "marveldatabase_bcb73f6bc2e3",
-      "title": "Cyclops Vol 4 2 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Cyclops Vol 4 2\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Cyclops_Vol_4_2",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "marveldatabase_4d9583232b7a",
-      "title": "Cyclops Vol 4 1 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Cyclops Vol 4 1\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Cyclops_Vol_4_1",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "marveldatabase_a0a5a66fcee7",
-      "title": "Cyclops Vol 4 5 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Cyclops Vol 4 5\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Cyclops_Vol_4_5",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "marveldatabase_5bf5290b70bf",
-      "title": "Cyclops Vol 4 4 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Cyclops Vol 4 4\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Cyclops_Vol_4_4",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
-    },
-    {
-      "id": "marveldatabase_68100904730c",
-      "title": "Primewarrior (Earth-616) (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Primewarrior (Earth-616)\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Primewarrior_(Earth-616)",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T13:58:51.540Z"
     }
   ]
 }
