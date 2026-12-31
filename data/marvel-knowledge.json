@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T12:55:21.336Z",
+  "updatedAt": "2026-12-31T22:31:39.220Z",
   "schedule": "Mỗi 6h (00:00 · 06:00 · 12:00 · 18:00 giờ VN)",
   "geminiCallsUsed": 0,
   "totalItems": 120,
@@ -32,14 +32,14 @@
     {
       "name": "Google News Marvel Studios",
       "type": "news",
-      "ok": true,
-      "count": 10
+      "ok": false,
+      "error": "HTTP 429"
     },
     {
       "name": "Variety Film (Marvel)",
       "type": "official",
       "ok": true,
-      "count": 1
+      "count": 0
     },
     {
       "name": "TheDirect (Marvel)",
@@ -59,7 +59,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-12-13",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "tmdb_c2ceeb64fb6f",
@@ -71,7 +71,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-07-27",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "tmdb_58b3b1f22237",
@@ -83,7 +83,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2028-05-04",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "tmdb_5574a173c734",
@@ -95,7 +95,7 @@
       "universe": "MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-24",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "tmdb_240f91d25303",
@@ -107,7 +107,7 @@
       "universe": "Multiverse / MCU",
       "topic": "Lịch phát hành",
       "publishedAt": "2027-12-15",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "tmdb_51e24371ec90",
@@ -131,7 +131,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-31",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "wiki_7076f83fcce5",
@@ -143,7 +143,7 @@
       "universe": "Marvel Comics",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-31",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "mcuwiki_b750bf91c273",
@@ -311,7 +311,7 @@
       "universe": "Marvel Comics",
       "topic": "Lịch phát hành",
       "publishedAt": "2026-12-31",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "wiki_b62185674033",
@@ -323,7 +323,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-31",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "mcuwiki_59541c220c2c",
@@ -468,6 +468,150 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-31",
       "updatedAt": "2026-12-31T12:55:21.336Z"
+    },
+    {
+      "id": "mcuwiki_8a7623900390",
+      "title": "Ambush on Matt Murdock and Kirsten McDuffie (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Ambush on Matt Murdock and Kirsten McDuffie\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Ambush_on_Matt_Murdock_and_Kirsten_McDuffie",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "mcuwiki_fcb3ccc25d66",
+      "title": "Arctic (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Arctic\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Arctic",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "mcuwiki_094284a63f61",
+      "title": "Marvel Television (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Marvel Television\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Marvel_Television",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "mcuwiki_44124ec52c95",
+      "title": "Thurston Koenig (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Thurston Koenig\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Thurston_Koenig",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "mcuwiki_8d58d8cb29dc",
+      "title": "Earth-10005 (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Earth-10005\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Earth-10005",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "mcuwiki_aeb7a901a5a9",
+      "title": "Avengers: Doomsday/Credits (MCU Wiki)",
+      "summary": "Cập nhật mới trên MCU Wiki về \"Avengers: Doomsday/Credits\" (2026-12-31).",
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Avengers%3A_Doomsday%2FCredits",
+      "sourceName": "MCU Wiki",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "marveldatabase_1128803a789c",
+      "title": "Orrgo (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Orrgo (Earth-616)\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Orrgo_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "marveldatabase_9a302321f309",
+      "title": "Earth-1218 (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Earth-1218\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Earth-1218",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "marveldatabase_f988d1c9aae8",
+      "title": "Gatekeeper (Earth-616) (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Gatekeeper (Earth-616)\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Gatekeeper_(Earth-616)",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "marveldatabase_8a98bb0b0977",
+      "title": "Iron Monger Armor MK I (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Iron Monger Armor MK I\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Iron_Monger_Armor_MK_I",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "marveldatabase_fe1f3f0432df",
+      "title": "Trinity (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Trinity\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Trinity",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
+    },
+    {
+      "id": "marveldatabase_b43dccb44972",
+      "title": "Savage Steel Armor (Marvel Database)",
+      "summary": "Cập nhật mới trên Marvel Database về \"Savage Steel Armor\" (2026-12-31).",
+      "url": "https://marvel.fandom.com/wiki/Savage_Steel_Armor",
+      "sourceName": "Marvel Database",
+      "sourceType": "reference",
+      "universe": "MCU",
+      "topic": "Lore & Nhân vật",
+      "publishedAt": "2026-12-31",
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "mcuwiki_daec004e8a66",
@@ -647,7 +791,7 @@
       "universe": "Spider-Man / Sony / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-30",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "mcuwiki_d7eeddc59bd4",
@@ -1091,7 +1235,7 @@
       "universe": "X-Men / Fox / MCU",
       "topic": "Diễn viên & Đạo diễn",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "wiki_0f414ef0ab74",
@@ -1103,7 +1247,7 @@
       "universe": "Fantastic Four / MCU",
       "topic": "Comics",
       "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
+      "updatedAt": "2026-12-31T22:31:39.220Z"
     },
     {
       "id": "mcuwiki_ff3e1f7c8677",
@@ -1344,150 +1488,6 @@
       "topic": "Lore & Nhân vật",
       "publishedAt": "2026-12-29",
       "updatedAt": "2026-12-29T22:37:33.663Z"
-    },
-    {
-      "id": "marveldatabase_cddbdb23c7c9",
-      "title": "Nova Vol 1 1 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Nova Vol 1 1\" (2026-12-29).",
-      "url": "https://marvel.fandom.com/wiki/Nova_Vol_1_1",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-29T22:37:33.663Z"
-    },
-    {
-      "id": "rss_56840946dbc2",
-      "title": "&#8216;Spider-Man: Brand New Day' Extended Cut Starts Streaming on Netflix After Record-Breaking Theatrical Release",
-      "summary": "\"Spider-Man: Brand New Day\" has officially made its streaming debut on Netflix as of Dec. 29 after its record-breaking theatrical release over the summer, which included $2.54 billion worldwide (the third highest-grossing movie in history) and $968 million in the U.S. and Canada (surpassing \"Star W…",
-      "url": "https://variety.com/2026/film/news/spider-man-brand-new-day-disney-plus-streaming-date-1236839598/",
-      "sourceName": "Variety Film (Marvel)",
-      "sourceType": "official",
-      "universe": "Spider-Man / Sony / MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-30T03:19:59.601Z"
-    },
-    {
-      "id": "rss_abf4090397e2",
-      "title": "Marvel, ‘Avengers: Doomsday,’ and the Big Business of Fan Disappointment - IndieWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiowFBVV95cUxNUzBhNkZKLUhhaDBiVWVzbVVNeXFSR2ZveXBGbllYc1ZKTG8tWVhma1FCYV9pVHF0Qk44TEJNOUZzWDd2WTVFWlozWEI5VXRrcVJPZV9KSkdjdl9CTTFqcDlRRGFPbkhvNXBMT2JZcHRId3hmU29faFVFOXVteWdhQnRfb0IxTW5wNVZ3Vjk4Y2g3QTBraEQ1ejBNM0czaHBjV3Uw?oc=5\" target=\"_blank\">Marvel…",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNUzBhNkZKLUhhaDBiVWVzbVVNeXFSR2ZveXBGbllYc1ZKTG8tWVhma1FCYV9pVHF0Qk44TEJNOUZzWDd2WTVFWlozWEI5VXRrcVJPZV9KSkdjdl9CTTFqcDlRRGFPbkhvNXBMT2JZcHRId3hmU29faFVFOXVteWdhQnRfb0IxTW5wNVZ3Vjk4Y2g3QTBraEQ1ejBNM0czaHBjV3Uw?oc=5",
-      "sourceName": "Google News Marvel Studios",
-      "sourceType": "news",
-      "universe": "MCU",
-      "topic": "Tin tức & Phim Marvel",
-      "publishedAt": "2026-12-29",
-      "updatedAt": "2026-12-31T12:55:21.336Z"
-    },
-    {
-      "id": "mcuwiki_669e0b345c13",
-      "title": "Wiccan (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Wiccan\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Wiccan",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "mcuwiki_c1c3678ffbc2",
-      "title": "Avengers: Doomsday (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Avengers: Doomsday\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Avengers%3A_Doomsday",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "mcuwiki_979e74f3c837",
-      "title": "Harry Osborn (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Harry Osborn\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Harry_Osborn",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "mcuwiki_b09b983ddca2",
-      "title": "Hunter K-5E (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Hunter K-5E\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Hunter_K-5E",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "mcuwiki_91f21bdf0bb8",
-      "title": "Frank Morris (MCU Wiki)",
-      "summary": "Cập nhật mới trên MCU Wiki về \"Frank Morris\" (2026-12-28).",
-      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Frank_Morris",
-      "sourceName": "MCU Wiki",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "marveldatabase_3305c5f4461b",
-      "title": "Citadel Stone (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Citadel Stone\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Citadel_Stone",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "marveldatabase_e8d55be7e6f4",
-      "title": "Citadel at the End of Time (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Citadel at the End of Time\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Citadel_at_the_End_of_Time",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "marveldatabase_ffd98461799a",
-      "title": "She-Hulk: Attorney at Law Season 1 9 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"She-Hulk: Attorney at Law Season 1 9\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/She-Hulk%3A_Attorney_at_Law_Season_1_9",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
-    },
-    {
-      "id": "marveldatabase_fc8c31b4664b",
-      "title": "Loki (TV series) Season 2 6 (Marvel Database)",
-      "summary": "Cập nhật mới trên Marvel Database về \"Loki (TV series) Season 2 6\" (2026-12-28).",
-      "url": "https://marvel.fandom.com/wiki/Loki_(TV_series)_Season_2_6",
-      "sourceName": "Marvel Database",
-      "sourceType": "reference",
-      "universe": "Multiverse / MCU",
-      "topic": "Lore & Nhân vật",
-      "publishedAt": "2026-12-28",
-      "updatedAt": "2026-12-28T02:43:09.422Z"
     }
   ]
 }
